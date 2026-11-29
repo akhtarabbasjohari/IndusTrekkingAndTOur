@@ -1,0 +1,12 @@
+.desktop{display:none}.mobile{display:contents}
+@media(min-width:768px){
+.desktop{display:block;min-width:0}.mobile{display:none!important}
+.desktop .trigger.trigger{box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-width:0;height:44px;margin-top:6px;padding:0 12px;border:1px solid #d4e2e2;border-radius:10px;background:#fff;color:#081f2d;font:inherit;font-size:14px;font-weight:600;text-align:left;cursor:pointer;white-space:normal}
+.desktop[data-indus-sort=true] .trigger.trigger{margin:0;width:auto;min-width:145px}.trigger>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.trigger svg{flex:none;color:#118f84}.trigger:focus-visible,.trigger[aria-expanded=true]{outline:2px solid #118f84;outline-offset:2px}
+.panel{position:fixed;z-index:9999;box-sizing:border-box;display:flex;flex-direction:column;gap:6px;padding:8px;border:1px solid #d4e2e2;border-radius:10px;background:#fff;color:#081f2d;box-shadow:0 10px 30px #081f2d24;overflow:hidden;animation:enter .15s ease-out}
+.search{box-sizing:border-box;width:100%;padding:9px 10px;border:1px solid #d4e2e2;border-radius:7px;font:inherit;font-size:14px;color:#081f2d;background:#fff}.search:focus-visible{outline:2px solid #118f84}
+.options{overflow:auto;min-height:0;scrollbar-width:thin;scrollbar-color:#a0bab8 transparent}.options button{box-sizing:border-box;width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px;border:0;border-radius:7px;background:white;color:#081f2d;font:inherit;font-size:14px;line-height:1.4;text-align:left;white-space:normal;cursor:pointer}.options button:hover,.options button:focus-visible,.options button[aria-pressed=true]{background:#e3f3ef;color:#087d75;outline:none}.options button:disabled{opacity:.5;cursor:default}.options p{font-size:14px;padding:8px;margin:0}
+}
+@media(max-width:767px){.panel{display:none!important}}
+@keyframes enter{from{opacity:0;transform:translateY(-3px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){.panel{animation:none}}

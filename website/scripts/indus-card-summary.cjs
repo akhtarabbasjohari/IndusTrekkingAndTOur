@@ -1,0 +1,6 @@
+const fs=require('fs'),path=require('path');
+const root=path.resolve(__dirname,'..');
+function read(file,name){const text=fs.readFileSync(path.join(root,'src/content',file),'utf8');const stripped=require('node:module').stripTypeScriptTypes(text);const exports=Object.create(null);const js=stripped.replace(/export const (\w+)\s*=/g,'const $1 = exports.$1 =');require('node:vm').runInNewContext(js,{exports},{timeout:1000});if(!exports[name])throw Error('Missing '+name);return exports[name];}
+const file='indus-itineraries.ts';const published=read(file,'publishedItineraries'),routes=read(file,'itineraryRouteStops'),schedules=read(file,'expeditionSchedules'),guides=read('indus-verified-route-guides.ts','verifiedRouteGuides');
+const keys=new Set([...Object.keys(published),...Object.keys(routes),...Object.keys(schedules),...Object.keys(guides)]);const output={};for(const key of keys)output[key]={days:schedules[key]?.days??published[key]?.length??null,stops:routes[key]??guides[key]?.stops??[]};
+const out=path.join(root,'src/content/indus-card-summary.json');const data=JSON.stringify(output,null,2)+'\n';if(!fs.existsSync(out)||fs.readFileSync(out,'utf8')!==data)fs.writeFileSync(out,data);console.log('CARD SUMMARY:',keys.size,'records,',Buffer.byteLength(data),'bytes');

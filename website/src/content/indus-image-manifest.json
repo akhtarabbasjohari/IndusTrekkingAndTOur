@@ -1,0 +1,277 @@
+{
+  "/images/adventure-types/indus-climbing.jpg": {
+    "version": 1,
+    "servedHash": "387028425b4b4ccdf4b97530b0d2a0362e37c404b26627401bad1e94f1137029",
+    "sourceHash": "387028425b4b4ccdf4b97530b0d2a0362e37c404b26627401bad1e94f1137029",
+    "originalBytes": 217672,
+    "servedBytes": 217672,
+    "variants": [
+      {
+        "url": "/indus-optimized/images/adventure-types/indus-climbing.jpg.w480.webp",
+        "width": 480,
+        "bytes": 42808
+      },
+      {
+        "url": "/indus-optimized/images/adventure-types/indus-climbing.jpg.w768.webp",
+        "width": 768,
+        "bytes": 105004
+      },
+      {
+        "url": "/indus-optimized/images/adventure-types/indus-climbing.jpg.w1024.webp",
+        "width": 1024,
+        "bytes": 175034
+      },
+      {
+        "url": "/indus-optimized/images/adventure-types/indus-climbing.jpg.w1147.webp",
+        "width": 1147,
+        "bytes": 214082
+      }
+    ],
+    "srcSet": "/indus-optimized/images/adventure-types/indus-climbing.jpg.w480.webp 480w, /indus-optimized/images/adventure-types/indus-climbing.jpg.w768.webp 768w, /indus-optimized/images/adventure-types/indus-climbing.jpg.w1024.webp 1024w, /indus-optimized/images/adventure-types/indus-climbing.jpg.w1147.webp 1147w"
+  },
+  "/images/adventure-types/indus-expeditions.jpg": {
+    "version": 1,
+    "servedHash": "fb02fa2bf1f0a81c53ee3012bd5ebc95dd06f5404fa851ccf75fa7909999c25e",
+    "sourceHash": "fb02fa2bf1f0a81c53ee3012bd5ebc95dd06f5404fa851ccf75fa7909999c25e",
+    "originalBytes": 388484,
+    "servedBytes": 388484,
+    "variants": [
+      {
+        "url": "/indus-optimized/images/adventure-types/indus-expeditions.jpg.w480.webp",
+        "width": 480,
+        "bytes": 27294
+      },
+      {
+        "url": "/indus-optimized/images/adventure-types/indus-expeditions.jpg.w768.webp",
+        "width": 768,
+        "bytes": 65064
+      },
+      {
+        "url": "/indus-optimized/images/adventure-types/indus-expeditions.jpg.w1024.webp",
+        "width": 1024,
+        "bytes": 113866
+      },
+      {
+        "url": "/indus-optimized/images/adventure-types/indus-expeditions.jpg.w1440.webp",
+        "width": 1440,
+        "bytes": 220818
+      },
+      {
+        "url": "/indus-optimized/images/adventure-types/indus-expeditions.jpg.w1920.webp",
+        "width": 1920,
+        "bytes": 382294
+      }
+    ],
+    "srcSet": "/indus-optimized/images/adventure-types/indus-expeditions.jpg.w480.webp 480w, /indus-optimized/images/adventure-types/indus-expeditions.jpg.w768.webp 768w, /indus-optimized/images/adventure-types/indus-expeditions.jpg.w1024.webp 1024w, /indus-optimized/images/adventure-types/indus-expeditions.jpg.w1440.webp 1440w, /indus-optimized/images/adventure-types/indus-expeditions.jpg.w1920.webp 1920w"
+  },
+  "/images/adventure-types/indus-tours.jpg": {
+    "version": 1,
+    "servedHash": "5a55a314460ad79921bb9a61cc4bcd7341a37e4e10c28121b4308c52ca7592b3",
+    "sourceHash": "a581facbe4b74a0dfd5a1e3eb3fdba0eac94710fb2495520adf633842f2b4c76",
+    "originalBytes": 452608,
+    "servedBytes": 426745,
+    "variants": [
+      {
+        "url": "/indus-optimized/images/adventure-types/indus-tours.jpg.w480.webp",
+        "width": 480,
+        "bytes": 35106
+      },
+      {
+        "url": "/indus-optimized/images/adventure-types/indus-tours.jpg.w768.webp",
+        "width": 768,
+        "bytes": 81554
+      },
+      {
+        "url": "/indus-optimized/images/adventure-types/indus-tours.jpg.w1024.webp",
+        "width": 1024,
+        "bytes": 137146
+      },
+      {
+        "url": "/indus-optimized/images/adventure-types/indus-tours.jpg.w1440.webp",
+        "width": 1440,
+        "bytes": 233698
+      },
+      {
+        "url": "/indus-optimized/images/adventure-types/indus-tours.jpg.w1920.webp",
+        "width": 1920,
+        "bytes": 354096
+      }
+    ],
+    "srcSet": "/indus-optimized/images/adventure-types/indus-tours.jpg.w480.webp 480w, /indus-optimized/images/adventure-types/indus-tours.jpg.w768.webp 768w, /indus-optimized/images/adventure-types/indus-tours.jpg.w1024.webp 1024w, /indus-optimized/images/adventure-types/indus-tours.jpg.w1440.webp 1440w, /indus-optimized/images/adventure-types/indus-tours.jpg.w1920.webp 1920w"
+  },
+  "/images/adventure-types/indus-trekking.jpg": {
+    "version": 1,
+    "servedHash": "8b8a6cf98795ac488104f76d95064dba3c89c480cc95c29693996c50d1ee510a",
+    "sourceHash": "8b8a6cf98795ac488104f76d95064dba3c89c480cc95c29693996c50d1ee510a",
+    "originalBytes": 147900,
+    "servedBytes": 147900,
+    "variants": [
+      {
+        "url": "/indus-optimized/images/adventure-types/indus-trekking.jpg.w480.webp",
+        "width": 480,
+        "bytes": 40552
+      },
+      {
+        "url": "/indus-optimized/images/adventure-types/indus-trekking.jpg.w768.webp",
+        "width": 768,
+        "bytes": 92354
+      },
+      {
+        "url": "/indus-optimized/images/adventure-types/indus-trekking.jpg.w999.webp",
+        "width": 999,
+        "bytes": 147272
+      }
+    ],
+    "srcSet": "/indus-optimized/images/adventure-types/indus-trekking.jpg.w480.webp 480w, /indus-optimized/images/adventure-types/indus-trekking.jpg.w768.webp 768w, /indus-optimized/images/adventure-types/indus-trekking.jpg.w999.webp 999w"
+  },
+  "/images/indus-hero-photo.jpg": {
+    "version": 1,
+    "servedHash": "2cc9d084396584a11a2f5fd47216079d6b066eaae22ca9748466f6d13b42c503",
+    "sourceHash": "0b9ee9bc7ba69d722a1ab17dcfefa932391c3c04c92ece4c8f8583c6b016b0b2",
+    "originalBytes": 596289,
+    "servedBytes": 480710,
+    "variants": [
+      {
+        "url": "/indus-optimized/images/indus-hero-photo.jpg.w480.webp",
+        "width": 480,
+        "bytes": 37212
+      },
+      {
+        "url": "/indus-optimized/images/indus-hero-photo.jpg.w768.webp",
+        "width": 768,
+        "bytes": 86318
+      },
+      {
+        "url": "/indus-optimized/images/indus-hero-photo.jpg.w1024.webp",
+        "width": 1024,
+        "bytes": 144286
+      },
+      {
+        "url": "/indus-optimized/images/indus-hero-photo.jpg.w1440.webp",
+        "width": 1440,
+        "bytes": 245578
+      },
+      {
+        "url": "/indus-optimized/images/indus-hero-photo.jpg.w1920.webp",
+        "width": 1920,
+        "bytes": 393956
+      }
+    ],
+    "srcSet": "/indus-optimized/images/indus-hero-photo.jpg.w480.webp 480w, /indus-optimized/images/indus-hero-photo.jpg.w768.webp 768w, /indus-optimized/images/indus-hero-photo.jpg.w1024.webp 1024w, /indus-optimized/images/indus-hero-photo.jpg.w1440.webp 1440w, /indus-optimized/images/indus-hero-photo.jpg.w1920.webp 1920w"
+  },
+  "/images/indus-trekking-logo-browser.png": {
+    "version": 1,
+    "servedHash": "6f5d4a26e150ba9a0a1dc4be728a9a35c1f2db15bf8595c0088afcf1f4b5bc85",
+    "sourceHash": "6f5d4a26e150ba9a0a1dc4be728a9a35c1f2db15bf8595c0088afcf1f4b5bc85",
+    "originalBytes": 79816,
+    "servedBytes": 79816,
+    "variants": [
+      {
+        "url": "/indus-optimized/images/indus-trekking-logo-browser.png.w160.webp",
+        "width": 160,
+        "bytes": 2942
+      },
+      {
+        "url": "/indus-optimized/images/indus-trekking-logo-browser.png.w320.webp",
+        "width": 320,
+        "bytes": 5670
+      }
+    ],
+    "srcSet": "/indus-optimized/images/indus-trekking-logo-browser.png.w160.webp 160w, /indus-optimized/images/indus-trekking-logo-browser.png.w320.webp 320w"
+  },
+  "/images/indus-trekking-logo-header.png": {
+    "version": 1,
+    "servedHash": "59245baa0c041e6b117c121a46dc7fba268ef150e50e3e2996745add5cd04192",
+    "sourceHash": "59245baa0c041e6b117c121a46dc7fba268ef150e50e3e2996745add5cd04192",
+    "originalBytes": 274267,
+    "servedBytes": 274267,
+    "variants": [
+      {
+        "url": "/indus-optimized/images/indus-trekking-logo-header.png.w160.webp",
+        "width": 160,
+        "bytes": 10436
+      },
+      {
+        "url": "/indus-optimized/images/indus-trekking-logo-header.png.w320.webp",
+        "width": 320,
+        "bytes": 21364
+      }
+    ],
+    "srcSet": "/indus-optimized/images/indus-trekking-logo-header.png.w160.webp 160w, /indus-optimized/images/indus-trekking-logo-header.png.w320.webp 320w"
+  },
+  "/images/indus-trekking-logo.png": {
+    "version": 1,
+    "servedHash": "3f935fb7ce4f2e928bf2f11a7de06334b307afb299de1ca538c07ce8ccb81d40",
+    "sourceHash": "3f935fb7ce4f2e928bf2f11a7de06334b307afb299de1ca538c07ce8ccb81d40",
+    "originalBytes": 343389,
+    "servedBytes": 343389,
+    "variants": [
+      {
+        "url": "/indus-optimized/images/indus-trekking-logo.png.w160.webp",
+        "width": 160,
+        "bytes": 6532
+      },
+      {
+        "url": "/indus-optimized/images/indus-trekking-logo.png.w320.webp",
+        "width": 320,
+        "bytes": 14434
+      }
+    ],
+    "srcSet": "/indus-optimized/images/indus-trekking-logo.png.w160.webp 160w, /indus-optimized/images/indus-trekking-logo.png.w320.webp 320w"
+  },
+  "/images/trust/dts.png": {
+    "version": 1,
+    "servedHash": "f294c1702a29c78e53a9f41e741141b608addd6fcb8d5df6a6e23e775ad0c4e6",
+    "sourceHash": "f294c1702a29c78e53a9f41e741141b608addd6fcb8d5df6a6e23e775ad0c4e6",
+    "originalBytes": 4121,
+    "servedBytes": 4121,
+    "variants": [
+      {
+        "url": "/indus-optimized/images/trust/dts.png.w128.webp",
+        "width": 128,
+        "bytes": 5002
+      }
+    ],
+    "srcSet": "/indus-optimized/images/trust/dts.png.w128.webp 128w"
+  },
+  "/images/trust/fbr.jpg": {
+    "version": 1,
+    "servedHash": "2297eb7a02ea361f9b901f5992f8287765ee8de688c68689b6ebe1dfdcb15be1",
+    "sourceHash": "2297eb7a02ea361f9b901f5992f8287765ee8de688c68689b6ebe1dfdcb15be1",
+    "originalBytes": 71512,
+    "servedBytes": 71512,
+    "variants": [
+      {
+        "url": "/indus-optimized/images/trust/fbr.jpg.w160.webp",
+        "width": 160,
+        "bytes": 2090
+      },
+      {
+        "url": "/indus-optimized/images/trust/fbr.jpg.w320.webp",
+        "width": 320,
+        "bytes": 4738
+      }
+    ],
+    "srcSet": "/indus-optimized/images/trust/fbr.jpg.w160.webp 160w, /indus-optimized/images/trust/fbr.jpg.w320.webp 320w"
+  },
+  "/images/trust/secp.png": {
+    "version": 1,
+    "servedHash": "40aa97de859e03e840015a4f49b061fc86cf14886e3cf2d64a4623d1c5d5b5cd",
+    "sourceHash": "40aa97de859e03e840015a4f49b061fc86cf14886e3cf2d64a4623d1c5d5b5cd",
+    "originalBytes": 51023,
+    "servedBytes": 51023,
+    "variants": [
+      {
+        "url": "/indus-optimized/images/trust/secp.png.w160.webp",
+        "width": 160,
+        "bytes": 7440
+      },
+      {
+        "url": "/indus-optimized/images/trust/secp.png.w320.webp",
+        "width": 320,
+        "bytes": 20518
+      }
+    ],
+    "srcSet": "/indus-optimized/images/trust/secp.png.w160.webp 160w, /indus-optimized/images/trust/secp.png.w320.webp 320w"
+  }
+}

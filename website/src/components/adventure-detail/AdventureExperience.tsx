@@ -1,0 +1,125 @@
+'use client';
+import type {CmsPlan} from '@/lib/cms/itinerary';
+
+import { responsiveImageProps } from "@/lib/indus-responsive-images";
+import {adventureEditorial} from '@/content/indus-editorial-research';
+import { highlightNote, stageNote } from '@/content/indus-stage-notes';
+import {useEffect,useRef,useState} from 'react';
+import Link from 'next/link';
+import {ArrowUpRight,ArrowDown,ArrowLeft,ArrowRight,Bookmark,BookOpen,CalendarDays,Check,ChevronDown,ChevronRight,Compass,Copy,Footprints,Image as ImageIcon,Info,MapPin,Mountain,Route,ShieldCheck,Share2,X,Maximize2} from 'lucide-react';
+import type {Adventure} from '@/content/indus-adventures';
+import {categoryLabels,categoryPaths} from '@/content/indus-adventures';
+import styles from './AdventureExperience.module.css';
+const chapters=[{id:'story',name:'The Story'},{id:'gallery',name:'Gallery'},{id:'highlights',name:'Highlights'},{id:'itinerary',name:'Journey Stages'},{id:'route',name:'Route'},{id:'planning',name:'Plan & Prepare'},{id:'questions',name:'Questions'}] as const;
+const generalFaq=[
+ {question:'Are the dates, prices and itinerary confirmed?',answer:'No. This page is a destination and adventure overview. Request the written proposal for available dates, the complete route, included services, price, payment terms and cancellation conditions.'},
+ {question:'Can I customize this adventure?',answer:'You can request preferred dates, group size and specific interests through Plan Your Trip. Feasibility, route access, permits and support arrangements must be confirmed before booking.'},
+ {question:'What is included in the quoted price?',answer:'Inclusions and exclusions vary by trip. Ask for the written breakdown of accommodation, meals, local transport, guides, porters, permits, personal equipment, insurance and emergency expenses.'},
+ {question:'How should I prepare for the journey?',answer:'Preparation depends on the route and your experience. Review fitness, equipment, weather, visa and permit requirements, appropriate insurance and any technical qualifications before committing.'}
+];
+function gradientButton(label:string){return <><span>{label}</span><ArrowUpRight size={18} aria-hidden="true"/></>}
+export default function AdventureExperience({trip,related,plan}:{trip:Adventure;related:Adventure[];plan?:CmsPlan}){
+ const stages=plan?.days?.map(d=>d.title)??trip.route;
+ const [active,setActive]=useState('story');
+ const [progress,setProgress]=useState(0);
+ const [selectedPhoto,setSelectedPhoto]=useState<number|null>(null);
+ const [expanded,setExpanded]=useState<number[]>([0]);
+ const [saved,setSaved]=useState(false);
+ const [message,setMessage]=useState('');
+ const dialog=useRef<HTMLDivElement>(null);
+ const lastFocus=useRef<HTMLElement|null>(null);
+ const coverAlt='cmsCoverAlt' in trip && typeof trip.cmsCoverAlt==='string' && trip.cmsCoverAlt.trim()?trip.cmsCoverAlt:undefined;
+ const originalPhotos=[{src:trip.image,alt:coverAlt??`${trip.title} — region overview`,caption:'Region overview · illustrative gallery image'},{src:trip.secondImage,alt:'Northern Pakistan travel landscape',caption:'Northern Pakistan · illustrative landscape'},{src:trip.thirdImage,alt:'Pakistan mountains and rock formations',caption:'Mountain scenery · illustrative image'}];
+ const gallery='cmsGallery' in trip && Array.isArray(trip.cmsGallery)?trip.cmsGallery.filter((v):v is string=>typeof v==='string'):[];
+ const photoSet=gallery.length?[...new Set([trip.image,...gallery])].map((src,i)=>({src,alt:src===trip.image&&coverAlt?coverAlt:`${trip.title} — photograph ${i+1}`,caption:'Adventure photograph'})):originalPhotos;
+ const storageKey='indus-saved-adventure:'+trip.kind+':'+trip.slug;
+ useEffect(()=>{try{setSaved(localStorage.getItem(storageKey)==='yes')}catch{}},[storageKey]);
+ useEffect(()=>{
+  const update=()=>{
+   const doc=document.documentElement;
+   const max=doc.scrollHeight-window.innerHeight;
+   setProgress(max>0?Math.min(100,Math.max(0,Math.round(window.scrollY/max*100))):100);
+   let current='story';
+   for(const section of chapters){const el=document.getElementById(section.id);if(el&&el.getBoundingClientRect().top<210)current=section.id;}
+   setActive(current);
+  };
+  update();window.addEventListener('scroll',update,{passive:true});window.addEventListener('resize',update);
+  return()=>{window.removeEventListener('scroll',update);window.removeEventListener('resize',update)};
+ },[]);
+ useEffect(()=>{
+  if(selectedPhoto===null)return;
+  lastFocus.current=document.activeElement instanceof HTMLElement?document.activeElement:null;
+  const old=document.body.style.overflow;document.body.style.overflow='hidden';
+  const key=(e:KeyboardEvent)=>{
+    if(e.key==='Escape')setSelectedPhoto(null);
+    if(e.key==='ArrowRight')setSelectedPhoto(x=>x===null?null:(x+1)%photoSet.length);
+    if(e.key==='ArrowLeft')setSelectedPhoto(x=>x===null?null:(x+photoSet.length-1)%photoSet.length);
+    if(e.key==='Tab'&&dialog.current){const focusables=Array.from(dialog.current.querySelectorAll<HTMLButtonElement>('button:not([disabled])'));if(!focusables.length)return;const first=focusables[0],last=focusables[focusables.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}}
+  };
+  document.addEventListener('keydown',key);dialog.current?.querySelector('button')?.focus();
+  return()=>{document.body.style.overflow=old;document.removeEventListener('keydown',key);lastFocus.current?.focus()};
+ },[selectedPhoto,photoSet.length]);
+ const toggleSave=()=>{const next=!saved;setSaved(next);try{if(next)localStorage.setItem(storageKey,'yes');else localStorage.removeItem(storageKey)}catch{setMessage('Your browser does not allow saving this adventure.')}if(!message)setMessage(next?'Saved on this browser.':'Removed from saved adventures.')};
+ const share=async()=>{const url=window.location.href;try{if(navigator.share)await navigator.share({title:trip.title,url});else{await navigator.clipboard.writeText(url);setMessage('Link copied.')}}catch{setMessage('Copy this page URL from your browser to share it.')}};
+ const copy=async()=>{try{await navigator.clipboard.writeText(window.location.href);setMessage('Link copied.')}catch{setMessage('Select the address in your browser to copy the link.')}};
+ const toggleDay=(i:number)=>setExpanded(old=>old.includes(i)?old.filter(x=>x!==i):[...old,i]);
+ const allOpen=expanded.length===stages.length;
+ const goTo=(id:string)=>{document.getElementById(id)?.scrollIntoView({behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth',block:'start'})};
+ const faq=trip.kind==='climbing'?[{question:'Is this a beginner climbing route?',answer:'Do not assume so. Specific technical route grades, experience requirements and support arrangements must be assessed before a climbing proposal is made.'},...generalFaq.slice(0,3)]:trip.kind==='expeditions'?[{question:'What high-altitude climbing experience is required?',answer:'Experience requirements are peak and route specific. Share your previous high-altitude climbs, technical background and relevant training for a suitability discussion.'},...generalFaq.slice(0,3)]:generalFaq;
+ return <main className={styles.page} id="main-content">
+   <div className={styles.readingBar} style={{width:`${progress}%`}} aria-hidden="true"/>
+   <header className={styles.hero} style={{backgroundImage:`linear-gradient(90deg,rgba(3,19,30,.92),rgba(3,19,30,.57) 58%,rgba(3,19,30,.24)),url("${trip.image}")`}}>
+    <div className={styles.heroInner}>
+      <nav aria-label="Breadcrumb" className={styles.crumb}><Link href="/">Home</Link><ChevronRight size={13}/><Link href={categoryPaths[trip.kind]}>{categoryLabels[trip.kind]}</Link><ChevronRight size={13}/><span>{trip.title}</span></nav>
+      <div className={styles.heroBottom}><p className={styles.kicker}><span className={styles.kickerRule}/> {trip.eyebrow}</p>
+       <h1>{trip.title.split(' ').slice(0,-1).join(' ')} <em>{trip.title.split(' ').slice(-1)}</em></h1>
+       <p className={styles.heroSummary}>{trip.subtitle}</p>
+       <div className={styles.heroActions} data-indus-section-actions="true"><Link className={styles.primaryButton} href="/journeys/custom">{gradientButton('Plan This Adventure')}</Link><button type="button" className={styles.outlineButton} onClick={()=>goTo('story')}>Explore the Experience <ArrowDown size={16}/></button></div>
+       <div className={styles.heroBottomLine}><span><MapPin size={15}/>{trip.region}</span><span><Compass size={15}/>{trip.focus}</span></div>
+      </div>
+    </div>
+    <div className={styles.verticalStamp} aria-hidden="true">INDUS · SIGNATURE ADVENTURES</div>
+   </header>
+   <div className={styles.facts} aria-label="Adventure summary"><div className={styles.factsInner}>
+    <div><MapPin/><span>DESTINATION</span><strong>{trip.region}</strong></div>
+    <div><Mountain/><span>EXPERIENCE</span><strong>{trip.level}</strong></div>
+    <div><CalendarDays/><span>SEASON</span><strong>{trip.season}</strong></div>
+    <div><Compass/><span>{trip.altitude?'PEAK ELEVATION':'BOOKING'}</span><strong>{trip.altitude||'Quotation on request'}</strong></div>
+   </div></div>
+   <div className={styles.chapterBar}><div className={styles.chapterInner} role="navigation" aria-label="Adventure chapters">{chapters.map((c,i)=><button type="button" key={c.id} onClick={()=>goTo(c.id)} className={active===c.id?styles.chapterActive:''} aria-current={active===c.id?'location':undefined}><small>{String(i+1).padStart(2,'0')}</small>{c.name}</button>)}</div></div>
+   <div className={styles.contentWrap}>
+    <section id="story" className={styles.storySection}><div className={styles.storyCopy}><p className={styles.smallEyebrow}>01 / THE ADVENTURE</p><h2 data-indus-centered-title="true">Where the journey <em>becomes a story.</em></h2><p className={styles.lead}>{trip.subtitle}</p><p>{trip.intro}</p>
+ {adventureEditorial[trip.slug]&&<>
+  <h3 style={{color:'#081f2d',fontSize:'19px',marginTop:'24px'}}>
+   {adventureEditorial[trip.slug].title}
+  </h3>
+  <p>{adventureEditorial[trip.slug].text}</p>
+  <p style={{fontSize:'12px'}}>
+   <a href={adventureEditorial[trip.slug].url}
+      target="_blank"
+      rel="noopener noreferrer"
+      style={{color:'#118f84',textDecoration:'underline'}}>
+    Source: {adventureEditorial[trip.slug].source}
+   </a>
+  </p>
+ </>}<div className={styles.storyBottom}><span className={styles.ghostNumber}>01</span><p>Designed for curiosity.<br/><strong>Planned with clarity.</strong></p></div></div><div className={styles.storyVisual}><img src={trip.secondImage} {...responsiveImageProps(trip.secondImage, "(max-width: 767px) 100vw, 720px")} alt={`Landscape associated with ${trip.region}`} loading="lazy"/><div className={styles.photoLabel}><span>FIELD NOTES / {trip.region.toUpperCase()}</span><small>Travel imagery · route details pending confirmation</small></div></div></section>
+    <section id="gallery" className={styles.gallerySection}><div className={styles.sectionHeader}><div><p className={styles.smallEyebrow}>02 / THE VISUAL JOURNAL</p><h2 data-indus-centered-title="true">Every view, <em>a new perspective.</em></h2></div><p className={styles.sectionSub}>Explore imagery from northern Pakistan. Exact route photographs can be added once verified.</p></div><div className={styles.galleryGrid}>{photoSet.map((photo,i)=><button key={i} type="button" className={`${styles.photoCard} ${i===0?styles.photoLarge:''}`} onClick={()=>setSelectedPhoto(i)} aria-label={`Enlarge image ${i+1}: ${photo.alt}`} style={{cursor:'pointer'}}><img src={photo.src} {...responsiveImageProps(photo.src, "(max-width: 767px) 100vw, 720px")} alt={photo.alt} loading="lazy"/><span className={styles.photoCaption}>{photo.caption}<Maximize2 size={16}/></span></button>)}</div></section>
+    <section id="highlights" className={styles.highlightsSection}><div className={styles.sectionHeader}><div><p className={styles.smallEyebrow}>03 / WHY THIS ADVENTURE</p><h2 data-indus-centered-title="true">The details that <em>stay with you.</em></h2></div></div><div className={styles.highlightGrid}>{trip.highlights.map((text,i)=><div key={text} className={styles.highlight}><span>0{i+1}</span><div className={styles.highlightIcon}><Mountain size={23}/></div><h3>{text}</h3><p>{highlightNote(trip, text)}</p></div>)}</div></section>
+   </div>
+   <section className={styles.darkChapter} data-indus-clean-section="true"><div className={styles.darkInner}><div><p className={styles.goldEyebrow}>THE INDUS PERSPECTIVE</p>
+<h2 data-indus-clean-heading="true" data-indus-centered-title="true">Beyond the route.<br/><em>Into the extraordinary.</em></h2><p>The most rewarding adventures are thoughtfully prepared. Explore the place, understand its challenges, and ask the right questions before you travel.</p><Link className={styles.textLink} href="/about-us" data-indus-section-cta="true">Discover our approach <ArrowUpRight size={17}/></Link></div><div className={styles.darkPicture} style={{backgroundImage:`url("${trip.thirdImage}")`}} aria-label="Illustrative mountain landscape" role="img"/></div></section>
+   <div className={styles.contentWrap}>
+    <section id="itinerary" className={styles.itinerarySection}><div className={styles.sectionHeader}><div><p className={styles.smallEyebrow}>04 / THE JOURNEY</p><h2 data-indus-centered-title="true">Explore the <em>route stages.</em></h2></div><div className={styles.stageTools}><span>{stages.length} planning stages</span><button type="button" onClick={()=>setExpanded(allOpen?[]:stages.map((_,i)=>i))}>{allOpen?'Collapse all':'Expand all'} <ChevronDown size={16}/></button></div></div><p className={styles.contextNotice}><Info size={18}/> These are illustrative route stages—not a confirmed day-by-day itinerary, ascent schedule or travel booking.</p><div className={styles.timeline}>{stages.map((step,i)=><div className={styles.timelineRow} key={i}><div className={styles.timelineNum}>{String(i+1).padStart(2,'0')}</div><div className={styles.timelineBody}><button type="button" onClick={()=>toggleDay(i)} aria-expanded={expanded.includes(i)}><div><small>PLANNING STAGE {String(i+1).padStart(2,'0')}</small><h3>{step}</h3></div><ChevronDown className={expanded.includes(i)?styles.chevronUp:''}/></button>{expanded.includes(i)&&<p>{plan?.days?.[i]?[plan.days[i].mode,plan.days[i].time,plan.days[i].overnight,plan.days[i].details].join(" · "):stageNote(trip.kind, step, i, stages.length)}</p>}</div></div>)}</div></section>
+    <section id="route" className={styles.routeSection}><div className={styles.routeImage} style={{backgroundImage:`linear-gradient(130deg,rgba(5,29,40,.48),rgba(5,29,40,.77)),url("${trip.image}")`}}><span>ROUTE & REGION</span><h2 data-indus-centered-title="true">Know the terrain.<br/><em>Respect the journey.</em></h2><p>{trip.region}</p></div><div className={styles.routeInfo}><p className={styles.smallEyebrow}>05 / ROUTE OVERVIEW</p><h3>Milestones, not invented GPS tracks.</h3><p>Explore the indicative sequence of locations below. Route access, conditions, transport and precise GPS navigation must be verified by the trip organizer and qualified local professionals.</p><ol>{trip.route.map((x,i)=><li key={i}><span>{String(i+1).padStart(2,'0')}</span>{x}</li>)}</ol><Link href="/travel-essentials" className={styles.inlineLink}>Travel preparation guide <ArrowUpRight size={16}/></Link></div></section>
+    <section id="planning" className={styles.planningSection}><div className={styles.sectionHeader}><div><p className={styles.smallEyebrow}>06 / BEFORE YOU COMMIT</p><h2 data-indus-centered-title="true">Plan beautifully. <em>Travel prepared.</em></h2></div></div><div className={styles.planningGrid}><div className={styles.prepareCard}><span className={styles.cardSymbol}><ShieldCheck size={23}/></span><h3>What you should confirm</h3><ul>{['The final route, dates and trip duration','Itemized inclusions, exclusions and price','Cancellation, payment and change terms','Guide or staff roles and permits','Appropriate insurance and emergency arrangements'].map(x=><li key={x}><Check size={16}/>{x}</li>)}</ul></div><div className={styles.prepareCard}><span className={styles.cardSymbol}><Footprints size={23}/></span><h3>How to prepare</h3><ul>{trip.preparation.map(x=><li key={x}><Check size={16}/>{x}</li>)}</ul><Link href="/travel-essentials" className={styles.inlineLink}>Open Travel Essentials <ArrowUpRight size={16}/></Link></div></div><div className={styles.priceBanner}><div><p>PRICES, DATES & AVAILABILITY</p><h3>Tailored to your adventure.</h3><span>We do not advertise unverified departures, booking inclusions or prices. Ask for the complete written proposal.</span></div><Link href="/journeys/custom" className={styles.primaryButton}>{gradientButton('Request a Quote')}</Link></div></section>
+    <section id="questions" className={styles.faqSection}><div className={styles.sectionHeader}><div><p className={styles.smallEyebrow}>07 / GOOD QUESTIONS, CLEAR ANSWERS</p><h2 data-indus-centered-title="true">Before you <em>set out.</em></h2></div><Link href="/faq" className={styles.inlineLink}>All FAQs <ArrowUpRight size={17}/></Link></div><div className={styles.faqList}>{faq.map(f=><details key={f.question}><summary>{f.question}<ChevronDown size={17}/></summary><p>{f.answer}</p></details>)}</div></section>
+    <section className={styles.relatedSection} data-indus-clean-section="true"><div className={styles.sectionHeader}><div><p className={styles.smallEyebrow}>GO FURTHER</p>
+<h2 data-indus-clean-heading="true" data-indus-centered-title="true">More stories. <em>More adventures.</em></h2></div><Link className={styles.inlineLink} href={categoryPaths[trip.kind]}>All {categoryLabels[trip.kind]} <ArrowUpRight size={16}/></Link></div><div className={styles.relatedGrid}>{related.map(r=><Link key={r.slug} href={`${categoryPaths[r.kind]}/${r.slug}`} className={styles.relatedCard} style={{cursor:'pointer'}}><div className={styles.relatedPhoto} style={{backgroundImage:`url("${r.image}")`}}/><div><small>{r.region.toUpperCase()}</small><h3>{r.title}</h3><span>Explore adventure <ArrowUpRight size={16}/></span></div></Link>)}</div></section>
+   </div>
+   <section className={styles.finalCta} data-indus-clean-section="true"><div><p className={styles.goldEyebrow}>YOUR NEXT CHAPTER STARTS HERE</p>
+<h2 data-indus-clean-heading="true" data-indus-centered-title="true">Curiosity brought you here.<br/><em>Let the journey begin.</em></h2><p>Tell us your preferred dates, experience and expectations. A detailed trip enquiry is the first step—not a confirmed booking.</p><Link className={styles.primaryButton} href="/journeys/custom">{gradientButton('Plan Your Adventure')}</Link></div></section>
+   <div className={styles.actionDock} aria-label="Page tools"><button type="button" onClick={toggleSave} aria-pressed={saved}><Bookmark size={17} fill={saved?'currentColor':'none'}/><span>{saved?'Saved':'Save'}</span></button><button type="button" onClick={share}><Share2 size={17}/><span>Share</span></button><button type="button" onClick={copy}><Copy size={17}/><span>Copy link</span></button><span className={styles.actionDockDivider}/><Link href="/journeys/custom" data-indus-section-cta="true">Plan your trip <ArrowUpRight size={16}/></Link></div>
+   {message&&<div role="status" className={styles.toast}><span>{message}</span><button type="button" onClick={()=>setMessage('')} aria-label="Dismiss notice"><X size={15}/></button></div>}
+   {selectedPhoto!==null&&<div className={styles.lightbox} role="presentation" onMouseDown={e=>{if(e.target===e.currentTarget)setSelectedPhoto(null)}}><div className={styles.lightboxDialog} role="dialog" aria-modal="true" aria-label="Adventure photograph viewer" ref={dialog}><button type="button" className={styles.lightboxClose} onClick={()=>setSelectedPhoto(null)} aria-label="Close gallery"><X/></button><button type="button" className={styles.lightboxPrev} onClick={()=>setSelectedPhoto((selectedPhoto+photoSet.length-1)%photoSet.length)} aria-label="Previous image"><ArrowLeft/></button><figure><img src={photoSet[selectedPhoto].src} alt={photoSet[selectedPhoto].alt}/><figcaption>{photoSet[selectedPhoto].caption} · {selectedPhoto+1} of {photoSet.length}</figcaption></figure><button type="button" className={styles.lightboxNext} onClick={()=>setSelectedPhoto((selectedPhoto+1)%photoSet.length)} aria-label="Next image"><ArrowRight/></button></div></div>}
+  </main>;
+}

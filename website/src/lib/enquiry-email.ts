@@ -1,0 +1,22 @@
+import { logoBase64 } from './enquiry-logo';
+export const logoCid = 'indus-company-logo';
+export {logoBase64};
+const escape = (s:string) => s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c] || c));
+const multiline = (s:string) => escape(s).replace(/\r\n|\r|\n/g,'<br>');
+const labels:Record<string,string> = {contact:'New Contact Enquiry',trip_plan:'New Trip Plan Request',adventure:'New Adventure Enquiry'};
+const fields = new Set(['Adventure type','Preferred destination/trip','Departure','Duration','Travelers','Experience level','Accommodation','Budget','Single room in hotel','Single tent','Country','Email','Phone/WhatsApp','Phone / WhatsApp','Interested in','Adventure','Name']);
+export function renderEnquiryEmail(p:{kind:string;name:string;email:string;message:string}, now = new Date()) {
+ const heading=labels[p.kind] || 'New Website Enquiry';
+ const date=now.toISOString().replace('T',' ').slice(0,19)+' UTC';
+ const row=(k:string,v:string)=>`<tr><td width="34%" valign="top" style="padding:10px 8px;border-bottom:1px solid #e2e8ed;color:#526775;font-size:13px">${escape(k)}</td><td valign="top" style="padding:10px 8px;border-bottom:1px solid #e2e8ed;font-size:14px;word-break:break-word">${multiline(v)}</td></tr>`;
+ const rows:string[]=[]; let free=false;
+ for(const line of p.message.split(/\r\n|\r|\n/)){
+  if(line==='TRAVELER\'S REQUEST:'||line==='CONTACT:'){free=line!== 'CONTACT:';rows.push(`<tr><td colspan="2" style="padding:16px 8px 6px;font-weight:bold;color:#087e75">${escape(line)}</td></tr>`);continue;}
+  const ix=line.indexOf(':');const k=line.slice(0,ix);
+  if(!free&&ix>0&&fields.has(k)){rows.push(row(k,line.slice(ix+1).trim()));continue;}
+  if(!free&&line.startsWith('Message:'))free=true;
+  rows.push(`<tr><td colspan="2" style="padding:4px 8px;line-height:1.6;word-break:break-word">${line?escape(line):'&nbsp;'}</td></tr>`);
+ }
+ const html=`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body style="margin:0;background:#edf2f4;font-family:Arial,Helvetica,sans-serif;color:#102b3d"><table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#edf2f4"><tr><td align="center" style="padding:20px 8px"><table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:620px;background:#ffffff;border:1px solid #dbe5e9"><tr><td align="center" style="padding:24px;background:#102b3d"><table role="presentation" cellspacing="0" cellpadding="0"><tr><td style="background:#fff;border-radius:8px;padding:10px"><img src="cid:${logoCid}" width="76" height="76" alt="Indus Trekking &amp; Tour logo" style="display:block;border:0"></td></tr></table><h1 style="margin:14px 0 3px;color:#ffffff;font-size:23px">INDUS TREKKING &amp; TOUR</h1><p style="margin:0;color:#85d9d0;font-size:13px">Website Enquiry System</p></td></tr><tr><td align="center" style="background:#087e75;color:#fff;padding:16px;font-size:20px;font-weight:bold">${escape(heading)}</td></tr><tr><td style="padding:24px 18px"><p style="margin:0 0 16px;color:#526775;font-size:13px">Received: ${escape(date)}</p><p style="line-height:1.6">Hello Team, you have received a new enquiry through the website.</p><h2 style="font-size:17px;color:#087e75">Customer information</h2><table role="presentation" width="100%" cellspacing="0" cellpadding="0">${row('Full name',p.name)}${row('Email',p.email)}</table><h2 style="font-size:17px;margin-top:26px;color:#087e75">Enquiry details</h2><table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#f5f8f9">${rows.join('')}</table><table role="presentation" cellspacing="0" cellpadding="0" style="margin:24px auto"><tr><td bgcolor="#087e75" style="border-radius:6px;padding:14px 24px"><a href="mailto:${escape(encodeURIComponent(p.email))}" style="color:#fff;text-decoration:none;font-weight:bold">Reply to Customer</a></td></tr></table><p style="font-size:12px;color:#526775;text-align:center">This is an enquiry, not a confirmed booking.</p></td></tr><tr><td align="center" style="padding:20px;background:#102b3d;color:#fff;font-size:13px">Indus Trekking &amp; Tour<br><span style="color:#b9ccd7">Official Website Enquiry System</span></td></tr></table></td></tr></table></body></html>`;
+ return {html,text:`${heading}\nReceived: ${date}\nName: ${p.name}\nEmail: ${p.email}\n\n${p.message}`};
+}

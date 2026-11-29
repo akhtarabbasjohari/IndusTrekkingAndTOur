@@ -1,0 +1,135 @@
+
+/* INDUS ACTIVE NAVIGATION V1 */
+
+.desktop:global(.indus-navLink){
+ color:#eef5f7;
+ transition:color 220ms ease,background-color 220ms ease,border-color 220ms ease;
+}
+
+.desktop:global(.indus-navLink)::after{
+ height:3px;
+ background:#2dd4bf;
+ border-radius:4px;
+ transition:transform 260ms cubic-bezier(.22,.61,.36,1);
+}
+
+.desktop:global(.indus-navLink):hover,
+.desktop:global(.indus-navLink).active{
+ color:#2dd4bf;
+}
+
+.desktop:global(.indus-navLink).active::after{
+ transform:scaleX(1);
+}
+
+/* Featured Destinations button */
+
+.desktop:global(.indus-navLink).destination{
+ color:#2dd4bf;
+ border:1px solid rgba(45,212,191,.85);
+ background:rgba(45,212,191,.045);
+ border-radius:7px;
+ padding:11px 12px;
+ margin:0 3px;
+ gap:6px;
+}
+
+.desktop:global(.indus-navLink).destination svg{
+ flex-shrink:0;
+ transition:transform 280ms ease;
+}
+
+.desktop:global(.indus-navLink).destination::after{
+ display:none;
+}
+
+.desktop:global(.indus-navLink).destination:hover{
+ background:rgba(45,212,191,.13);
+ border-color:#2dd4bf;
+}
+
+.desktop:global(.indus-navLink).destination:hover svg{
+ transform:rotate(18deg);
+}
+
+.desktop:global(.indus-navLink).destination.active{
+ background:rgba(45,212,191,.16);
+ border-color:#2dd4bf;
+ box-shadow:inset 0 0 0 1px rgba(45,212,191,.14);
+}
+
+/* Active dropdown destination */
+
+:global(.indus-dropdownList) a.selectedDropdown{
+ color:#087d72;
+ background:#d9f4ec;
+ font-weight:750;
+ box-shadow:inset 3px 0 0 #118f84;
+}
+
+/* Mobile navigation */
+
+.mobile:global(.indus-mobileLink).mobileActive{
+ color:#2dd4bf;
+ background:rgba(45,212,191,.07);
+ box-shadow:inset 3px 0 0 #2dd4bf;
+ padding-left:12px;
+}
+
+.mobile:global(.indus-mobileLink).mobileDestination{
+ color:#2dd4bf;
+ border:1px solid rgba(45,212,191,.8);
+ background:rgba(45,212,191,.055);
+ border-radius:7px;
+ padding:13px 12px;
+ margin:8px 0;
+ box-sizing:border-box;
+}
+
+.mobileDestinationLabel{
+ display:inline-flex;
+ align-items:center;
+ gap:10px;
+}
+
+:global(.indus-mobileSubmenu) a.selectedMobileSubmenu{
+ color:#2dd4bf;
+ background:rgba(45,212,191,.10);
+ font-weight:750;
+ box-shadow:inset 3px 0 0 #2dd4bf;
+}
+
+@media(min-width:1024px) and (max-width:1280px){
+ .desktop:global(.indus-navLink).destination{
+  padding:9px 6px;
+  margin:0;
+  gap:4px;
+ }
+
+ .desktop:global(.indus-navLink).destination svg{
+  width:13px;
+  height:13px;
+ }
+}
+
+@media(prefers-reduced-motion:reduce){
+ .desktop:global(.indus-navLink),
+ .desktop:global(.indus-navLink)::after,
+ .desktop:global(.indus-navLink).destination svg{
+  transition:none;
+ }
+}
+
+/* Destinations white text override */
+.desktop:global(.indus-navLink).destination,
+.desktop:global(.indus-navLink).destination:hover,
+.desktop:global(.indus-navLink).destination.active,
+.mobile:global(.indus-mobileLink).mobileDestination {
+    color: #ffffff !important;
+}
+
+.desktop:global(.indus-navLink).destination svg,
+.mobileDestinationLabel svg {
+    color: #2dd4bf !important;
+}
+

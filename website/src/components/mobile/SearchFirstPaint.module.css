@@ -1,0 +1,7 @@
+/* Responsive first paint: CSS chooses the layout before React hydration. */
+.desktop { display: contents; }
+.mobile { display: none !important; }
+@media (max-width: 767px) {
+  .desktop { display: none !important; }
+  .mobile { display: block !important; }
+}

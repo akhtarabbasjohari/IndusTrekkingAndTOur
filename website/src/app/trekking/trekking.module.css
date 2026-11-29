@@ -1,0 +1,467 @@
+.page{--navy:#081f2d;--teal:#118f84;--gold:#b18432;color:#142e3b;background:#fff;overflow:hidden}.page *{box-sizing:border-box}.wrap{max-width:1240px;width:calc(100% - 64px);margin:0 auto}.hero{position:relative;min-height:585px;background-size:cover;background-position:center;display:flex;align-items:center;color:white;padding:85px 0 90px}.breadcrumb{display:flex;align-items:center;gap:8px;color:#d3e1e5;font-size:12px;margin:0 0 45px}.breadcrumb a{color:inherit;text-decoration:none}.breadcrumb a:hover{color:#57dec9}.eyebrowGold{color:#e0b962;letter-spacing:.17em;font-size:12px;font-weight:800;margin:0 0 16px}.hero h1{max-width:820px;color:#fff;font-size:clamp(42px,5.5vw,82px);font-weight:900;line-height:1.09;letter-spacing:-.045em;margin:0 0 22px}.hero h1 span{color:#58dcca}.heroLead{max-width:660px;color:#e0e9ec;font-size:clamp(15px,1.3vw,18px);line-height:1.75}.heroActions{display:flex;align-items:center;gap:13px;flex-wrap:wrap;margin-top:27px}.primary,.outline{display:inline-flex;align-items:center;justify-content:center;gap:10px;text-decoration:none;padding:16px 25px;border-radius:8px;font-size:13px;font-weight:800;min-height:51px;transition:background-position .42s ease,transform .42s ease,color .25s ease;white-space:nowrap}.primary{color:#fff;background:linear-gradient(to right,#087b78 50%,#14a797 50%);background-size:200% 100%;background-position:right}.primary:hover{background-position:left;transform:translateY(-2px)}.outline{color:#fff;border:1px solid rgba(255,255,255,.64)}.outline:hover{background:rgba(255,255,255,.13);transform:translateY(-2px)}.heroFootnote{color:#cadade;font-size:12px;max-width:660px;margin-top:26px;line-height:1.55}.section,.explorerSection,.seasonSection,.gallerySection{padding:86px 0}.explorerSection{background:#f5f9f8;scroll-margin-top:100px}.sectionHeading{max-width:780px;margin:0 auto 37px;text-align:center}.eyebrow{color:#a57b2b;font-weight:800;font-size:11px;letter-spacing:.18em;text-transform:uppercase;margin:0 0 12px}.sectionHeading h2,.featureCopy h2,.safetyBox h2,.finalBox h2{font-size:clamp(29px,3.5vw,47px);font-weight:900;line-height:1.15;letter-spacing:-.035em;color:var(--navy);margin:0 0 15px}.sectionHeading h2 span,.featureCopy h2 span,.resultsHead h3 span{color:var(--teal)}.sectionHeading>p:last-child{margin:0 auto;line-height:1.75;color:#62747d;font-size:15px;max-width:760px}.filterBox{background:white;border:1px solid #e4eeec;border-radius:18px;box-shadow:0 18px 46px rgba(11,46,61,.075);padding:30px 32px}.filterIntro{display:flex;align-items:center;gap:13px;color:var(--teal);margin-bottom:22px}.filterIntro h3{font-size:18px;font-weight:800;color:var(--navy);margin:0 0 5px}.filterIntro p{color:#667d87;font-size:13px;margin:0}.searchField,.filterGrid label{display:block;font-size:12px;font-weight:800;color:#244353}.searchField{margin-bottom:17px}.inputWithIcon{position:relative;margin-top:8px}.inputWithIcon svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:#78929d}.inputWithIcon input{padding-left:44px!important}.filterBox input,.filterBox select{width:100%;min-height:46px;border:1px solid #dbe7e4;background:#fcfefe;border-radius:8px;padding:0 13px;font:inherit;font-size:13px;color:#17313e;margin-top:8px;outline:none}.filterBox input:focus,.filterBox select:focus{border-color:#118f84;box-shadow:0 0 0 3px rgba(17,143,132,.1)}.filterGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}.filterActions{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:19px}.filterActions span{font-size:13px;font-weight:700;color:#51727e}.filterActions button,.empty button{border:1px solid #cdded9;color:#0b6f67;background:white;cursor:pointer;display:inline-flex;align-items:center;gap:8px;padding:10px 15px;border-radius:8px;font-size:12px;font-weight:800}.filterActions button:hover,.empty button:hover{background:#eaf8f5}.resultsHead{display:flex;justify-content:space-between;align-items:end;gap:20px;margin:48px 0 23px}.resultsHead h3{font-size:clamp(24px,2.7vw,36px);font-weight:900;color:var(--navy);margin:0;letter-spacing:-.025em}.resultsHead>p{font-size:12px;color:#70848d}.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}.trekCard{border:1px solid #e8eeeb;box-shadow:0 9px 25px rgba(8,31,45,.045);background:#fff;border-radius:14px;overflow:hidden;display:flex;flex-direction:column;transition:transform .3s ease,box-shadow .3s ease}.trekCard:hover{transform:translateY(-5px);box-shadow:0 15px 38px rgba(8,31,45,.11)}.cardImage{height:188px;background-size:cover;background-position:center;position:relative}.cardImage>span{position:absolute;top:13px;left:13px;background:#082b3b;color:white;border-radius:6px;padding:8px 10px;font-size:10px;font-weight:800}.cardBody{display:flex;flex:1;flex-direction:column;padding:19px 17px 17px}.cardMeta{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:0 0 11px}.cardMeta span{display:inline-flex;gap:4px;align-items:center;color:#6c8089;font-size:10px}.cardMeta svg{color:#14998d}.cardBody h4{font-size:17px;line-height:1.28;color:var(--navy);font-weight:900;margin:0 0 10px}.cardBody>p{font-size:12px;line-height:1.67;color:#637985;margin:0 0 13px;flex:1}.tagRow{display:flex;flex-wrap:wrap;gap:5px;margin:0 0 14px}.tagRow span{font-size:10px;padding:5px 7px;border-radius:5px;background:#eaf6f3;color:#0d766c;font-weight:700}.duration{display:flex;align-items:center;gap:6px;color:#657780;font-size:10px;margin:0 0 14px}.duration svg{color:#118f84}.cardBottom{display:flex;gap:10px;justify-content:space-between;align-items:center;border-top:1px solid #e9eeee;padding-top:13px}.cardBottom>span{font-size:10px;color:#78929a}.cardBottom a{display:inline-flex;align-items:center;gap:4px;color:#087f75;font-size:11px;font-weight:900;text-decoration:none;white-space:nowrap}.cardBottom a:hover{text-decoration:underline}.empty{text-align:center;border:1px dashed #aacdc7;background:#fff;border-radius:13px;padding:40px 20px;display:flex;align-items:center;flex-direction:column;gap:8px;color:#0c7e74}.empty h4{font-size:18px;color:var(--navy);margin:3px 0}.empty p{margin:0 0 10px;color:#667b83}.disclaimer{display:flex;gap:9px;color:#697d87;font-size:12px;line-height:1.6;margin:23px 0 0}.disclaimer svg{flex-shrink:0;color:#a2803f}.difficultyGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}.difficultyCard{border:1px solid #e4edeb;background:#fcfefd;border-radius:16px;padding:28px 23px;position:relative}.difficultyIcon,.expectIcon{background:#e7f6f2;color:#0e857a;border-radius:12px;display:flex;align-items:center;justify-content:center;width:51px;height:51px}.difficultyNumber{font-size:11px;color:#c4d1cd;position:absolute;right:22px;top:25px;font-weight:900}.difficultyCard h3{color:var(--navy);font-size:17px;font-weight:900;margin:20px 0 8px}.difficultyCard p{font-size:13px;color:#687d86;line-height:1.7;margin:0}.featureSection{background:#f3f8f7;padding:80px 0}.featureGrid{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:center}.featureImage{min-height:475px;border-radius:18px;background-image:linear-gradient(0deg,rgba(4,28,41,.63),transparent 55%),url('/images/adventure-types/indus-trekking.jpg');background-size:cover;background-position:center;display:flex;align-items:flex-end;padding:27px;box-shadow:18px 18px 0 #d5e9e4}.featureImage span{color:#fff;font-size:11px;letter-spacing:.18em;font-weight:800}.featureCopy>p:not(.eyebrow){color:#627984;line-height:1.85;font-size:15px}.featureCopy ul{padding-left:20px;margin:24px 0;color:#244554;line-height:2;font-size:14px}.featureCopy li::marker{color:#118f84}.expectGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:19px}.expectCard{border:1px solid #e4eeea;border-radius:14px;padding:23px;display:flex;gap:17px;align-items:flex-start}.expectIcon{flex-shrink:0;width:46px;height:46px}.expectCard h3{font-size:16px;margin:2px 0 8px;color:var(--navy);font-weight:800}.expectCard p{font-size:13px;color:#6a7e86;line-height:1.7;margin:0}.seasonSection{background:#f6f9f8}.seasonGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}.seasonCard{background:#fff;overflow:hidden;border-radius:16px;border:1px solid #e2ebe8}.seasonPhoto{height:215px;background-size:cover;background-position:center}.seasonBody{padding:22px 23px 27px}.seasonBody>span{color:#138c81;display:flex;align-items:center;gap:7px;font-size:11px;font-weight:800}.seasonBody h3{font-size:23px;color:var(--navy);font-weight:900;margin:10px 0}.seasonBody p{font-size:13px;color:#6b7e87;line-height:1.75;margin:0}.safetyBox{background:#082e3d;border-radius:20px;padding:45px 50px;display:flex;gap:28px;align-items:flex-start;color:white}.safetyIcon{background:rgba(79,218,196,.13);color:#67dfcf;min-width:68px;min-height:68px;display:flex;align-items:center;justify-content:center;border-radius:14px}.safetyBox h2{color:white}.safetyBox h2 span,.finalBox h2 span{color:#64dfcd}.safetyBox p:not(.eyebrowGold){line-height:1.85;color:#d6e3e6;font-size:14px;max-width:960px}.safetyLinks{display:flex;gap:20px;flex-wrap:wrap;margin-top:19px}.safetyLinks a{color:#65e0cb;font-size:13px;font-weight:800;text-decoration:none;display:inline-flex;gap:8px;align-items:center}.safetyLinks a:hover{text-decoration:underline}.gallery{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:15px;min-height:280px}.gallery>div{border-radius:14px;background-size:cover;background-position:center}.galleryOne{background-image:url('/images/adventure-types/indus-trekking.jpg')}.galleryTwo{background-image:url('/images/adventure-types/indus-trekking.jpg')}.galleryThree{background-image:url('/images/adventure-types/indus-tours.jpg')}.galleryNote{text-align:center;color:#70838c;font-size:12px;margin-top:19px}.finalSection{padding:25px 0 96px}.finalBox{background:#081f2d;border-radius:22px;padding:70px 26px;text-align:center;color:white;display:flex;flex-direction:column;align-items:center}.finalBox>svg{color:#69ddca;margin-bottom:18px}.finalBox h2{color:white;max-width:800px}.finalBox>p:not(.eyebrowGold){color:#d9e7e9;max-width:620px;font-size:15px;line-height:1.8;margin:0}.finalBox .heroActions{justify-content:center}.finalBox .eyebrowGold{margin-bottom:11px}@media(max-width:1100px){.cards,.difficultyGrid{grid-template-columns:repeat(2,minmax(0,1fr))}.cardImage{height:230px}.expectGrid{grid-template-columns:repeat(2,minmax(0,1fr))}.featureGrid{gap:35px}}@media(max-width:760px){.wrap{width:calc(100% - 34px)}.hero{min-height:530px;padding:65px 0}.breadcrumb{margin-bottom:35px}.section,.explorerSection,.seasonSection,.gallerySection{padding:59px 0}.filterBox{padding:20px}.filterGrid{grid-template-columns:repeat(2,minmax(0,1fr))}.featureGrid{grid-template-columns:1fr;gap:37px}.featureImage{min-height:320px;box-shadow:10px 10px 0 #d5e9e4}.featureSection{padding:60px 0}.seasonGrid{grid-template-columns:1fr}.seasonPhoto{height:220px}.safetyBox{padding:29px 24px;flex-direction:column;gap:12px}.gallery{min-height:200px;gap:9px}.finalSection{padding-bottom:65px}.finalBox{padding:50px 18px}}@media(max-width:520px){.hero h1{font-size:clamp(39px,11vw,54px)}.heroActions{flex-direction:column;align-items:stretch}.heroActions a{width:100%}.filterGrid,.cards,.difficultyGrid,.expectGrid{grid-template-columns:1fr}.cardImage{height:225px}.resultsHead{flex-direction:column;align-items:flex-start;gap:3px}.filterActions{align-items:flex-start}.gallery{grid-template-columns:1fr 1fr;min-height:0}.gallery>div{min-height:165px}.galleryOne{grid-column:span 2;min-height:230px!important}.safetyLinks{flex-direction:column;gap:12px}}@media(prefers-reduced-motion:reduce){.page *{transition:none!important;scroll-behavior:auto!important}}
+
+/* INDUS_MOBILE_V21 */
+@media(max-width:767px){
+.hero{display:none!important;}
+.section{padding-top:28px!important;padding-bottom:28px!important;}
+.explorerSection{padding-top:28px!important;padding-bottom:28px!important;}
+.difficultyGrid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important;}
+.expectGrid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important;}
+.seasonGrid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important;}
+.sectionHeading h2{font-size:24px!important;line-height:1.2!important;}
+.cards{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important;}
+.trekCard{min-width:0!important;max-width:100%!important;width:100%!important;border-radius:12px!important;overflow:hidden!important;}
+.cardImage{height:auto!important;min-height:0!important;aspect-ratio:5/4!important;object-fit:cover!important;background-size:cover!important;}
+.cardBody{padding:10px!important;min-width:0!important;}
+.trekCard h3{font-size:15px!important;line-height:1.3!important;overflow-wrap:anywhere;}
+.trekCard h4{font-size:15px!important;line-height:1.3!important;overflow-wrap:anywhere;}
+.trekCard p{font-size:12px!important;line-height:1.5!important;}
+.cardBottom{flex-wrap:wrap!important;gap:7px!important;}
+.cardBottom a{font-size:12px!important;min-height:36px!important;}
+.cardMeta{gap:5px!important;flex-wrap:wrap!important;}
+.tagRow{gap:5px!important;flex-wrap:wrap!important;}
+}
+
+/* INDUS_MOBILE_V3 */
+@media(max-width:767px){
+ .page .hero{display:none!important}.page .wrap{width:calc(100% - 24px)!important}.page .cards{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important}.page .cards>*{min-width:0!important;width:100%!important}.page .filterGrid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}.page .filterGrid select{min-width:0;width:100%;font-size:12px!important}.page .filterGrid label{min-width:0}.page .cards h4,.page .cards h3{font-size:15px!important;line-height:1.25!important;overflow-wrap:anywhere}.page .cards p{font-size:12px!important;line-height:1.45!important;min-height:0!important}.page .cards svg{flex-shrink:0}.page .cards a{min-height:40px}.page .cards article{overflow:hidden}.page .cards article p{overflow-wrap:anywhere} .page .filterBox{padding:12px!important}.page .cardBody{padding:9px!important}.page .cardBottom{flex-wrap:wrap;gap:5px}.page .filterIntro{margin-bottom:10px} .page .cardImage{height:112px!important;aspect-ratio:auto!important}.page .inputWithIcon{border-radius:28px!important;gap:6px;padding:2px 8px 2px 12px}.page .inputWithIcon input{min-width:0;flex:1;font-size:16px!important;height:44px}.page .sectionHeading{margin-bottom:16px}.page .difficultyCard,.page .expectCard{padding:12px!important}.page .seasonPhoto{height:115px!important}.page .seasonBody{padding:10px}.page .seasonSection,.page .featureSection,.page .gallerySection,.page .finalSection{padding:28px 0}
+}
+
+
+/* INDUS_COMPACT_CARDS_V4 */
+@media(max-width:767px){
+
+.page .cards{
+ display:grid!important;
+ grid-template-columns:repeat(2,minmax(0,1fr))!important;
+ gap:9px!important;
+ align-items:stretch!important;
+}
+.page .trekCard{
+ min-width:0!important;
+ min-height:0!important;
+ width:100%!important;
+ height:auto!important;
+ border-radius:12px!important;
+ overflow:hidden!important;
+}
+.page .cardImage{
+ height:108px!important;
+ min-height:0!important;
+ max-height:108px!important;
+ aspect-ratio:auto!important;
+ flex-shrink:0!important;
+}
+.page .cardBody{
+ padding:9px!important;
+ gap:5px!important;
+ min-height:0!important;
+}
+.page .trekCard h3,
+.page .trekCard h4{
+ font-size:15px!important;
+ line-height:1.25!important;
+ margin:5px 0!important;
+ overflow-wrap:anywhere;
+}
+.page .cardBody>p{
+ font-size:12px!important;
+ line-height:1.45!important;
+ min-height:0!important;
+ margin:5px 0!important;
+ display:-webkit-box!important;
+ -webkit-line-clamp:3;
+ -webkit-box-orient:vertical;
+ overflow:hidden!important;
+ flex:none!important;
+}
+.page .cardMeta{
+ font-size:10px!important;
+ gap:4px!important;
+ margin:3px 0!important
+}
+.page .cardBottom{
+ padding-top:6px!important;
+ margin-top:5px!important;
+ gap:4px!important
+}
+.page .cardBottom a{
+ font-size:11px!important;
+ min-height:40px!important;
+ padding:7px 0!important;
+ margin-top:5px!important;
+ gap:5px!important;
+}
+.page .difficultyCard,
+.page .expectCard{
+ padding:10px!important;
+ min-height:0!important
+}
+.page .seasonPhoto{
+ height:108px!important;
+ min-height:0!important;
+ max-height:108px!important;
+ aspect-ratio:auto!important;
+ flex-shrink:0!important;
+}
+.page .seasonBody{
+ padding:9px!important;
+ gap:5px!important;
+ min-height:0!important;
+}
+
+}
+
+/* INDUS_COMPACT_V5_START */
+@media(max-width:767px){
+
+.page .cards{
+ display:grid!important;
+ grid-template-columns:repeat(2,minmax(0,1fr))!important;
+ gap:8px!important;
+ align-items:stretch!important;
+ grid-auto-rows:auto!important;
+}
+.page .trekCard{
+ min-height:0!important;
+ height:auto!important;
+ min-width:0!important;
+ width:100%!important;
+ max-width:100%!important;
+ border-radius:11px!important;
+ transform:none!important;
+ overflow:hidden!important;
+}
+.page .cardImage{
+ height:100px!important;
+ min-height:100px!important;
+ max-height:100px!important;
+ aspect-ratio:auto!important;
+ flex-shrink:0!important;
+}
+.page .cardBody{
+ padding:8px!important;
+ gap:4px!important;
+ min-height:0!important;
+}
+.page .trekCard h3,
+.page .trekCard h4{
+ font-size:14px!important;
+ line-height:1.25!important;
+ margin:3px 0!important;
+ overflow-wrap:anywhere!important;
+}
+.page .cardBody>p{
+ font-size:11px!important;
+ line-height:1.4!important;
+ margin:4px 0!important;
+ min-height:0!important;
+ flex:0 0 auto!important;
+ display:-webkit-box!important;
+ -webkit-box-orient:vertical!important;
+ -webkit-line-clamp:3!important;
+ overflow:hidden!important;
+}
+.page .duration{
+ font-size:9px!important;
+ padding:4px!important;
+}
+.page .cardMeta{
+ font-size:10px!important;
+ gap:3px!important;
+ margin:3px 0!important;
+}
+.page .tagRow{gap:3px!important}
+.page .cardBottom{
+ padding:5px 0!important;
+ margin:3px 0!important;
+ gap:3px!important;
+}
+.page .cardBottom a{
+ font-size:11px!important;
+ line-height:1.2!important;
+ min-height:34px!important;
+ padding:6px 0!important;
+ margin:5px 0 0!important;
+ gap:4px!important;
+}
+.page .seasonGrid{
+ display:grid!important;
+ grid-template-columns:repeat(2,minmax(0,1fr))!important;
+ gap:8px!important;
+ align-items:stretch!important;
+ grid-auto-rows:auto!important;
+}
+.page .seasonCard{
+ min-height:0!important;
+ height:auto!important;
+ min-width:0!important;
+ width:100%!important;
+ max-width:100%!important;
+ border-radius:11px!important;
+ transform:none!important;
+ overflow:hidden!important;
+}
+.page .seasonPhoto{
+ height:100px!important;
+ min-height:100px!important;
+ max-height:100px!important;
+ aspect-ratio:auto!important;
+ flex-shrink:0!important;
+}
+.page .seasonBody{
+ padding:8px!important;
+ gap:4px!important;
+ min-height:0!important;
+}
+.page .difficultyCard,
+.page .expectCard{
+ min-height:0!important;
+ padding:9px!important;
+}
+
+}
+/* INDUS_COMPACT_V5_END */
+
+/* INDUS_UNIFORM_V6_START */
+@media(max-width:767px){
+
+.page .cards.cards{
+ display:grid!important;
+ grid-template-columns:repeat(2,minmax(0,1fr))!important;
+ grid-auto-rows:280px!important;
+ gap:10px!important;
+ align-items:stretch!important;
+}
+.page .trekCard.trekCard{
+ box-sizing:border-box!important;
+ display:flex!important;
+ flex-direction:column!important;
+ height:280px!important;
+ min-height:280px!important;
+ max-height:280px!important;
+ min-width:0!important;
+ width:100%!important;
+ border-radius:12px!important;
+ overflow:hidden!important;
+ transform:none!important;
+ margin:0!important;
+}
+.page .trekCard .cardImage{
+ height:110px!important;
+ min-height:110px!important;
+ max-height:110px!important;
+ flex:0 0 110px!important;
+ aspect-ratio:auto!important;
+ overflow:hidden!important;
+}
+.page .trekCard .cardBody{
+ display:flex!important;
+ flex-direction:column!important;
+ flex:1!important;
+ min-height:0!important;
+ padding:9px!important;
+ gap:4px!important;
+ overflow:hidden!important;
+}
+.page .trekCard h4{
+ font-size:15px!important;
+ line-height:1.2!important;
+ margin:3px 0!important;
+ display:-webkit-box!important;
+ -webkit-line-clamp:2!important;
+ -webkit-box-orient:vertical!important;
+ overflow:hidden!important;
+ flex-shrink:0!important;
+}
+.page .trekCard .cardBody>p{
+ font-size:12px!important;
+ line-height:1.4!important;
+ margin:3px 0!important;
+ min-height:0!important;
+ flex:0 1 auto!important;
+ display:-webkit-box!important;
+ -webkit-box-orient:vertical!important;
+ -webkit-line-clamp:3!important;
+ overflow:hidden!important;
+}
+.page .trekCard .cardMeta{
+ font-size:10px!important;
+ margin:0!important;
+ gap:3px!important
+}
+.page .trekCard .tagRow,
+.page .trekCard .duration{
+ display:none!important
+}
+.page .trekCard .cardBottom{
+ margin-top:auto!important;
+ flex-shrink:0!important;
+ font-size:11px!important;
+ min-height:36px!important;
+ padding:6px 0!important;
+ line-height:1.2!important;
+}
+.page .trekCard .cardBottom>span{
+ display:none!important
+}
+
+}
+/* INDUS_UNIFORM_V6_END */
+
+/* INDUS_THREE_CARD_CENTER_START */
+@media(max-width:767px){
+
+.cards:has(> :nth-child(3):last-child){
+ grid-template-columns:repeat(4,minmax(0,1fr))!important;
+}
+
+.cards:has(> :nth-child(3):last-child)>*{
+ grid-column:span 2!important;
+ min-width:0!important;
+}
+
+.cards:has(> :nth-child(3):last-child)>:nth-child(3){
+ grid-column:2 / span 2!important;
+ justify-self:stretch!important;
+ width:100%!important;
+ margin-inline:0!important;
+}
+
+.difficultyGrid:has(> :nth-child(3):last-child){
+ grid-template-columns:repeat(4,minmax(0,1fr))!important;
+}
+
+.difficultyGrid:has(> :nth-child(3):last-child)>*{
+ grid-column:span 2!important;
+ min-width:0!important;
+}
+
+.difficultyGrid:has(> :nth-child(3):last-child)>:nth-child(3){
+ grid-column:2 / span 2!important;
+ justify-self:stretch!important;
+ width:100%!important;
+ margin-inline:0!important;
+}
+
+.featureGrid:has(> :nth-child(3):last-child){
+ grid-template-columns:repeat(4,minmax(0,1fr))!important;
+}
+
+.featureGrid:has(> :nth-child(3):last-child)>*{
+ grid-column:span 2!important;
+ min-width:0!important;
+}
+
+.featureGrid:has(> :nth-child(3):last-child)>:nth-child(3){
+ grid-column:2 / span 2!important;
+ justify-self:stretch!important;
+ width:100%!important;
+ margin-inline:0!important;
+}
+
+.expectGrid:has(> :nth-child(3):last-child){
+ grid-template-columns:repeat(4,minmax(0,1fr))!important;
+}
+
+.expectGrid:has(> :nth-child(3):last-child)>*{
+ grid-column:span 2!important;
+ min-width:0!important;
+}
+
+.expectGrid:has(> :nth-child(3):last-child)>:nth-child(3){
+ grid-column:2 / span 2!important;
+ justify-self:stretch!important;
+ width:100%!important;
+ margin-inline:0!important;
+}
+
+.seasonGrid:has(> :nth-child(3):last-child){
+ grid-template-columns:repeat(4,minmax(0,1fr))!important;
+}
+
+.seasonGrid:has(> :nth-child(3):last-child)>*{
+ grid-column:span 2!important;
+ min-width:0!important;
+}
+
+.seasonGrid:has(> :nth-child(3):last-child)>:nth-child(3){
+ grid-column:2 / span 2!important;
+ justify-self:stretch!important;
+ width:100%!important;
+ margin-inline:0!important;
+}
+
+}
+/* INDUS_THREE_CARD_CENTER_END */
+
+/* INDUS_SECTION_CENTER_FINAL_START */
+@media(max-width:767px){
+
+.heroActions.heroActions.heroActions{
+ display:flex!important;
+ flex-wrap:wrap!important;
+ flex-direction:column!important;
+ align-items:center!important;
+ justify-content:center!important;
+ width:100%!important;
+ max-width:100%!important;
+ margin-left:auto!important;
+ margin-right:auto!important;
+ text-align:center!important;
+ gap:12px!important;
+}
+
+.heroActions.heroActions.heroActions>a,
+.heroActions.heroActions.heroActions>button{
+ display:inline-flex!important;
+ align-items:center!important;
+ justify-content:center!important;
+ align-self:center!important;
+ width:fit-content!important;
+ max-width:100%!important;
+ margin-left:auto!important;
+ margin-right:auto!important;
+ text-align:center!important;
+}
+
+}
+/* INDUS_SECTION_CENTER_FINAL_END */
+
+/* INDUS DESKTOP COMPACT EXPERIENCE V1 */
+@media (min-width: 1024px) {
+ .page .hero {min-height:240px!important;height:auto!important;padding:20px 0 22px!important;}
+ .hero .breadcrumb {margin:0 0 10px!important;}
+ .hero h1 {font-size:clamp(34px,3.4vw,46px)!important;line-height:1.1!important;margin:6px 0 8px!important;letter-spacing:-.035em!important;max-width:1000px!important;}
+ .hero .heroLead {font-size:14px!important;line-height:1.45!important;max-width:850px!important;margin:0!important;}
+ .hero .heroActions {margin:12px 0 0!important;gap:9px!important;}
+ .hero .heroActions>a,.hero .heroActions>button {min-height:40px!important;padding:8px 15px!important;font-size:12px!important;}
+ .page .explorerSection {padding:24px 0 32px!important;}
+ .explorerSection .sectionHeading {margin:0 auto 14px!important;}
+ .explorerSection .sectionHeading h2 {font-size:30px!important;line-height:1.15!important;margin:4px 0 5px!important;}
+ .explorerSection .sectionHeading>p {margin:0!important;line-height:1.45!important;}
+ .page .filterBox[data-indus-search-panel] {display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,2.7fr);align-items:end;gap:8px 12px!important;padding:12px 16px!important;border-radius:12px!important;}
+ .filterBox .filterIntro {grid-column:1/-1;margin:0!important;gap:8px!important;}
+ .filterBox .filterIntro h3 {font-size:15px!important;margin:0!important;}
+ .filterBox .filterIntro p {font-size:12px!important;margin:2px 0 0!important;}
+ .filterBox .filterGrid {grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:8px!important;margin:0!important;min-width:0!important;}
+ .filterBox .filterGrid label {min-width:0!important;}
+ .filterBox .filterGrid select {height:44px!important;min-height:44px!important;margin-top:4px!important;padding:0 7px!important;font-size:12px!important;}
+ .filterBox input {height:44px!important;min-height:44px!important;min-width:0!important;}
+ .explorerSection .resultsHead {margin:16px 0 12px!important;}
+ .explorerSection .resultsHead h3 {font-size:24px!important;margin:3px 0 0!important;}
+ .explorerSection .resultsHead p {margin:0!important;}
+ .hero .heroFootnote {margin:8px 0 0!important;font-size:11px!important;line-height:1.4!important;}
+ .filterBox .searchField {margin:0!important;min-width:0!important;}
+ .filterBox .searchField>div {margin-top:4px!important;}
+ .filterBox .filterActions {grid-column:1/-1;margin:0!important;padding:4px 0 0!important;}
+ .filterBox .filterActions button {padding:5px 8px!important;}
+
+}
+
+/* INDUS CENTER SECTION HEADINGS V2 */
+.page .resultsHead.resultsHead.resultsHead {display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;width:100%!important;text-align:center!important;gap:6px!important;}
+.page .resultsHead.resultsHead.resultsHead > div {display:block!important;width:100%!important;max-width:100%!important;text-align:center!important;margin-inline:auto!important;}
+.page .resultsHead.resultsHead.resultsHead h3 {display:block!important;width:100%!important;max-width:100%!important;text-align:center!important;margin-inline:auto!important;}
+.page .resultsHead.resultsHead.resultsHead h3 span {display:inline!important;}
+.page .resultsHead.resultsHead.resultsHead > p {text-align:center!important;margin-inline:auto!important;}

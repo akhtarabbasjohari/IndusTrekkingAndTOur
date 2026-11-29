@@ -1,0 +1,1 @@
+export function siteOrigin(value=process.env.INDUS_SITE_URL):URL|undefined{if(!value)return;try{const url=new URL(value);if((url.protocol==='https:'||(url.protocol==='http:'&&['localhost','127.0.0.1'].includes(url.hostname)))&&!url.username&&!url.password&&url.pathname==='/'&&!url.search&&!url.hash)return url;}catch{}}

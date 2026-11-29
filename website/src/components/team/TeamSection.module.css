@@ -1,0 +1,116 @@
+.section { background:#fff; padding:86px max(22px,calc((100vw - 1300px)/2)) 92px; color:#0b3042; }
+.inner { max-width:1300px; margin:0 auto; display:grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); align-items:center; gap:clamp(40px,5.8vw,88px); }
+.visual { position:relative; min-height:510px; padding:0 46px 56px 0; }
+.mainPhoto { height:435px; border-radius:22px; background:#224756 center/cover no-repeat; --indus-deferred-bg:url('/images/indus-hero-photo.jpg'); box-shadow:0 22px 55px rgba(8,31,45,.16); }
+.secondPhoto { position:absolute; right:0; bottom:0; width:53%; height:246px; border:7px solid #fff; border-radius:20px; background:#27566a center/cover no-repeat; --indus-deferred-bg:url('/images/adventure-types/indus-trekking.jpg'); box-shadow:0 14px 35px rgba(8,31,45,.20); }
+.photoCaption { position:absolute; left:22px; top:22px; display:flex; align-items:center; gap:8px; border:1px solid rgba(255,255,255,.44); background:rgba(8,31,45,.84); border-radius:100px; padding:10px 14px; font-size:10px; font-weight:800; letter-spacing:.11em; color:#fff; backdrop-filter:blur(6px); }
+.eyebrow { margin:0 0 17px; color:#b18432; font-size:12px; font-weight:800; letter-spacing:.20em; line-height:1.5; }
+.content h2 { margin:0 0 20px; font-family:Inter,Arial,Helvetica,sans-serif; font-weight:850; font-size:clamp(34px,4vw,57px); letter-spacing:-.05em; line-height:1.1; text-wrap:balance; }
+.content h2 span { color:#118f84; }
+.lead { margin:0 0 27px; max-width:600px; color:#536f7e; font-size:clamp(14px,1.2vw,17px); line-height:1.8; }
+.values { display:flex; flex-direction:column; gap:18px; margin:0 0 31px; }
+.value { display:flex; align-items:flex-start; gap:14px; }
+.valueIcon { flex-shrink:0; display:grid; place-items:center; width:43px; height:43px; border-radius:12px; background:#e6f5f1; color:#128e83; }
+.value h3 { margin:1px 0 5px; font-size:16px; font-weight:800; line-height:1.35; }
+.value p { margin:0; color:#5b7581; font-size:13px; line-height:1.6; }
+.cta { display:inline-flex; align-items:center; justify-content:center; gap:12px; padding:15px 20px; border-radius:9px; background:#109c91; color:white; text-decoration:none; font-size:13px; font-weight:800; transition:background .2s,transform .2s,box-shadow .2s; }
+
+.cta:focus-visible { outline:3px solid #b18432; outline-offset:3px; }
+@media(max-width:1000px) { .section { padding-top:66px; padding-bottom:72px; } .inner { gap:32px; } .visual { min-height:415px; padding-right:28px; padding-bottom:45px; } .mainPhoto { height:355px; } .secondPhoto { height:188px; } }
+@media(max-width:700px) { .section { padding:54px 15px 62px; } .inner { grid-template-columns:1fr; gap:28px; } .visual { min-height:345px; padding-right:30px; padding-bottom:38px; } .mainPhoto { height:300px; } .secondPhoto { height:156px; border-width:5px; } .photoCaption { left:12px; top:12px; font-size:9px; padding:9px 11px; } .content h2 { font-size:clamp(32px,8vw,44px); } }
+@media(prefers-reduced-motion:reduce) { .cta { transition:none; } .cta:hover { transform:none; } }
+
+/* INDUS TEAM CTA: EXACT PLAN YOUR TRIP SLIDING GRADIENT */
+.cta {
+  background: linear-gradient(to right, #087b78 50%, #14a797 50%);
+  background-size: 200% 100%;
+  background-position: right;
+  color: #ffffff;
+  transition: background-position 420ms ease, transform 420ms ease;
+}
+.cta:hover {
+  background-position: left;
+  background-color: transparent;
+  color: #ffffff;
+  transform: translateY(-2px);
+}
+.cta svg { transition: transform 250ms cubic-bezier(0.4,0,0.2,1); }
+.cta:hover svg { transform: translate(3px, -3px); }
+.cta:active { transform: scale(.98); }
+@media (prefers-reduced-motion: reduce) {
+  .cta, .cta svg { transition: none; }
+  .cta:hover, .cta:hover svg { transform: none; }
+}
+
+
+/* INDUS_MOBILE_V21 */
+@media(max-width:767px){
+.section{padding-top:28px!important;padding-bottom:28px!important;}
+}
+
+/* INDUS_MOBILE_V3 */
+@media(max-width:767px){
+.section .values{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px}.section .value{min-width:0;align-items:flex-start}.section .visual{min-height:230px!important;height:auto!important}
+}
+
+
+/* INDUS_COMPACT_CARDS_V4 */
+@media(max-width:767px){
+
+.section .values{
+ display:grid!important;
+ grid-template-columns:repeat(2,minmax(0,1fr))!important;
+ gap:9px!important;
+ align-items:stretch!important;
+}
+.section .value{
+ min-height:0!important;
+ padding:10px!important;
+ gap:6px!important
+}
+.section .value h3{
+ font-size:15px!important;
+ line-height:1.25!important;
+ margin:5px 0!important;
+ overflow-wrap:anywhere;
+}
+.section .value p{
+ font-size:12px!important;
+ line-height:1.45!important
+}
+
+}
+
+/* INDUS_THREE_CARD_CENTER_START */
+@media(max-width:767px){
+
+.values:has(> :nth-child(3):last-child){
+ grid-template-columns:repeat(4,minmax(0,1fr))!important;
+}
+
+.values:has(> :nth-child(3):last-child)>*{
+ grid-column:span 2!important;
+ min-width:0!important;
+}
+
+.values:has(> :nth-child(3):last-child)>:nth-child(3){
+ grid-column:2 / span 2!important;
+ justify-self:stretch!important;
+ width:100%!important;
+ margin-inline:0!important;
+}
+
+}
+/* INDUS_THREE_CARD_CENTER_END */
+
+/* INDUS_TEAM_ALIGNMENT_FIX_V1 */
+.section .content > .eyebrow { text-align:center !important; margin-inline:auto !important; }
+.section .content > h2 { text-align:center !important; margin-inline:auto !important; }
+.section .content > .cta { display:flex !important; width:fit-content !important; max-width:100%; margin-inline:auto !important; justify-content:center; }
+.section .content .values { text-align:left; }
+.section.section { padding-top:32px !important; padding-bottom:32px !important; }
+@media(min-width:1024px){
+ .section.section { padding-right:max(96px,calc((100vw - 1300px)/2)) !important; }
+ .section .inner > .content { align-self:start; min-width:0; }
+}
+@media(max-width:767px){ .section.section { padding-top:24px !important; padding-bottom:24px !important; } }

@@ -1,0 +1,20 @@
+import { isAllowedOrigin } from '../../../lib/request-origin';
+import { serverSupabase } from '../../../lib/supabase-server';
+export const dynamic = 'force-dynamic';
+export const runtime = 'nodejs';
+const headers = {'Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff'};
+function fail(error:string,status:number){return Response.json({error},{status,headers});}
+// Both workspace RPCs validate the JWT and call indus_private.is_admin() before accessing data.
+// No service-role key is used; never authorize on the basis of a local session.
+function denied(code:string|undefined){return code==='42501'||code==='PGRST301'||code==='PGRST302'||code==='PGRST303';}
+export async function GET(){
+  const started=performance.now();
+  try{
+    const s=await serverSupabase();
+    const r=await s.rpc('indus_workspace_read');
+    if(r.error){console.error('[INDUS CONTENT READ]',r.error.code);return denied(r.error.code)||r.status===401||r.status===403?fail('Admin access required',403):fail('Database read failed. Please retry.',502);}
+    return Response.json(r.data,{headers});
+  }catch{return fail('Unable to load workspace',500);}
+  finally{console.info(`[INDUS PERF] content read ${Math.round(performance.now()-started)}ms`);}
+}
+export async function POST(request:Request){try{if(!isAllowedOrigin(request))return fail('Invalid request origin',403);const s=await serverSupabase();const reader=request.body?.getReader();if(!reader)return fail('Missing request body',400);const chunks:Uint8Array[]=[];let size=0;for(;;){const {done,value}=await reader.read();if(done)break;size+=value.byteLength;if(size>8_000_000){await reader.cancel();return fail('Request too large',413);}chunks.push(value);}let body;try{body=JSON.parse(Buffer.concat(chunks).toString('utf8'));}catch{return fail('Invalid JSON',400);}if(!Array.isArray(body?.changes)||body.changes.length>500)return fail('Invalid change batch',400);const r=await s.rpc('indus_workspace_write',{p_changes:body.changes});if(r.error&&(denied(r.error.code)||r.status===401||r.status===403))return fail('Admin access required',403);if(r.error)return fail(r.error.code==='40001'?'Another session changed this record. Reload before saving.':'Unable to save changes. Check the submitted fields.',r.error.code==='40001'?409:400);if(body.changes.some((c:{bucket?:string;action?:string})=>(c.action==='publish'||c.action==='delete'))){const secret=process.env.INDUS_HOME_REVALIDATION_SECRET;const target=process.env.INDUS_HOME_REVALIDATION_URL;if(secret&&target){try{const refresh=await fetch(target,{method:'POST',headers:{Authorization:'Bearer '+secret},cache:'no-store',signal:AbortSignal.timeout(2500),redirect:'error'});if(!refresh.ok)console.warn('[INDUS] Public content refresh returned',refresh.status);}catch{console.warn('[INDUS] Public content refresh deferred to cache interval');}}} return Response.json(r.data,{headers});}catch{return fail('Database operation failed',500);}}

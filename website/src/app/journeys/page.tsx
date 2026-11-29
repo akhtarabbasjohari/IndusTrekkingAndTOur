@@ -1,0 +1,75 @@
+import {getPublishedCards} from "@/lib/cms/adventure-catalog";
+import { editablePage } from "@/lib/cms/editable-page";
+import { categoryHero } from "@/lib/cms/category-hero";
+import {publishedMetadata} from "@/lib/indus-published";
+import { DeferredDiv } from '@/components/performance/DeferredBackground';
+import CategoryEditorial from '@/components/editorial/CategoryEditorial';
+import type { Metadata } from "next";
+import Link from "next/link";
+import Header from "@/components/header/Header";
+import SiteFooter from "@/components/footer/SiteFooter";
+import { ArrowUpRight, MapPin, Compass, ShieldCheck, Clock3, CalendarDays, MessageCircle, ChevronRight, Camera, Leaf, Users, CarFront, Landmark, Globe2 } from "lucide-react";
+import TourExplorer from "@/components/tours/TourExplorer";
+import styles from "./tours.module.css";
+
+const fallbackMetadata:Metadata={
+ title: "Pakistan Tours & Private Journeys | Indus Trekking & Tour",
+ description: "Explore scenic, cultural, seasonal and private Pakistan tour ideas. Discover Hunza, Skardu, Fairy Meadows, Ghizer and more, then request a tailored itinerary and quote.",
+};
+export async function generateMetadata():Promise<Metadata>{return publishedMetadata("seo/page/journeys",fallbackMetadata); }
+
+
+
+export default async function ToursPage(){
+ const {copy,pageImage}=await editablePage("journeys-content",{"discoverAJourneyThatFits":"DISCOVER A JOURNEY THAT FITS","findYour":"Find Your","perfectTour":"Perfect Tour","exploreSuggestedTourConceptsDatesDurations":"Explore suggested tour concepts. Dates, durations, services and prices are confirmed only in a personalized written proposal.","whereWillYourJourneyTakeYou":"WHERE WILL YOUR JOURNEY TAKE YOU?","exploreBy":"Explore by","destination":"Destination","travelYourWay":"TRAVEL YOUR WAY","exploreBy2":"Explore by","experience":"Experience","journeysCustom":"/journeys/custom","planThisExperience":"Plan this experience","seasonalTravelGuide":"SEASONAL TRAVEL GUIDE","whenTo":"When to","visitPakistan":"Visit Pakistan","thereIsNoSingleBestMonth":"There is no single best month for every route. Choose your travel window based on region, elevation and the experience you want.","roadsWeatherFlightsPermitsAndRegional":"Roads, weather, flights, permits and regional restrictions can affect travel at any time. Ask for current route details before booking.","image18":"/images/adventure-types/indus-trekking.jpg","beforeYouDecide":"BEFORE YOU DECIDE","planWith":"Plan With","confidence":"Confidence","successfulTravelPlanningBeginsWithClear":"Successful travel planning begins with clear questions, reliable information and realistic expectations. Request a written plan covering the practical details of your journey.","whereYouLlTravelAndHow":"Where you'll travel and how you'll get there","expectedDurationAndDailyActivities":"Expected duration and daily activities","accommodationTransportAndInclusions":"Accommodation, transport and inclusions","permitsContingenciesAndBookingTerms":"Permits, contingencies and booking terms","aboutUs":"/about-us","learnAboutIndus":"Learn About Indus","yourJourneyYourWay":"YOUR JOURNEY, YOUR WAY","dreamingOfA":"Dreaming of a","privateAdventure":"Private Adventure?","shareYourPreferredDestinationsGroupSize":"Share your preferred destinations, group size, dates and travel style. We can discuss a suitable itinerary and provide a tailored quotation.","journeysCustom2":"/journeys/custom","planYourTrip":"Plan Your Trip","contact":"/contact","askAQuestion":"Ask a Question","faq":"/faq","travelFaqs":"Travel FAQs","travelEssentials":"/travel-essentials","travelEssentials2":"Travel Essentials","aboutUs2":"/about-us","aboutOurApproach":"About Our Approach","hunzaValley":"Hunza Valley","historicFortsTurquoiseLakesAndIconic":"Historic forts, turquoise lakes and iconic Karakoram views.","northernValleys":"Northern valleys","image46":"/images/adventure-types/indus-tours.jpg","skarduShigar":"Skardu & Shigar","lakesMountainLandscapesAndBaltistanHeritage":"Lakes, mountain landscapes and Baltistan heritage.","natureCulture":"Nature & culture","image50":"/images/adventure-types/indus-tours.jpg","deosaiAstore":"Deosai & Astore","seasonalHighPlainsAlpineSceneryAnd":"Seasonal high plains, alpine scenery and wide-open landscapes.","highlandEscapes":"Highland escapes","image54":"/images/adventure-types/indus-tours.jpg","fairyMeadows":"Fairy Meadows","aScenicMountainEscapeInvolvingApproach":"A scenic mountain escape involving approach roads and walking.","activeEscapes":"Active escapes","image58":"/images/adventure-types/indus-trekking.jpg","ghizerPhander":"Ghizer & Phander","lakesRiversAndValleysBeyondThe":"Lakes, rivers and valleys beyond the busiest visitor routes.","scenicJourneys":"Scenic journeys","image62":"/images/adventure-types/indus-tours.jpg","cultureHeritage":"Culture & Heritage","discoverArchitectureHistoryFoodAndLocal":"Discover architecture, history, food and local traditions.","culturalDiscovery":"Cultural discovery","image66":"/images/adventure-types/indus-tours.jpg","photographyTours":"Photography Tours","mountainLightValleysLandscapesAndSeasonal":"Mountain light, valleys, landscapes and seasonal colors.","cultureHeritage2":"Culture & Heritage","villageLifeArchitectureAndMeaningfulCultural":"Village life, architecture and meaningful cultural experiences.","seasonalJourneys":"Seasonal Journeys","springBlossomsSummerLandscapesAndAutumn":"Spring blossoms, summer landscapes and autumn colors.","familySmallGroups":"Family & Small Groups","paceAndActivitiesDesignedAroundYour":"Pace and activities designed around your group.","scenicRoadTrips":"Scenic Road Trips","discoverDestinationsAlongExtraordinaryMountainRoads":"Discover destinations along extraordinary mountain roads.","privateCustom":"Private & Custom","anEnquiryBuiltAroundYourDates":"An enquiry built around your dates and travel preferences.","spring":"Spring","marchMay":"March – May","blossomSeasonInSelectedValleysAnd":"Blossom season in selected valleys and lower-elevation sightseeing, weather permitting.","summer":"Summer","juneAugust":"June – August","manyNorthernValleyExperiencesAndHigher":"Many northern valley experiences and higher-altitude routes, subject to access.","autumn":"Autumn","septemberNovember":"September – November","goldenValleyColorsAndLandscapePhotography":"Golden valley colors and landscape photography, with changing mountain conditions.","winter":"Winter","decemberFebruary":"December – February","limitedAccessibleRoutesAndSelectedWinter":"Limited accessible routes and selected winter experiences; weather disruption is possible."},"");
+const destinations=[
+ {name:copy("hunzaValley"),desc:copy("historicFortsTurquoiseLakesAndIconic"),tag:copy("northernValleys"),image:copy("image46"),filter:"Hunza"},
+ {name:copy("skarduShigar"),desc:copy("lakesMountainLandscapesAndBaltistanHeritage"),tag:copy("natureCulture"),image:copy("image50"),filter:"Skardu"},
+ {name:copy("deosaiAstore"),desc:copy("seasonalHighPlainsAlpineSceneryAnd"),tag:copy("highlandEscapes"),image:copy("image54"),filter:"Deosai"},
+ {name:copy("fairyMeadows"),desc:copy("aScenicMountainEscapeInvolvingApproach"),tag:copy("activeEscapes"),image:copy("image58"),filter:"Fairy Meadows"},
+ {name:copy("ghizerPhander"),desc:copy("lakesRiversAndValleysBeyondThe"),tag:copy("scenicJourneys"),image:copy("image62"),filter:"Ghizer"},
+ {name:copy("cultureHeritage"),desc:copy("discoverArchitectureHistoryFoodAndLocal"),tag:copy("culturalDiscovery"),image:copy("image66"),filter:"Culture"},
+];
+const travelStyles=[
+ {icon:Camera,title:copy("photographyTours"),description:copy("mountainLightValleysLandscapesAndSeasonal")},
+ {icon:Landmark,title:copy("cultureHeritage2"),description:copy("villageLifeArchitectureAndMeaningfulCultural")},
+ {icon:Leaf,title:copy("seasonalJourneys"),description:copy("springBlossomsSummerLandscapesAndAutumn")},
+ {icon:Users,title:copy("familySmallGroups"),description:copy("paceAndActivitiesDesignedAroundYour")},
+ {icon:CarFront,title:copy("scenicRoadTrips"),description:copy("discoverDestinationsAlongExtraordinaryMountainRoads")},
+ {icon:Compass,title:copy("privateCustom"),description:copy("anEnquiryBuiltAroundYourDates")},
+];
+const seasons=[
+ {title:copy("spring"),months:copy("marchMay"),description:copy("blossomSeasonInSelectedValleysAnd")},
+ {title:copy("summer"),months:copy("juneAugust"),description:copy("manyNorthernValleyExperiencesAndHigher")},
+ {title:copy("autumn"),months:copy("septemberNovember"),description:copy("goldenValleyColorsAndLandscapePhotography")},
+ {title:copy("winter"),months:copy("decemberFebruary"),description:copy("limitedAccessibleRoutesAndSelectedWinter")},
+];
+
+
+ const hero=await categoryHero("journeys-hero");
+ return <><Header/><main id="main-content" className={styles.page}>
+ <section className={styles.hero} style={{backgroundImage:"linear-gradient(95deg,rgba(4,24,36,.96),rgba(4,24,36,.75) 58%,rgba(4,24,36,.26)),url('"+hero.image+"')"}}>
+  <div className={styles.wrap}><nav aria-label="Breadcrumb" className={styles.breadcrumb}><Link href="/">Home</Link><ChevronRight size={14}/><span>Tours</span></nav>
+   <p className={styles.goldHero}>{hero.eyebrow}</p><h1>{hero.heading}<br/><span>{hero.highlight}</span></h1>
+   <p className={styles.heroText}>{hero.description}</p>
+   <div className={styles.actions} data-indus-section-actions="true"><a href={hero.link} className={styles.primary}>{hero.button} <ArrowUpRight size={18}/></a><Link href={hero.secondaryLink} className={styles.ghost} data-indus-section-cta="true">{hero.secondaryButton} <ArrowUpRight size={18}/></Link></div>
+  </div>
+ </section>
+ <section id="tour-explorer" className={styles.explorerSection} data-indus-clean-section="true"><div className={styles.wrap}><header className={styles.centerHead} data-indus-clean-header="true" data-indus-centered-header="true"><p className={styles.gold}>{copy("discoverAJourneyThatFits")}</p>
+<h2 data-indus-clean-heading="true" data-indus-centered-title="true">{copy("findYour")} <span>{copy("perfectTour")}</span></h2><p>{copy("exploreSuggestedTourConceptsDatesDurations")}</p></header><TourExplorer catalog={await getPublishedCards("journeys")}/></div></section>
+<CategoryEditorial kind="journeys"/>
+
+ <section className={styles.section} aria-labelledby="tour-destinations" data-indus-clean-section="true"><div className={styles.wrap}>
+  <div className={styles.head}><div><p className={styles.gold}>{copy("whereWillYourJourneyTakeYou")}</p>
+<h2 id="tour-destinations" data-indus-clean-heading="true" data-indus-centered-title="true">{copy("exploreBy")} <span>{copy("destination")}</span></h2></div></div>
+  <div className={styles.destinationGrid}>{destinations.map(d=><a className={styles.destination} href={'#tour-explorer'} key={d.name} data-tour-destination={d.filter} aria-label={'Explore '+d.name+' tour ideas'} style={{cursor:'pointer'}}><DeferredDiv className={styles.destinationPhoto} data-indus-deferred-bg="true" style={{"--indus-deferred-bg":"linear-gradient(180deg,transparent 20%,rgba(4,26,39,.82)),url('"+d.image+"')"} as React.CSSProperties}/><div className={styles.destinationContent}><span>{d.tag}</span><h3>{d.name} <ArrowUpRight size={20}/></h3><p>{d.desc}</p></div></a>)}</div>
+ </div></section>
+ <section className={styles.section} data-indus-clean-section="true"><div className={styles.wrap}><header className={styles.centerHead} data-indus-clean-header="true" data-indus-centered-header="true"><p className={styles.gold}>{copy("travelYourWay")}</p>
+<h2 data-indus-clean-heading="true" data-indus-centered-title="true">{copy("exploreBy2")} <span>{copy("experience")}</span></h2></header><div className={styles.stylesGrid}>{travelStyles.map(s=>{const Icon=s.icon;return <Link href={copy("journeysCustom")} className={styles.styleCard} key={s.title}><span className={styles.styleIcon}><Icon size={25}/></span><h3>{s.title}</h3><p>{s.description}</p><span className={styles.styleLink}>{copy("planThisExperience")} <ArrowUpRight size={15}/></span></Link>})}</div></div></section>
+ <section className={styles.seasonsSection} data-indus-clean-section="true"><div className={styles.wrap}><header className={styles.centerHead} data-indus-clean-header="true" data-indus-centered-header="true"><p className={styles.gold}>{copy("seasonalTravelGuide")}</p>
+<h2 data-indus-clean-heading="true" data-indus-centered-title="true">{copy("whenTo")} <span>{copy("visitPakistan")}</span></h2><p>{copy("thereIsNoSingleBestMonth")}</p></header><div className={styles.seasonsGrid}>{seasons.map((s,i)=><article key={s.title} className={styles.season}><div className={styles.seasonNum}>0{i+1}</div><CalendarDays size={20}/><h3>{s.title}</h3><strong>{s.months}</strong><p>{s.description}</p></article>)}</div><p className={styles.seasonNote}><ShieldCheck size={17}/> {copy("roadsWeatherFlightsPermitsAndRegional")}</p></div></section>
+ <section className={styles.trust} data-indus-clean-section="true"><div className={styles.wrap}><div className={styles.trustGrid}><DeferredDiv className={styles.trustPhoto} data-indus-deferred-bg="true" style={{"--indus-deferred-bg":"url('"+copy("image18")+"')"} as React.CSSProperties} role="img" aria-label="Mountain adventure scenery"/><div><p className={styles.gold}>{copy("beforeYouDecide")}</p>
+<h2 data-indus-clean-heading="true" data-indus-centered-title="true">{copy("planWith")} <span>{copy("confidence")}</span></h2><p>{copy("successfulTravelPlanningBeginsWithClear")}</p><div className={styles.trustPoints}><p><MapPin size={19}/> {copy("whereYouLlTravelAndHow")}</p><p><Clock3 size={19}/> {copy("expectedDurationAndDailyActivities")}</p><p><ShieldCheck size={19}/> {copy("accommodationTransportAndInclusions")}</p><p><MessageCircle size={19}/> {copy("permitsContingenciesAndBookingTerms")}</p></div><Link href={copy("aboutUs")} className={styles.textLink} data-indus-section-cta="true">{copy("learnAboutIndus")} <ArrowUpRight size={17}/></Link></div></div></div></section>
+ <section className={styles.cta} aria-labelledby="tour-custom-title" data-indus-clean-section="true"><div className={styles.wrap}><Globe2 size={32}/><p className={styles.goldHero}>{copy("yourJourneyYourWay")}</p>
+<h2 id="tour-custom-title" data-indus-clean-heading="true" data-indus-centered-title="true">{copy("dreamingOfA")} <span>{copy("privateAdventure")}</span></h2><p>{copy("shareYourPreferredDestinationsGroupSize")}</p><div className={styles.actions} data-indus-section-actions="true"><Link href={copy("journeysCustom2")} className={styles.primary} data-indus-section-cta="true">{copy("planYourTrip")} <ArrowUpRight size={18}/></Link><Link href={copy("contact")} className={styles.ghost} data-indus-section-cta="true">{copy("askAQuestion")} <ArrowUpRight size={18}/></Link></div><div className={styles.resources}><Link href={copy("faq")}>{copy("travelFaqs")} <ArrowUpRight size={15}/></Link><Link href={copy("travelEssentials")}>{copy("travelEssentials2")} <ArrowUpRight size={15}/></Link><Link href={copy("aboutUs2")}>{copy("aboutOurApproach")} <ArrowUpRight size={15}/></Link></div></div></section>
+ </main><SiteFooter/></>}

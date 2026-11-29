@@ -1,0 +1,669 @@
+{
+  "rakaposhi-base-camp-trek": {
+    "days": 13,
+    "stops": [
+      "Minapin",
+      "Hapakun",
+      "Tagaphari",
+      "Minapin",
+      "Karimabad"
+    ]
+  },
+  "nangma-valley-trek": {
+    "days": 12,
+    "stops": [
+      "Skardu",
+      "Khaplu",
+      "Kanday",
+      "Mingulo Broq",
+      "Nangma Valley",
+      "Kanday",
+      "Skardu"
+    ]
+  },
+  "patundas-trek": {
+    "days": 12,
+    "stops": [
+      "Borith Lake",
+      "Passugar",
+      "Passu Glacier",
+      "Luzhdar",
+      "Patundas",
+      "Passu"
+    ]
+  },
+  "k2-gondogoro-la-trek": {
+    "days": 21,
+    "stops": [
+      "Askole",
+      "Jhola",
+      "Paiju",
+      "Khoburtse",
+      "Urdukas",
+      "Goro II",
+      "Concordia",
+      "K2 Base Camp",
+      "Ali Camp",
+      "Gondogoro La",
+      "Khuspang",
+      "Saicho",
+      "Hushe"
+    ]
+  },
+  "snow-lake-hispar-la-trek": {
+    "days": 21,
+    "stops": [
+      "Askole",
+      "Namla",
+      "Mango",
+      "Baintha",
+      "Marpogoro",
+      "Karpogoro",
+      "Snow Lake",
+      "Hispar La",
+      "Khani Basa",
+      "Jutmal",
+      "Shiqam Baris",
+      "Bitanmal",
+      "Hispar Village"
+    ]
+  },
+  "rush-lake-trek": {
+    "days": 10,
+    "stops": [
+      "Hoper",
+      "Baricho Kor",
+      "Chedan Haraye",
+      "Rush Lake",
+      "Phahi Phari",
+      "Hoper"
+    ]
+  },
+  "nanga-parbat-base-camp-trek": {
+    "days": 9,
+    "stops": [
+      "Chilas",
+      "Raikot Bridge",
+      "Tattu",
+      "Fairy Meadows",
+      "Beyal Camp",
+      "Nanga Parbat Base Camp viewpoint"
+    ]
+  },
+  "k2-expedition": {
+    "days": 60,
+    "stops": [
+      "Islamabad",
+      "Skardu",
+      "Askole",
+      "Jhola",
+      "Paiju",
+      "Urdukas",
+      "Goro II",
+      "Concordia",
+      "K2 Base Camp"
+    ]
+  },
+  "broad-peak-expedition": {
+    "days": 50,
+    "stops": [
+      "Islamabad",
+      "Skardu",
+      "Askole",
+      "Jhola",
+      "Paiju",
+      "Khoburtse",
+      "Urdukas",
+      "Goro II",
+      "Concordia",
+      "Broad Peak Base Camp"
+    ]
+  },
+  "gasherbrum-i-expedition": {
+    "days": 59,
+    "stops": [
+      "Islamabad",
+      "Chilas",
+      "Skardu",
+      "Askole",
+      "Paiju",
+      "Urdukas",
+      "Goro",
+      "Concordia",
+      "Gasherbrum Base Camp",
+      "Ali Camp approach",
+      "Gondogoro La (conditional)",
+      "Hushe"
+    ]
+  },
+  "gasherbrum-ii-expedition": {
+    "days": 59,
+    "stops": [
+      "Islamabad",
+      "Chilas",
+      "Skardu",
+      "Askole",
+      "Paiju",
+      "Urdukas",
+      "Goro",
+      "Concordia",
+      "Gasherbrum Base Camp",
+      "Ali Camp approach",
+      "Gondogoro La (conditional)",
+      "Hushe"
+    ]
+  },
+  "spantik-expedition": {
+    "days": 29,
+    "stops": [
+      "Islamabad",
+      "Skardu",
+      "Shigar Valley",
+      "Basha Valley",
+      "Arandu",
+      "Chogo Brangsa",
+      "Chogo Lungma Glacier",
+      "Spantik Base Camp"
+    ]
+  },
+  "nanga-parbat-expedition": {
+    "days": 45,
+    "stops": [
+      "Islamabad",
+      "Chilas",
+      "Kachal",
+      "Nanga Parbat Base Camp",
+      "Kachal",
+      "Chilas",
+      "Islamabad"
+    ]
+  },
+  "rakaposhi-expedition": {
+    "days": 40,
+    "stops": [
+      "Islamabad",
+      "Chilas",
+      "Minapin",
+      "Tagafari",
+      "Expedition Base Camp",
+      "Tagafari",
+      "Minapin",
+      "Chilas",
+      "Islamabad"
+    ]
+  },
+  "masherbrum-expedition": {
+    "days": 45,
+    "stops": [
+      "Islamabad",
+      "Skardu",
+      "Hushe",
+      "Brumbramah",
+      "Masherbrum Base Camp",
+      "Hushe",
+      "Skardu",
+      "Islamabad"
+    ]
+  },
+  "laila-peak-expedition": {
+    "days": 23,
+    "stops": [
+      "Islamabad",
+      "Skardu",
+      "Khaplu",
+      "Hushe",
+      "Saicho",
+      "Laila Peak Base Camp",
+      "Hushe",
+      "Skardu",
+      "Islamabad"
+    ]
+  },
+  "trango-towers-expedition": {
+    "days": 38,
+    "stops": [
+      "Islamabad",
+      "Skardu",
+      "Askole",
+      "Jhola",
+      "Paiju",
+      "Trango Glacier",
+      "Trango Base Camp",
+      "Askole",
+      "Skardu",
+      "Islamabad"
+    ]
+  },
+  "gasherbrum-expeditions": {
+    "days": 55,
+    "stops": [
+      "Islamabad",
+      "Chilas",
+      "Skardu",
+      "Askole",
+      "Jhola",
+      "Paiyu",
+      "Urdukas",
+      "Goro II",
+      "Concordia",
+      "Gasherbrum Base Camp",
+      "Concordia",
+      "Jhola",
+      "Skardu",
+      "Islamabad"
+    ]
+  },
+  "shipton-spire": {
+    "days": 36,
+    "stops": [
+      "Islamabad",
+      "Skardu",
+      "Askole",
+      "Jhola",
+      "Paiju",
+      "Shipton Spire Base Camp",
+      "Paiju",
+      "Askole",
+      "Skardu",
+      "Islamabad"
+    ]
+  },
+  "great-trango-tower": {
+    "days": 38,
+    "stops": [
+      "Islamabad",
+      "Skardu",
+      "Askole",
+      "Jhola",
+      "Paiju",
+      "Khoburtse",
+      "Trango Base Camp",
+      "Paiju",
+      "Jhola",
+      "Askole",
+      "Skardu",
+      "Islamabad"
+    ]
+  },
+  "nameless-tower": {
+    "days": 38,
+    "stops": [
+      "Islamabad",
+      "Skardu",
+      "Askole",
+      "Jhola",
+      "Paiju",
+      "Trango Base Camp",
+      "Paiju",
+      "Jhola",
+      "Askole",
+      "Skardu",
+      "Islamabad"
+    ]
+  },
+  "trango-nameless-tower": {
+    "days": 38,
+    "stops": [
+      "Islamabad",
+      "Skardu",
+      "Askole",
+      "Jhola",
+      "Paiju",
+      "Trango Base Camp",
+      "Paiju",
+      "Jhola",
+      "Askole",
+      "Skardu",
+      "Islamabad"
+    ]
+  },
+  "amin-brakk": {
+    "days": 29,
+    "stops": [
+      "Islamabad",
+      "Skardu",
+      "Khaplu",
+      "Kanday",
+      "Mingulo Broq",
+      "Amin Brakk Base Camp",
+      "Kanday",
+      "Skardu",
+      "Islamabad"
+    ]
+  },
+  "k6-climbing": {
+    "days": 35,
+    "stops": [
+      "Islamabad",
+      "Skardu",
+      "Khaplu",
+      "Hushe",
+      "Saicho",
+      "Spangser Base Camp",
+      "Saicho",
+      "Hushe",
+      "Skardu",
+      "Islamabad"
+    ]
+  },
+  "k7-climbing": {
+    "days": 31,
+    "stops": [
+      "Islamabad",
+      "Skardu",
+      "Hushe",
+      "Saicho",
+      "Lchankhil",
+      "K7 Base Camp",
+      "Hushe",
+      "Skardu",
+      "Islamabad"
+    ]
+  },
+  "uli-biaho-tower": {
+    "days": 36,
+    "stops": [
+      "Islamabad",
+      "Skardu",
+      "Askole",
+      "Jhola",
+      "Paiju",
+      "Trango Base Camp",
+      "Paiju",
+      "Askole",
+      "Skardu",
+      "Islamabad"
+    ]
+  },
+  "naisa-brakk": {
+    "days": 31,
+    "stops": [
+      "Islamabad",
+      "Skardu",
+      "Khaplu",
+      "Hushe",
+      "Saicho",
+      "Spangser",
+      "Saicho",
+      "Hushe",
+      "Skardu",
+      "Islamabad"
+    ]
+  },
+  "ladyfinger-peak": {
+    "days": 26,
+    "stops": [
+      "Islamabad",
+      "Gilgit or Chilas",
+      "Karimabad",
+      "Ultar Meadow",
+      "Karimabad",
+      "Gilgit",
+      "Chilas or Naran",
+      "Islamabad"
+    ]
+  },
+  "hunza-valley-tour": {
+    "days": 8,
+    "stops": [
+      "Islamabad",
+      "Gilgit",
+      "Karimabad",
+      "Attabad Lake",
+      "Gulmit",
+      "Hussaini",
+      "Passu",
+      "Khunjerab Pass",
+      "Nagar",
+      "Hopar Glacier",
+      "Gilgit",
+      "Islamabad"
+    ]
+  },
+  "skardu-valley-tour": {
+    "days": 7,
+    "stops": [
+      "Islamabad",
+      "Kaghan Valley",
+      "Babusar Pass (seasonal)",
+      "Chilas",
+      "Skardu",
+      "Kachura Lakes",
+      "Shigar",
+      "Khaplu",
+      "Manthoka Waterfall",
+      "Deosai (seasonal)",
+      "Naran or Besham",
+      "Islamabad"
+    ]
+  },
+  "hunza-skardu-grand-tour": {
+    "days": 12,
+    "stops": [
+      "Islamabad",
+      "Naran",
+      "Babusar Pass (seasonal)",
+      "Skardu",
+      "Kachura Lakes",
+      "Deosai (seasonal)",
+      "Shigar",
+      "Gilgit",
+      "Karimabad",
+      "Attabad Lake",
+      "Passu",
+      "Hussaini",
+      "Naran or Chilas",
+      "Islamabad"
+    ]
+  },
+  "cherry-blossom-tour": {
+    "days": 10,
+    "stops": [
+      "Islamabad",
+      "Gilgit or Chilas",
+      "Karimabad",
+      "Hopar",
+      "Duikar",
+      "Passu",
+      "Karimabad",
+      "Gilgit",
+      "Islamabad or Besham",
+      "Islamabad"
+    ]
+  },
+  "autumn-hunza-tour": {
+    "days": 8,
+    "stops": [
+      "Islamabad",
+      "Gilgit",
+      "Karimabad",
+      "Duikar",
+      "Altit",
+      "Nagar",
+      "Hopar",
+      "Attabad Lake",
+      "Passu",
+      "Sost",
+      "Khunjerab Pass",
+      "Passu",
+      "Gilgit",
+      "Islamabad"
+    ]
+  },
+  "autumn-blossom-tours": {
+    "days": 10,
+    "stops": [
+      "Islamabad",
+      "Chilas",
+      "Karimabad",
+      "Baltit",
+      "Altit",
+      "Nagar",
+      "Hopar",
+      "Attabad Lake",
+      "Gulmit",
+      "Passu",
+      "Hussaini",
+      "Khunjerab Pass",
+      "Karimabad",
+      "Taxila",
+      "Islamabad"
+    ]
+  },
+  "deosai-astore-tour": {
+    "days": 5,
+    "stops": [
+      "Gilgit",
+      "Astore",
+      "Rama Lake",
+      "Tarishing",
+      "Rupal Valley",
+      "Deosai National Park (seasonal)",
+      "Skardu",
+      "Shigar Fort",
+      "Lower Kachura Lake",
+      "Gilgit"
+    ]
+  },
+  "deosai-national-park-tour": {
+    "days": 6,
+    "stops": [
+      "Skardu",
+      "Kharpocho Fort",
+      "Lower Kachura Lake",
+      "Upper Kachura Lake",
+      "Skardu",
+      "Satpara Lake",
+      "Deosai National Park (seasonal)",
+      "Sheosar Lake",
+      "Skardu",
+      "Shigar Fort",
+      "Manthal Buddha Rock",
+      "Cold Desert",
+      "Skardu"
+    ]
+  },
+  "fairy-meadows-tour": {
+    "days": 5,
+    "stops": [
+      "Islamabad",
+      "Besham",
+      "Chilas",
+      "Raikot Bridge",
+      "Tattu Village",
+      "Fairy Meadows",
+      "Beyal Camp",
+      "Nanga Parbat viewpoint",
+      "Fairy Meadows",
+      "Tattu Village",
+      "Raikot Bridge",
+      "Chilas or Naran",
+      "Islamabad"
+    ]
+  },
+  "ghizer-phander-tour": {
+    "days": 7,
+    "stops": [
+      "Gilgit",
+      "Singal",
+      "Gahkuch",
+      "Gupis",
+      "Khalti Lake",
+      "Phander Lake",
+      "Handarap (optional)",
+      "Shandur Pass (seasonal)",
+      "Phander or Gupis",
+      "Gilgit"
+    ]
+  },
+  "cultural-heritage-tour": {
+    "days": 16,
+    "stops": [
+      "Islamabad",
+      "Taxila",
+      "Rawalpindi",
+      "Islamabad",
+      "Takht-i-Bahi",
+      "Peshawar",
+      "Rohtas Fort",
+      "Lahore",
+      "Wagah",
+      "Nankana Sahib",
+      "Multan",
+      "Cholistan",
+      "Derawar Fort",
+      "Bahawalpur",
+      "Uch Sharif",
+      "Sukkur",
+      "Kot Diji",
+      "Mohenjo-daro",
+      "Sehwan Sharif",
+      "Ranikot Fort",
+      "Bhit Shah",
+      "Hala",
+      "Hyderabad",
+      "Thatta",
+      "Makli",
+      "Bhambore",
+      "Chaukandi",
+      "Karachi"
+    ]
+  },
+  "khunjerab-pass-tour": {
+    "days": 7,
+    "stops": [
+      "Islamabad",
+      "Naran or Besham",
+      "Chilas",
+      "Gilgit",
+      "Karimabad",
+      "Attabad Lake",
+      "Hussaini Bridge",
+      "Passu",
+      "Khunjerab Pass",
+      "Hunza",
+      "Naran or Chilas",
+      "Islamabad"
+    ]
+  },
+  "kalash-valley-cultural-tour": {
+    "days": 7,
+    "stops": [
+      "Islamabad",
+      "Chitral",
+      "Bumburet",
+      "Rumbur",
+      "Birir",
+      "Chitral",
+      "Shandur Pass (seasonal)",
+      "Chitral",
+      "Islamabad"
+    ]
+  },
+  "fairy-meadows-trek": {
+    "days": null,
+    "stops": [
+      "Raikot Bridge",
+      "Tattu (Tato)",
+      "Fairy Meadows"
+    ]
+  },
+  "latok-ogre-peaks": {
+    "days": null,
+    "stops": [
+      "Askole access region",
+      "Biafo or Panmah-Choktoi Glacier approach",
+      "Objective-specific expedition base camp",
+      "Selected Latok or Ogre climbing objective"
+    ]
+  },
+  "changi-tower": {
+    "days": null,
+    "stops": [
+      "Baltistan access region",
+      "Nangma Valley",
+      "Upper Lachit Glacier region",
+      "Changi Tower - K6 group"
+    ]
+  }
+}

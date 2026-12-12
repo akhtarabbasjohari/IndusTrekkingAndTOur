@@ -13,7 +13,7 @@ const labelCount=n=>n>99?'99+':String(n);
 const element=(tag,text,cls)=>{const e=document.createElement(tag);if(text!=null)e.textContent=String(text);if(cls)e.className=cls;return e;};
 const button=(text,fn,cls)=>{const e=element('button',text,cls);e.type='button';e.onclick=fn;return e;};
 const dateLabel=value=>{const d=new Date(value);return Number.isFinite(d.getTime())?new Intl.DateTimeFormat('en-GB',{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Karachi'}).format(d):'';};
-const itemKey=x=>[x.kind,x.record_id,x.revision].join(':');
+const itemKey=x=>JSON.stringify([x.kind,x.record_id,x.revision]);
 const validData=x=>x&&x.counts&&typeof x.counts==='object'&&Array.isArray(x.items)&&Array.isArray(x.history);
 export function notificationCounts(counts={},group,page){return Object.keys(notificationTargets).reduce((sum,k)=>{
  const n=safeCount(counts[k]);if(!n)return sum;if(group==='Dashboard')return sum+n;
@@ -33,7 +33,7 @@ export function mountNotificationCenter(root,{openTarget,toast=()=>{},ready=()=>
  const icon=document.createElementNS('http://www.w3.org/2000/svg','svg');icon.setAttribute('viewBox','0 0 24 24');icon.setAttribute('width','19');icon.setAttribute('height','19');icon.setAttribute('fill','none');icon.setAttribute('stroke','currentColor');icon.setAttribute('stroke-width','1.7');icon.setAttribute('aria-hidden','true');const path=document.createElementNS('http://www.w3.org/2000/svg','path');path.setAttribute('d','M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4');path.setAttribute('stroke-linecap','round');path.setAttribute('stroke-linejoin','round');icon.append(path);bell.append(icon);
  const bellBadge=element('span',null,'indus-notify-badge red');bellBadge.hidden=true;bell.append(bellBadge);wrap.append(bell);header.insertBefore(wrap,header.querySelector('#backup')||header.lastElementChild);
  const panel=element('section',null,'indus-notify-panel');panel.hidden=true;panel.setAttribute('aria-label','Notification center');panel.id='indus-notify-panel';bell.setAttribute('aria-controls',panel.id);wrap.append(panel);
- let active=true,loaded=false,loading=false,queued=false,error='',state={counts:{},items:[],history:[]},tab='active',timer,scheduled,controller,sectionRoot=null,sectionKind=null,ackPending=new Set();
+ let active=true,loaded=false,loading=false,queued=false,error='',state={counts:{},items:[],history:[]},tab='active',timer,scheduled,controller,sectionRoot=null,sectionKind=null,ackPending=new Set(),readGeneration=0;
  const total=()=>notificationCounts(state.counts,'Dashboard','');
  function paint(){if(!active)return;for(const b of root.querySelectorAll('#sidebar [data-group], #sidebar [data-nav]')){
    b.querySelector(':scope > .indus-notify-badge')?.remove();const g=b.dataset.group||b.dataset.nav,p=b.dataset.page||'',n=notificationCounts(state.counts,g,p);if(!n||!loaded)continue;
@@ -45,10 +45,21 @@ export function mountNotificationCenter(root,{openTarget,toast=()=>{},ready=()=>
  }
  function close(){panel.hidden=true;bell.setAttribute('aria-expanded','false');}
  function toggle(){if(!panel.hidden){close();return;}panel.hidden=false;bell.setAttribute('aria-expanded','true');draw();if(!loaded||error)refresh();}
- function showTarget(x){if(openTarget(x)!==false)close();}
- async function acknowledge(x){const key=itemKey(x);if(ackPending.has(key))return;ackPending.add(key);draw();try{await notificationPost({action:'read',kind:'departure',id:x.record_id,revision:x.revision});await refresh();}catch(e){toast(e.message||'Could not acknowledge reminder');}finally{ackPending.delete(key);if(!panel.hidden)draw();}}
+ function showTarget(x){if(openTarget(x)!==false){close();if(x.record_id&&!isEnquiry(x.kind))void acknowledge(x);}}
+ async function acknowledge(x){const key=itemKey(x);if(ackPending.has(key))return;ackPending.add(key);if(!panel.hidden)draw();try{
+  const ok=await notificationPost({action:'ack',kind:x.kind,id:x.record_id,revision:x.revision});
+  if(ok!==true){toast('This notification changed. Refreshing alerts.');await refresh();return;}
+  if(!active)return;
+  // Invalidate any GET started before the successful acknowledgement.
+  readGeneration++;
+  if(state.items.some(i=>itemKey(i)===key)){
+   state.items=state.items.filter(i=>itemKey(i)!==key);state.counts[x.kind]=Math.max(0,safeCount(state.counts[x.kind])-1);
+   state.history=[{kind:x.kind,record_id:x.record_id,revision:x.revision,label:x.label,read_at:new Date().toISOString()},...state.history.filter(i=>itemKey(i)!==key)].slice(0,50);
+  }
+  paint();await refresh();
+ }catch(e){toast(e.message||'Could not mark notification as read');}finally{ackPending.delete(key);if(!panel.hidden)draw();}}
  function row(x,history=false){const r=element('div',null,'indus-notify-row');const body=element('div',null,'indus-notify-row-body');const label=element('strong',x.label);const meta=element('small',dateLabel(history?x.read_at:x.happened));body.append(label,meta);if(history){r.append(body);return r;}
-  const dot=element('span',null,'indus-notify-dot '+(x.severity==='red'?'red':'amber'));dot.setAttribute('aria-hidden','true');r.append(dot,body);const open=button('Open',()=>showTarget(x),'indus-notify-open');r.append(open);if(x.kind==='departure'){const ack=button('Acknowledge',()=>acknowledge(x),'indus-notify-open');ack.disabled=ackPending.has(itemKey(x));r.append(ack);}return r;
+  const dot=element('span',null,'indus-notify-dot '+(x.severity==='red'?'red':'amber'));dot.setAttribute('aria-hidden','true');r.append(dot,body);const open=button('Open',()=>showTarget(x),'indus-notify-open');r.append(open);const ack=button(x.kind==='departure'?'Acknowledge':'Mark as read',()=>acknowledge(x),'indus-notify-open');ack.disabled=ackPending.has(itemKey(x));r.append(ack);return r;
  }
  function draw(){panel.replaceChildren();const h=element('div',null,'indus-notify-heading');h.append(element('strong','Notifications'),button('Refresh',()=>refresh(),'indus-notify-open'),button('×',close,'indus-notify-close'));panel.append(h);const tabs=element('div',null,'indus-notify-tabs');for(const [k,label] of [['active',`Active${loaded?' ('+total()+')':''}`],['history','Read history']]){const b=button(label,()=>{tab=k;draw();},tab===k?'active':'');b.setAttribute('aria-pressed',String(tab===k));tabs.append(b);}panel.append(tabs);
   if(error)panel.append(element('p',loaded?'Refresh failed. Showing last successful counts.':error,'indus-notify-message'));
@@ -60,9 +71,9 @@ export function mountNotificationCenter(root,{openTarget,toast=()=>{},ready=()=>
   panel.append(list);const footer=element('div',state.checked_at?'Last checked '+dateLabel(state.checked_at):'','indus-notify-footer');panel.append(footer);
  }
  function drawSection(target,kind){sectionRoot=target;sectionKind=kind;target.replaceChildren();const kinds=kind==='integrations'?['search','analytics']:['backup_export'];const data=state.items.filter(x=>kinds.includes(x.kind));if(data.length){const card=element('div',null,'panel indus-notify-section');card.append(element('h2','Attention required'));for(const x of data)card.append(row(x));target.append(card);}else if(kind==='integrations'){const card=element('div',null,'panel indus-notify-section');card.append(element('h2','Integration shortcuts'),button('Google Search Console / Analytics',()=>showTarget({kind:'search',record_id:''})),button('AI Providers',()=>showTarget({kind:'groq_test',record_id:''})));target.append(card);}}
- async function refresh(){if(!active||!ready()||document.visibilityState==='hidden')return;if(loading){queued=true;return;}loading=true;controller=new AbortController();const timeout=setTimeout(()=>controller?.abort(),15000);try{
-  const r=await fetch('/api/notifications',{cache:'no-store',credentials:'same-origin',signal:controller.signal});const j=await r.json();if(!r.ok||!validData(j))throw Error(j?.error||'Notifications unavailable.');if(!active)return;
-  const old=state.counts,wasLoaded=loaded;state={...j,counts:Object.fromEntries(Object.keys(notificationTargets).map(k=>[k,safeCount(j.counts[k])])),items:j.items.filter(x=>x&&notificationTargets[x.kind]),history:j.history.filter(x=>x&&(isEnquiry(x.kind)||x.kind==='departure'))};loaded=true;error='';
+ async function refresh(){if(!active||!ready()||document.visibilityState==='hidden')return;if(loading){queued=true;return;}loading=true;const generation=readGeneration;controller=new AbortController();const timeout=setTimeout(()=>controller?.abort(),15000);try{
+  const r=await fetch('/api/notifications',{cache:'no-store',credentials:'same-origin',signal:controller.signal});const j=await r.json();if(!r.ok||!validData(j))throw Error(j?.error||'Notifications unavailable.');if(!active)return;if(generation!==readGeneration){queued=true;return;}
+  const old=state.counts,wasLoaded=loaded;state={...j,counts:Object.fromEntries(Object.keys(notificationTargets).map(k=>[k,safeCount(j.counts[k])])),items:j.items.filter(x=>x&&notificationTargets[x.kind]),history:j.history.filter(x=>x&&notificationTargets[x.kind])};loaded=true;error='';
   if(wasLoaded){const increases=Object.keys(notificationTargets).reduce((sum,k)=>sum+Math.max(0,state.counts[k]-safeCount(old[k])),0);if(increases)toast(`${increases} new notification${increases===1?'':'s'}`);}
  }catch(e){if(active)error=e.message||'Notifications unavailable.';}finally{clearTimeout(timeout);loading=false;if(active){paint();if(queued){queued=false;schedule();}}}}
  function schedule(){if(!active)return;clearTimeout(scheduled);scheduled=setTimeout(refresh,350);}

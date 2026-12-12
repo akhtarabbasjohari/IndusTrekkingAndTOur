@@ -1,3 +1,4 @@
+import { isAllowedOrigin } from '../../../lib/request-origin';
 import {getPublishedCatalogue} from '@/lib/cms/adventure-catalog';
 import {readPublished,type PublishedFields} from '@/lib/cms/content';
 import {answerQuestion,indexKnowledge,retrieve,card,cleanAnswer,restricted,pageActions,languageHint,intent,requirements,namedAdventures,type Knowledge} from '@/lib/chatbot/normal';
@@ -16,7 +17,7 @@ function evidence(k:Knowledge){return {slug:k.slug,title:k.title,kind:k.kind,dur
 function historyOf(value:unknown):Turn[]{return Array.isArray(value)?value.slice(-12).filter((x:unknown):x is Turn=>!!x&&typeof x==='object'&&'role' in x&&'text' in x&&['user','assistant'].includes(String(x.role))&&typeof x.text==='string').map((x:Turn)=>({role:x.role,text:clean(x.text.slice(0,x.role==='user'?600:1800))})):[];}
 export async function GET(){const s=await readSettings().catch(()=>defaults);return reply({name:s.name,welcome:s.welcome,mode:s.mode});}
 export async function POST(req:Request){const started=Date.now();try{
- const origin=req.headers.get('origin');const allowed=[new URL(req.url).origin,process.env.INDUS_SITE_URL].filter(Boolean);if(!origin||!allowed.includes(origin)||req.headers.get('sec-fetch-site')==='cross-site')return reply({error:'Invalid origin'},403);
+ if(!isAllowedOrigin(req))return reply({error:'Invalid origin'},403);
  const now=Date.now();for(const [k,v] of buckets)if(v.until<now)buckets.delete(k);const key=(req.headers.get('x-forwarded-for')||'local').split(',')[0].trim().slice(0,80);const b=buckets.get(key)||{n:0,until:now+60000};if(b.n>=15||buckets.size>=5000)return reply({error:'Please try again shortly'},429);b.n++;buckets.set(key,b);
  const reader=req.body?.getReader();if(!reader)return reply({error:'Missing body'},400);const chunks:Uint8Array[]=[];let n=0;while(true){const {done,value}=await reader.read();if(done)break;n+=value.length;if(n>36000){await reader.cancel();return reply({error:'Too large'},413);}chunks.push(value);}let body;try{body=JSON.parse(Buffer.concat(chunks).toString('utf8'));}catch{return reply({error:'Invalid JSON'},400);}if(typeof body?.question!=='string'||!body.question.trim()||body.question.length>600)return reply({error:'Invalid question'},400);
  const s=await readSettings().catch(()=>defaults);if(s.mode==='disabled')return reply({error:'Chatbot disabled'},503);const q:string=body.question.trim();const history=historyOf(body.history);const session=buildSession(q,history);const language=session.language;

@@ -14,7 +14,7 @@ function matchesFor(raw:string): Adventure[] {
   return ranked.slice(0,4).map(x=>x.a);
 }
 export function siteReply(value:string):GuideMessage {
-  const q=value.toLowerCase(); const matches=matchesFor(value).map(a=>({slug:a.slug,kind:a.kind,title:a.title,region:a.region,href:`${categoryPaths[a.kind]}/${a.slug}`}));
+  const q=value.toLowerCase(); const matches=matchesFor(value).map(a=>({slug:a.slug,kind:a.kind,title:a.title,region:a.region,href:`/destinations${categoryPaths[a.kind]}/${a.slug}`}));
   if(matches.length){
     return {role:'assistant', text:'Here are the closest matches from our adventure pages. Each page has an overview, indicative journey stages and preparation notes. Dates, pricing and services require a confirmed quotation.', matches};
   }

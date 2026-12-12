@@ -7,6 +7,7 @@ import type {Adventure} from '@/content/indus-adventures';
 import {categoryLabels,categoryPaths} from '@/content/indus-adventures';
 import {verifiedRouteGuides} from '@/content/indus-verified-route-guides';
 import {publishedItineraries,itinerarySources,itineraryRouteStops,expeditionSchedules} from '@/content/indus-itineraries';
+import {fairyMeadowsPublishedExample} from '@/content/indus-fairy-meadows-itinerary';
 import styles from './K2JourneyExperience.module.css';
 
 
@@ -16,13 +17,6 @@ const tabs=[{id:'overview',label:'Overview',icon:Info},{id:'itinerary',label:'It
 // INDUS_FAIRY_MEADOWS_PUBLISHED_5_DAY_V1
 // The example below follows a published 5-day commercial itinerary by another operator.
 // It is not a confirmed package, reservation, or service promise by Indus Trekking & Tour.
-const fairyMeadowsPublishedExample = [
- {title:'Islamabad to Chilas',mode:'Road journey',time:'Road journey — variable',overnight:'Chilas — hotel (example)',details:'Leave Islamabad and travel north toward Chilas. Published itineraries use the Karakoram Highway or a seasonally accessible route via Babusar Pass. The precise road is chosen according to current conditions.'},
- {title:'Chilas → Raikot Bridge → Tattu → Fairy Meadows',mode:'Road + local 4×4 + uphill trek',time:'Jeep about 1.5–2 hours; uphill walk about 2–3 hours',overnight:'Fairy Meadows — hut/cabin or tent (example)',details:'Drive to Raikot Bridge, take a locally operated jeep toward Tattu (Tato), then walk uphill through the forest to Fairy Meadows. The official GB Tourism guide identifies this jeep-plus-walk approach. Road and walking durations vary.'},
- {title:'Fairy Meadows → Beyal area → Fairy Meadows',mode:'Optional day hike',time:'Depends on walking objective and conditions',overnight:'Fairy Meadows — hut/cabin or tent (example)',details:'Explore Fairy Meadows and, if appropriate for your group, hike toward Beyal Camp and viewpoints of Nanga Parbat. Extending toward Nanga Parbat Base Camp is a separate, longer option and is not assumed.'},
- {title:'Fairy Meadows → Tattu → Raikot → Besham/Naran',mode:'Downhill trek + jeep + road',time:'Full transfer day — variable',overnight:'Besham or Naran — hotel (example; route-dependent)',details:'Walk back down to Tattu, return to Raikot Bridge using the local jeep service, then drive toward Besham or Naran. The actual overnight town depends on the selected safe road route.'},
- {title:'Besham/Naran to Islamabad',mode:'Return by road',time:'Variable road journey',overnight:'Trip ends in Islamabad',details:'Continue the return drive to Islamabad. Allow flexibility for mountain-road traffic, weather and closures.'}
-] as const;
 const start='Islamabad';
 function categoryName(t:Adventure){return categoryLabels[t.kind]}
 function journeyStyle(t:Adventure){return t.kind==='journeys'?'Scenic & cultural journey':t.kind==='climbing'?'Technical climbing':t.kind==='expeditions'?'High-altitude expedition':'Mountain trekking'}

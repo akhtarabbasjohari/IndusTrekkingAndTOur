@@ -25,6 +25,14 @@ export function buildCatalogue(records:Record<string,PublishedFields>,originals:
   const trip:PublicTrip={kind,slug,title,cmsDuration:textValue(p.duration),cmsCoverAlt:textValue(p.coverAlt)?.slice(0,300),cmsGallery:gallery.length?gallery:undefined,eyebrow:base?.eyebrow??kind.toUpperCase()+' · PAKISTAN',subtitle:textValue(p.subtitle)??description??base?.subtitle??'',intro:description??base?.intro??'',region:textValue(p.location)??base?.region??'Pakistan',level:textValue(p.difficulty)??base?.level??'Confirm with organizer',focus:textValue(p.focus)??base?.focus??'Adventure planning',season:textValue(p.season)??base?.season??'Confirm with organizer',altitude:textValue(p.altitude)??base?.altitude,image:cover,secondImage:gallery[0]??base?.secondImage??cover,thirdImage:gallery[1]??base?.thirdImage??cover,highlights:list(p.highlights,base?.highlights??[]),route:base?.route??[],preparation:list(p.fitness,base?.preparation??[])};
   result.set(path,{key,trip,fields:p,legacy:!!base});
  }
+ // Consolidate only when both published records exist; never revive a hidden record.
+ const preferred=result.get("/climbing/nameless-tower");
+ const alias=result.get("/climbing/trango-nameless-tower");
+ if(preferred?.legacy&&alias?.legacy&&preferred.fields.index!==false&&preferred.fields.sitemap!==false&&preferred.fields.canonicalAuto!==false&&alias.fields.index!==false&&alias.fields.sitemap!==false&&alias.fields.canonicalAuto!==false&&['itinerary','duration','price','currency','departures','included','excluded','groupSize','fitness','altitude','gallery','image','description','subtitle','highlights','location','difficulty','focus','season'].every(k=>{
+  const a=preferred.fields[k],b=alias.fields[k];
+  const present=(v:unknown)=>v!==undefined&&v!==null&&v!==''&&!(Array.isArray(v)&&!v.length);
+  return !present(b)||(present(a)&&JSON.stringify(a)===JSON.stringify(b));
+ }))result.delete("/climbing/trango-nameless-tower");
  return [...result.values()];
 }
 // Only the minimal card data crosses the client boundary, never the whole database payload.
@@ -34,6 +42,7 @@ export function cardEntry(e:CatalogEntry):CardEntry{const {trip:t,fields:p}=e;re
 // Resolve only unambiguous historical slugs to an existing, visible catalogue entry.
 export function historicalAdventurePath(entries:CatalogEntry[],kind:string,slug:string):string|undefined {
  if(!slugPattern.test(slug)||slug.length>120||reserved.has(slug)||entries.some(e=>e.trip.kind===kind&&e.trip.slug===slug))return;
+ if(kind==='climbing'&&slug==='trango-nameless-tower'&&entries.some(e=>e.legacy&&e.trip.kind===kind&&e.trip.slug==='nameless-tower'))return '/climbing/nameless-tower';
  const matches=entries.filter(e=>e.trip.kind===kind&&Array.isArray(e.fields.slugHistory)&&e.fields.slugHistory.includes(slug));
  if(matches.length!==1)return;
  const {trip}=matches[0];return `/${trip.kind}/${trip.slug}`;

@@ -1,6 +1,9 @@
+import {siteOrigin} from '@/lib/cms/site-origin';
+import {breadcrumbSchema,schemaEligible} from '@/lib/cms/structured-data';
+import JsonLd from '@/components/seo/JsonLd';
 import {publishedMetadata} from "@/lib/indus-published";
 import { Suspense as IndusRouteSuspense } from "react";
-import {notFound} from "next/navigation";
+import {notFound,permanentRedirect} from "next/navigation";
 import {Suspense} from "react";
 import type {Metadata} from "next";
 import {InsidePage} from "@/components/inside/InsidePages";
@@ -17,6 +20,7 @@ async function CustomEnquiryWithQuery({searchParams}:{searchParams:Props["search
 async function PageContent({params,searchParams}:Props) {
   const {slug} = await params;
   const path = "/" + slug.join("/");
+  if (path === "/about") permanentRedirect("/about-us");
   if (!allowed.has(path)) notFound();
   // Only the custom enquiry page reads runtime query parameters.
   // Suspense allows all other generated routes to prerender normally.
@@ -25,7 +29,10 @@ async function PageContent({params,searchParams}:Props) {
       <CustomEnquiryWithQuery searchParams={searchParams} />
     </Suspense>;
   }
-  return <InsidePage path={path} />;
+  const guide=path.startsWith('/travel-essentials/')?pages.find(p=>p.href===path&&p.kind==='travel-essentials'):undefined;
+  const origin=siteOrigin();
+  const schema=guide&&origin&&schemaEligible(await generateMetadata({params,searchParams}),path,origin)?breadcrumbSchema(origin,path,[['Home','/'],['Travel Essentials','/travel-essentials'],[guide.label,path]]):undefined;
+  return <><InsidePage path={path} /><JsonLd data={schema}/></>;
 }
 
 // Keep runtime route parameters inside a Suspense boundary for Next.js 16.

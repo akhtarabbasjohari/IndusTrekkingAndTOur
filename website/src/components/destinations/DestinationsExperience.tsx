@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import styles from './destinations.module.css';
 import AdventureDirectory from './AdventureDirectory';
+import {regionalAdventureLink} from '@/lib/cms/regional-seo';
 
 // Illustration and photo choices are set by the installer using real files already in /public.
 const photos = {
@@ -52,6 +53,7 @@ export default function DestinationsExperience({overrides={},pageCopy={},pageIma
  const resultsRef = useRef<HTMLElement>(null);
  const mapRef = useRef<HTMLElement>(null);
  const selected = destinations.find(item=>item.id===active) ?? destinations[0];
+ const regionalLink = regionalAdventureLink(selected.id,all,selected.link);
  const filtered = useMemo(()=>destinations.filter(d=>{
    const text = `${d.name} ${d.region} ${d.short} ${d.tags.join(' ')} ${d.styles.join(' ')}`.toLowerCase();
    return (!query || text.includes(query.trim().toLowerCase())) && (category==='All'||d.tags.includes(category)) && (style==='All experiences'||d.styles.includes(style));
@@ -101,13 +103,13 @@ export default function DestinationsExperience({overrides={},pageCopy={},pageIma
        <div className={styles.featuredCard}>
          <DeferredDiv className={styles.featuredImage} data-indus-deferred-bg="true" style={{"--indus-deferred-bg":`linear-gradient(0deg,rgba(3,21,27,.95),rgba(3,21,27,.04) 75%),url("${selected.image}")`} as React.CSSProperties}>
            <span>{copy("sELECTEDDESTINATION")}</span>
-         <Link prefetch={false} href={selected.link} aria-label={'Explore '+selected.name} data-indus-image-click="true" style={{position:'absolute',inset:0,zIndex:3,cursor:'pointer',display:'block'}} /></DeferredDiv>
+         <Link prefetch={false} href={regionalLink} aria-label={'Explore '+selected.name} data-indus-image-click="true" style={{position:'absolute',inset:0,zIndex:3,cursor:'pointer',display:'block'}} /></DeferredDiv>
          <div className={styles.featuredBody}>
            <p className={styles.featuredTag}>{selected.region}</p>
            <h3>{selected.name}</h3>
            <p>{selected.note}</p>
            <div className={styles.featuredMeta}><span><CalendarDays size={15}/> {selected.approximateSeason}</span><span><Footprints size={15}/> {selected.styles.slice(0,2).join(' · ')}</span></div>
-           <Link href={selected.link} className={styles.featuredLink}>{copy("exploreRelatedAdventure")} <span><ArrowUpRight size={19}/></span></Link>
+           <Link href={regionalLink} className={styles.featuredLink}>{copy("exploreRelatedAdventure")} <span><ArrowUpRight size={19}/></span></Link>
          </div>
        </div>
      </div>

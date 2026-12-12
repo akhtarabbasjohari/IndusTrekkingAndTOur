@@ -1,3 +1,5 @@
+
+import {destinationSeoPolicy} from '@/lib/cms/destination-seo-policy';
 import {chosenCanonical} from '@/lib/cms/seo-rules';
 import {siteOrigin} from '@/lib/cms/site-origin';
 import {mergeJournal} from '@/lib/cms/journal';
@@ -24,9 +26,11 @@ export async function GET(){const origin=siteOrigin();if(!origin)return new Resp
  const fields=(kind:string)=>Object.fromEntries(rows.filter(r=>r.kind===kind).map(r=>[r.content_key,r.payload]));
  const trips=buildCatalogue(fields('adventure'),adventures,publishedHeroImage);const stories=mergeJournal(journalStories,fields('article')).filter(isPublished);
  const paths=new Map<string,Row|undefined>(staticSitemapPaths.map(p=>[p,undefined]));
- for(const e of trips)paths.set(`/${e.trip.kind}/${e.trip.slug}`,records.get(e.key));
+ const allFields=Object.fromEntries(rows.map(r=>[r.content_key,r.payload]));
+ const destinationPolicies=new Map(trips.map(e=>{const policy=destinationSeoPolicy(e,allFields,origin);return [policy.path,policy] as const;}));
+ for(const e of trips){const policy=destinationSeoPolicy(e,allFields,origin);if(policy.sitemap)paths.set(policy.path,records.get(e.key));}
  for(const story of stories)paths.set('/blogs/'+story.slug,records.get('journal/'+story.slug)??rows.find(r=>r.kind==='article'&&r.payload.slug===story.slug));
- const entries:string[]=[];for(const [path,source] of paths){const key='seo/page/'+path.slice(1);const relevant=[records.get(key),records.get(path),source].filter((r):r is Row=>!!r);if(!relevant.every(({payload:p})=>p.index!==false&&p.visible!==false&&p.sitemap!==false&&chosenCanonical(p,path,origin)===path))continue;
+ const entries:string[]=[];for(const [path,source] of paths){const key='seo/page/'+path.slice(1);const relevant=[records.get(key),records.get(path),source].filter((r):r is Row=>!!r);if(!destinationPolicies.has(path)&&!relevant.every(({payload:p})=>p.index!==false&&p.visible!==false&&p.sitemap!==false&&chosenCanonical(p,path,origin)===path))continue;
  const loc=escapeXml(new URL(path,origin).href);const stamp=source?.published_at;const lastmod=stamp&&Number.isFinite(Date.parse(stamp))&&Date.parse(stamp)<=Date.now()?`<lastmod>${new Date(stamp).toISOString()}</lastmod>`:'';entries.push(`<url><loc>${loc}</loc>${lastmod}</url>`);}
  const xml='<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+entries.join('')+'</urlset>';
  if(entries.length>50000||new TextEncoder().encode(xml).length>50*1024*1024)throw new Error('Sitemap splitting required');

@@ -157,7 +157,7 @@ export default function AdventureComparison({
         {trips.map(t=>
          <td key={t.slug}>
           <Link className={styles.compareDetails}
-           href={categoryPaths[t.kind]+'/'+t.slug}
+           href={'/destinations'+categoryPaths[t.kind]+'/'+t.slug}
            onClick={onClose}>
            Explore Adventure <ArrowUpRight size={15}/>
           </Link>

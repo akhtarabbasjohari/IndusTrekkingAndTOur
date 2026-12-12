@@ -1,4 +1,6 @@
 "use client";
+
+import {destinationLink} from '@/lib/cms/destination-path';
 import type {CardEntry} from "@/lib/cms/adventure-catalog-model";
 import { DeferredDiv } from '@/components/performance/DeferredBackground';
 import CompactMobileSearch from "@/components/mobile/CompactMobileSearch";
@@ -21,7 +23,7 @@ const originalCards:Climb[]=[
  {name:"Uli Biaho Tower",area:"Baltoro / Trango",style:"Rock / multi-pitch",level:"Expert / technical",summary:"A striking granite tower in the Baltoro area with serious technical rock objectives.",image:"/images/adventure-types/indus-expeditions.jpg",href:"/climbing/uli-biaho-tower"},
 ];
 export default function ClimbingExplorer({catalog}:{catalog:CardEntry[]}){
- const climbs=useMemo<Climb[]>(()=>catalog.map(c=>{const b=originalCards.find(x=>x.href===c.href),o=c.overrides;return {name:o.title??b?.name??c.title,area:o.region??b?.area??c.region,style:o.focus??b?.style??c.focus,level:o.level??b?.level??c.level,summary:o.description??b?.summary??c.description,image:o.image??b?.image??c.image,href:c.href};}),[catalog]);
+ const climbs=useMemo<Climb[]>(()=>catalog.map(c=>{const b=originalCards.find(x=>x.href===c.href),o=c.overrides;return {name:o.title??b?.name??c.title,area:o.region??b?.area??c.region,style:o.focus??b?.style??c.focus,level:o.level??b?.level??c.level,summary:o.description??b?.summary??c.description,image:o.image??b?.image??c.image,href:destinationLink(c.href)};}),[catalog]);
  const [query,setQuery]=useState("");const [area,setArea]=useState("all");const [style,setStyle]=useState("all");const [level,setLevel]=useState("all");const [compare,setCompare]=useState<string[]>([]);
  const filtered=useMemo(()=>{const q=query.trim().toLocaleLowerCase();return climbs.filter(c=>(!q||[c.name,c.area,c.style,c.level,c.summary].join(" ").toLocaleLowerCase().includes(q))&&(area==="all"||c.area===area)&&(style==="all"||c.style===style)&&(level==="all"||c.level===level));},[query,area,style,level,climbs]);
  const chosen=climbs.filter(c=>compare.includes(c.name));const reset=()=>{setQuery("");setArea("all");setStyle("all");setLevel("all");};

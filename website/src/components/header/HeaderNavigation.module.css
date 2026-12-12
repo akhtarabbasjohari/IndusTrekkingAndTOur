@@ -99,7 +99,7 @@
  box-shadow:inset 3px 0 0 #2dd4bf;
 }
 
-@media(min-width:1024px) and (max-width:1280px){
+@media(min-width:1024px){
  .desktop:global(.indus-navLink).destination{
   padding:9px 6px;
   margin:0;
@@ -133,3 +133,74 @@
     color: #2dd4bf !important;
 }
 
+
+/* INDUS compact desktop header */
+@media (min-width:1024px) {
+  :global(.indus-header > .indus-inner) {
+    gap:12px;
+  }
+
+  :global(.indus-header nav[aria-label="Main navigation"]) {
+    flex:0 1 auto;
+    gap:3px;
+  }
+
+  :global(.indus-header nav[aria-label="Main navigation"] > div) {
+    flex-shrink:0;
+  }
+
+  .desktop:global(.indus-navLink) {
+    font-size:11px;
+    padding-inline:5px;
+    gap:3px;
+    white-space:nowrap;
+  }
+}
+
+@media (min-width:1024px) and (max-width:1399px) {
+  :global(.indus-header > .indus-inner) {
+    gap:8px;
+    min-height:78px;
+    padding-block:10px;
+  }
+
+  :global(.indus-header .indus-brand) {
+    gap:8px;
+  }
+
+  :global(.indus-header .indus-brandCircle) {
+    width:56px;
+    height:56px;
+    min-width:56px;
+    padding:7px;
+  }
+
+  :global(.indus-header .indus-brand > div > span:first-child) {
+    font-size:12px;
+  }
+
+  :global(.indus-header .indus-brand > div > span:last-child) {
+    font-size:6px;
+    letter-spacing:.5px;
+    margin-top:5px;
+  }
+
+  :global(.indus-header nav[aria-label="Main navigation"]) {
+    gap:2px;
+  }
+
+  .desktop:global(.indus-navLink) {
+    padding-inline:4px;
+  }
+
+  .desktop:global(.indus-navLink).destination {
+    padding-inline:5px;
+    margin:0;
+  }
+
+  :global(.indus-header .indus-inner > a[href="/journeys/custom"]) {
+    padding-inline:9px;
+    gap:5px;
+    flex-shrink:0;
+  }
+}

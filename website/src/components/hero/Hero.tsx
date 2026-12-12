@@ -133,10 +133,10 @@ export default function Hero({ slots, content, sectionOrder, results, catalog }:
         set(section, 'display', 'flex');
         set(section, 'align-items', 'center');
         set(section, 'padding', '0');
-        set(inner, 'width', '100%');
+
         set(inner, 'box-sizing', 'border-box');
-        set(inner, 'padding', '32px 20px');
-        set(inner, 'margin', '0 auto');
+        set(inner, 'padding-block', '32px');
+
         return;
       }
       const border = parseFloat(getComputedStyle(header.parentElement!).borderBottomWidth) || 0;
@@ -149,10 +149,10 @@ export default function Hero({ slots, content, sectionOrder, results, catalog }:
       set(section, 'align-items', 'center');
       set(section, 'box-sizing', 'border-box');
       set(section, 'padding', '0');
-      set(inner, 'width', '100%');
-      set(inner, 'max-width', '1440px');
-      set(inner, 'margin', '0 auto');
-      set(inner, 'padding', mobile ? '32px 20px' : 'clamp(32px, 5vw, 72px)');
+
+
+
+      set(inner, 'padding-block', 'clamp(32px, 5vw, 72px)');
       set(inner, 'box-sizing', 'border-box');
       set(section.querySelector<HTMLElement>('.indus-background'), 'filter', 'none');
       set(section.querySelector<HTMLElement>('.indus-background'), 'background-position', 'center center');
@@ -218,16 +218,16 @@ export default function Hero({ slots, content, sectionOrder, results, catalog }:
   const nodes:Partial<Record<HomeKey,React.ReactNode>> = {...slots,Hero:(<section className={"indus-hero [position:relative] [isolation:isolate] [min-height:740px] [background:#081f2d] [color:#fff] [overflow:visible]"} aria-labelledby="indus-hero-title">
         <div className={"indus-background [position:absolute] [inset:0] [pointer-events:none] [z-index:-2] [background-image:var(--indus-hero-bg)] [background-size:cover] [background-position:center_center] [background-color:#284556] [opacity:0.88] [filter:blur(2px)] [transform:none] [clip-path:inset(0)]"} style={content?.image && content.image !== "/images/indus-hero-photo.jpg" ? {backgroundImage:`url("${content.image}"), var(--indus-hero-bg)`} : undefined} aria-hidden="true" />
         <div className={"indus-overlay [position:absolute] [inset:0] [pointer-events:none] [z-index:-1] [background:linear-gradient(90deg,rgba(4,18,29,.89)_0%,rgba(4,18,29,.68)_45%,rgba(4,18,29,.14)_100%),linear-gradient(0deg,rgba(3,18,29,.52),transparent_58%)]"} aria-hidden="true" />
-        <div className={"indus-heroInner [max-width:1440px] [margin:auto] [padding:70px_32px_85px] [@media(max-width:1100px)]:[padding:55px_22px_85px] [@media(max-width:700px)]:[padding:45px_15px_75px]"}>
+        <div className={"indus-heroInner [width:calc(100%_-_2_*_var(--indus-content-gutter))] [max-width:var(--indus-content-width)] [margin:auto] [padding:70px_0_85px] [@media(max-width:1100px)]:[padding:55px_0_85px] [@media(max-width:700px)]:[padding:45px_0_75px]"}>
           <div className={"indus-intro [max-width:1010px] [animation:rise_.7s_both] [@media(prefers-reduced-motion:reduce)]:[animation:none]"}>
             <p className={"indus-eyebrow [display:flex] [align-items:center] [gap:16px] [font-size:12px] [font-weight:800] [letter-spacing:.26em] [margin:0_0_28px] [color:#e7fcfb] [&_span]:[color:#33c9bc] [@media(max-width:700px)]:[font-size:9px] [@media(max-width:700px)]:[letter-spacing:.13em] [@media(max-width:700px)]:[gap:9px] [@media(max-width:700px)]:[flex-wrap:wrap]"}>{content?.eyebrow && content.eyebrow !== "PAKISTAN • KARAKORAM • HIMALAYA" ? content.eyebrow : <>PAKISTAN <span>&bull;</span> KARAKORAM <span>&bull;</span> HIMALAYA</>}</p>
             <h1 id="indus-hero-title" className="indus-glass-title"><span>{content?.title ?? "Discover"} <span className="indus-glass-accent">{content?.highlight ?? "Pakistan."}</span></span><span aria-hidden="true" className="indus-glass-shine">{content?.title ?? "Discover"} {content?.highlight ?? "Pakistan."}</span></h1>
             <p className={"indus-description [font-size:clamp(14px,1.25vw,19px)] [line-height:1.65] [max-width:730px] [margin:20px_0_0] [color:#eaf6f5] [@media(max-width:700px)]:[font-size:14px]"}>{content?.description ?? "Expert-led treks, expeditions, climbing and cultural journeys across Pakistan."}</p>
           </div>
 <div data-hero-cta="true" className="mt-7 flex flex-wrap gap-3 max-[700px]:flex-col"><Link href={content?.link ?? "#indus-adventure-results"} className="group inline-flex items-center justify-center gap-2 rounded-lg bg-[linear-gradient(to_right,#087b78_50%,#14a797_50%)] bg-[length:200%_100%] bg-right px-6 py-3 font-bold text-white transition-[background-position,transform,box-shadow] duration-[420ms] hover:bg-left hover:-translate-y-1 hover:shadow-xl active:scale-95">{content?.button ?? "Explore Adventures"} <ArrowUpRight size={18} className="transition-transform duration-300 group-hover:translate-x-1 group-hover:-translate-y-1"/></Link><Link href={content?.secondaryLink ?? "/journeys/custom"} className="group inline-flex items-center justify-center gap-2 rounded-lg border border-white/70 bg-white/10 px-6 py-3 font-bold text-white transition-all duration-300 hover:-translate-y-1 hover:bg-white hover:text-[#0b2635] hover:shadow-xl active:scale-95" data-indus-section-cta="true">{content?.secondaryButton ?? "Plan Your Trip"} <ArrowUpRight size={18}/></Link></div>
-          
+
         </div>
-      </section>),AdventureResults:(<section className={"indus-results [background:#f4f8f7] [color:#102e3a] [scroll-margin-top:100px] [padding:48px_max(22px,calc((100vw_-_1300px)/2))_48px] [@media(max-width:700px)]:[padding:32px_15px_32px]"} id="indus-adventure-results" ref={resultsRef} aria-labelledby="indus-results-title">
+      </section>),AdventureResults:(<section className={"indus-results [background:#f4f8f7] [color:#102e3a] [scroll-margin-top:100px] [padding:48px_max(var(--indus-content-gutter),calc((100%_-_var(--indus-content-width))/2))_48px] [@media(max-width:700px)]:[padding:32px_var(--indus-content-gutter)_32px]"} id="indus-adventure-results" ref={resultsRef} aria-labelledby="indus-results-title">
         <div className={"indus-resultsTop [display:flex] [justify-content:space-between] [align-items:end] [gap:20px] [&_h2]:[font-family:Georgia,serif] [&_h2]:[font-size:clamp(28px,3.3vw,43px)] [&_h2]:[font-weight:500] [&_h2]:[letter-spacing:-.03em] [&_h2]:[margin:7px_0] [@media(max-width:700px)]:[align-items:flex-start] [@media(max-width:700px)]:[flex-direction:column]"}>
           <div><p className={"indus-resultsEyebrow [display:flex] [gap:7px] [align-items:center] [color:#09968b] [font-size:11px] [letter-spacing:.12em] [font-weight:800]"}><ListFilter size={16}/> {str(results?.eyebrow,"EXPLORE YOUR OPTIONS")}</p><h2 id="indus-results-title">{hasFilters ? <>Adventures matching your <span style={{ color: "#118f84" }}>search</span></> : <>{str(results?.title,"Discover your next")} <span style={{ color: "#118f84" }}>{str(results?.highlight,"adventure")}</span></>}</h2></div>
           {hasFilters && <button type="button" className={"indus-clear [background:#fff] [border:1px_solid_#cedfdb] [border-radius:8px] [padding:11px_14px] [display:inline-flex] [align-items:center] [gap:8px] [color:#194552] [font-weight:700] [cursor:pointer] [&:hover]:[border-color:#17a99a] [&:hover]:[color:#078e81]"} onClick={() => { setFilters(defaults); setApplied(defaults); setMobileQuery(""); }}>Clear filters <ArrowRight size={15}/></button>}
@@ -235,7 +235,7 @@ export default function Hero({ slots, content, sectionOrder, results, catalog }:
         <div className={"indus-cards [display:grid] [grid-template-columns:repeat(4,minmax(0,1fr))] [gap:16px] [margin-top:22px] [@media(max-width:1100px)]:[grid-template-columns:repeat(2,minmax(0,1fr))] [@media(max-width:700px)]:[grid-template-columns:1fr]"} aria-live="polite">
           {matches.length ? matches.map(item => <AdventureResultCard key={item.href} item={item} selectedLevel={applied.level} />) : <div className={"indus-empty [grid-column:1/-1] [background:#fff] [padding:40px_25px] [text-align:center] [border-radius:14px] [&_svg]:[color:#149f93] [&_h3]:[font-size:23px] [&_h3]:[margin:10px_0] [&_p]:[color:#607682] [&_button]:[background:#149f93] [&_button]:[color:#fff] [&_button]:[border:0] [&_button]:[border-radius:7px] [&_button]:[padding:11px_18px] [&_button]:[cursor:pointer]"}><Compass size={26}/><h3>No exact matches in this sample</h3><p>Try a broader duration or experience level. You can also ask for a custom plan.</p><button type="button" onClick={() => { setFilters(defaults); setApplied(defaults); setMobileQuery(""); }}>Show all ideas</button></div>}
         </div>
-        
+
       </section>)};
   return <>{(sectionOrder??["Hero","TrustSection","AdventureTypes","AdventureResults","TeamSection","GallerySection","TravelerExperiences","TravelGuides"]).map(k=><Fragment key={k}>{nodes[k]}</Fragment>)}</>;
 }

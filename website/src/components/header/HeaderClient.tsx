@@ -102,7 +102,7 @@ function BrandMark({logo}:{logo:string}) {
       <img
       src={logo} {...responsiveImageProps(logo, "92px")}
       alt=""
-      className={"indus-brandMark [width:66px] [height:67px] [flex-shrink:0] [@media(max-width:1280px)]:[width:50px] [@media(max-width:1280px)]:[height:54px] [@media(max-width:480px)]:[width:43px] [@media(max-width:480px)]:[height:48px]"}
+      className={"indus-brandMark [width:66px] [height:67px] [flex-shrink:0] [@media(max-width:1440px)]:[width:50px] [@media(max-width:1440px)]:[height:54px] [@media(max-width:480px)]:[width:43px] [@media(max-width:480px)]:[height:48px]"}
       width={70}
       height={65}
       decoding="async"
@@ -224,23 +224,23 @@ export default function Header({overrides={},logo="/images/indus-trekking-logo-h
         if (!next || !event.currentTarget.contains(next)) closeAll();
       }}
     >
-      <div className={"indus-inner [width:100%] [max-width:1800px] [min-height:104px] [padding:15px_clamp(18px,_3vw,_54px)] [margin:0_auto] [display:flex] [align-items:center] [justify-content:space-between] [gap:20px] [@media(max-width:1280px)]:[gap:9px] [@media(max-width:1280px)]:[padding:14px_18px] [@media(max-width:1023px)]:[min-height:78px] [@media(max-width:1023px)]:[padding:12px_18px]"}>
+      <div className={"indus-inner [width:calc(100%_-_var(--indus-content-gutter)_*_2)] [max-width:var(--indus-content-width)] [min-height:104px] [padding:15px_0] [margin:0_auto] [display:flex] [align-items:center] [justify-content:space-between] [gap:12px] [@media(max-width:1440px)]:[gap:9px] [@media(max-width:1440px)]:[padding:14px_0] [@media(max-width:1023px)]:[min-height:78px] [@media(max-width:1023px)]:[padding:12px_0]"}>
         <Link className={"indus-brand [flex-shrink:0] [display:flex] [align-items:center] [color:white] [text-decoration:none] [gap:16px] [@media(max-width:480px)]:[gap:10px]"} href="/" onClick={closeAll}>
           <BrandMark logo={logo} />
           <div className="flex flex-col justify-center">
-            <span className="text-[19px] leading-[1.07] tracking-[-0.5px] font-[850] max-[1280px]:text-[15px] max-[480px]:text-[13px]">
+            <span className="leading-[1.07] tracking-[-0.5px] font-[850] text-[15px] max-[480px]:text-[13px]">
               INDUS TREKKING
               <br />
               &amp; TOUR
             </span>
-            <span className="mt-[8px] whitespace-nowrap text-[9px] font-[750] tracking-[2px] text-[#54cfc3] max-[1280px]:text-[7px] max-[1280px]:tracking-[1.2px] max-[480px]:text-[6px] max-[480px]:tracking-[1px]">EXPLORE THE EXTRAORDINARY</span>
+            <span className="mt-[8px] whitespace-nowrap font-[750] text-[#54cfc3] text-[7px] tracking-[1.2px] max-[480px]:text-[6px] max-[480px]:tracking-[1px]">EXPLORE THE EXTRAORDINARY</span>
           </div>
         </Link>
 
-        <nav className="flex min-w-0 flex-1 items-center justify-center gap-[clamp(1px,0.35vw,9px)] max-[1023px]:hidden" aria-label="Main navigation">
+        <nav className="flex shrink-0 items-center justify-center gap-[3px] max-[1023px]:hidden" aria-label="Main navigation">
           {menus.map((menu) => (
             <div
-              className="relative flex items-center"
+              className="relative flex shrink-0 items-center"
               data-nav-menu="true"
               key={menu.label}
               onMouseEnter={() => {
@@ -256,7 +256,7 @@ export default function Header({overrides={},logo="/images/indus-trekking-logo-h
               {menu.items ? (
                 <button
                   type="button"
-                  className={`${navStyles.desktop} ${isActive(menu.href) ? navStyles.active : ""} ${"indus-navLink [position:relative] [display:inline-flex] [align-items:center] [justify-content:center] [gap:6px] [padding:17px_9px] [border:0] [background:transparent] [color:#eef5f7] [white-space:nowrap] [text-decoration:none] [font-size:13px] [font-weight:700] [cursor:pointer] [transition:color_200ms_ease] [&::after]:[content:\"\"] [&::after]:[position:absolute] [&::after]:[left:9px] [&::after]:[right:9px] [&::after]:[bottom:8px] [&::after]:[height:2px] [&::after]:[background:var(--teal)] [&::after]:[border-radius:4px] [&::after]:[transform:scaleX(0)] [&::after]:[transform-origin:center] [&::after]:[transition:transform_240ms_ease] [&:hover]:[color:#65e9da] [&.indus-active]:[color:#65e9da] [&:hover::after]:[transform:scaleX(1)] [&.indus-active::after]:[transform:scaleX(1)] [&:focus-visible::after]:[transform:scaleX(1)] [@media(max-width:1280px)]:[font-size:11px] [@media(max-width:1280px)]:[padding-left:6px] [@media(max-width:1280px)]:[padding-right:6px] [@media(prefers-reduced-motion:reduce)]:[transition:none]! [@media(prefers-reduced-motion:reduce)]:[&::after]:[transition:none]!"} ${
+                  className={`${navStyles.desktop} ${isActive(menu.href) ? navStyles.active : ""} ${"indus-navLink [position:relative] [display:inline-flex] [align-items:center] [justify-content:center] [gap:6px] [padding:17px_5px] [border:0] [background:transparent] [color:#eef5f7] [white-space:nowrap] [text-decoration:none] [font-size:11px] [font-weight:700] [cursor:pointer] [transition:color_200ms_ease] [&::after]:[content:\"\"] [&::after]:[position:absolute] [&::after]:[left:9px] [&::after]:[right:9px] [&::after]:[bottom:8px] [&::after]:[height:2px] [&::after]:[background:var(--teal)] [&::after]:[border-radius:4px] [&::after]:[transform:scaleX(0)] [&::after]:[transform-origin:center] [&::after]:[transition:transform_240ms_ease] [&:hover]:[color:#65e9da] [&.indus-active]:[color:#65e9da] [&:hover::after]:[transform:scaleX(1)] [&.indus-active::after]:[transform:scaleX(1)] [&:focus-visible::after]:[transform:scaleX(1)] [font-size:11px] [@media(max-width:1440px)]:[padding-left:6px] [@media(max-width:1440px)]:[padding-right:6px] [@media(prefers-reduced-motion:reduce)]:[transition:none]! [@media(prefers-reduced-motion:reduce)]:[&::after]:[transition:none]!"} ${
                     (isActive(menu.href) ? "indus-active" : "") + (openMenu === menu.label ? " [&_.indus-chevron]:[transform:rotate(180deg)]" : "")
                   }`}
                   aria-expanded={openMenu === menu.label}
@@ -274,7 +274,7 @@ export default function Header({overrides={},logo="/images/indus-trekking-logo-h
                 </button>
               ) : (
                 <Link
-                  className={navStyles.desktop + " " + (isActive(menu.href) ? navStyles.active : "") + " " + (menu.href === "/destinations" ? navStyles.destination : "") + " " + "indus-navLink [position:relative] [display:inline-flex] [align-items:center] [justify-content:center] [gap:6px] [padding:17px_9px] [border:0] [background:transparent] [color:#eef5f7] [white-space:nowrap] [text-decoration:none] [font-size:13px] [font-weight:700] [cursor:pointer] [transition:color_200ms_ease] [&::after]:[content:\"\"] [&::after]:[position:absolute] [&::after]:[left:9px] [&::after]:[right:9px] [&::after]:[bottom:8px] [&::after]:[height:2px] [&::after]:[background:var(--teal)] [&::after]:[border-radius:4px] [&::after]:[transform:scaleX(0)] [&::after]:[transform-origin:center] [&::after]:[transition:transform_240ms_ease] [&:hover]:[color:#65e9da] [&.indus-active]:[color:#65e9da] [&:hover::after]:[transform:scaleX(1)] [&.indus-active::after]:[transform:scaleX(1)] [&:focus-visible::after]:[transform:scaleX(1)] [@media(max-width:1280px)]:[font-size:11px] [@media(max-width:1280px)]:[padding-left:6px] [@media(max-width:1280px)]:[padding-right:6px] [@media(prefers-reduced-motion:reduce)]:[transition:none]! [@media(prefers-reduced-motion:reduce)]:[&::after]:[transition:none]!"}
+                  className={navStyles.desktop + " " + (isActive(menu.href) ? navStyles.active : "") + " " + (menu.href === "/destinations" ? navStyles.destination : "") + " " + "indus-navLink [position:relative] [display:inline-flex] [align-items:center] [justify-content:center] [gap:6px] [padding:17px_5px] [border:0] [background:transparent] [color:#eef5f7] [white-space:nowrap] [text-decoration:none] [font-size:11px] [font-weight:700] [cursor:pointer] [transition:color_200ms_ease] [&::after]:[content:\"\"] [&::after]:[position:absolute] [&::after]:[left:9px] [&::after]:[right:9px] [&::after]:[bottom:8px] [&::after]:[height:2px] [&::after]:[background:var(--teal)] [&::after]:[border-radius:4px] [&::after]:[transform:scaleX(0)] [&::after]:[transform-origin:center] [&::after]:[transition:transform_240ms_ease] [&:hover]:[color:#65e9da] [&.indus-active]:[color:#65e9da] [&:hover::after]:[transform:scaleX(1)] [&.indus-active::after]:[transform:scaleX(1)] [&:focus-visible::after]:[transform:scaleX(1)] [font-size:11px] [@media(max-width:1440px)]:[padding-left:6px] [@media(max-width:1440px)]:[padding-right:6px] [@media(prefers-reduced-motion:reduce)]:[transition:none]! [@media(prefers-reduced-motion:reduce)]:[&::after]:[transition:none]!"}
                   href={menu.href}
                   aria-current={pathname === menu.href ? "page" : undefined}
                   onClick={closeAll}
@@ -317,7 +317,7 @@ export default function Header({overrides={},logo="/images/indus-trekking-logo-h
 
         <Link
           href="/journeys/custom"
-          className="group inline-flex items-center justify-center gap-[10px] rounded-[7px] bg-[linear-gradient(to_right,#087b78_50%,#14a797_50%)] bg-[length:200%_100%] bg-right px-[18px] py-[15px] text-[12px] font-extrabold whitespace-nowrap text-white no-underline transition-[background-position,transform] duration-[420ms] hover:bg-left hover:-translate-y-[2px] motion-reduce:transition-none shrink-0 max-[1280px]:px-[13px] max-[1280px]:py-[13px] max-[1280px]:text-[10px] max-[1023px]:hidden"
+          className="group inline-flex items-center justify-center gap-[10px] rounded-[7px] bg-[linear-gradient(to_right,#087b78_50%,#14a797_50%)] bg-[length:200%_100%] bg-right font-extrabold whitespace-nowrap text-white no-underline transition-[background-position,transform] duration-[420ms] hover:bg-left hover:-translate-y-[2px] motion-reduce:transition-none shrink-0 px-[13px] py-[13px] text-[10px] max-[1023px]:hidden"
           onClick={closeAll}
         >
           PLAN YOUR TRIP <span aria-hidden="true" className="inline-block transition-transform duration-[250ms] group-hover:translate-x-[3px] group-hover:-translate-y-[3px] motion-reduce:transition-none">↗</span>
@@ -325,7 +325,7 @@ export default function Header({overrides={},logo="/images/indus-trekking-logo-h
 
         <button
           type="button"
-          className={"indus-mobileToggle [display:none] [align-items:center] [justify-content:center] [width:44px] [height:44px] [border:1px_solid_rgba(255,255,255,0.3)] [border-radius:8px] [background:transparent] [color:white] [font-size:23px] [cursor:pointer] [@media(max-width:1023px)]:[display:flex]"}
+          className={"indus-mobileToggle [display:none] [align-items:center] [justify-content:center] [width:44px] [height:44px] [flex-shrink:0] [border:1px_solid_rgba(255,255,255,0.3)] [border-radius:8px] [background:transparent] [color:white] [font-size:23px] [cursor:pointer] [@media(max-width:1023px)]:[display:flex]"}
           data-nav-menu="true"
           aria-label={mobileOpen ? "Close menu" : "Open menu"}
           aria-expanded={mobileOpen}

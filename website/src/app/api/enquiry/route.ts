@@ -1,17 +1,62 @@
 import { isAllowedOrigin } from '../../../lib/request-origin';
-import {renderEnquiryEmail,logoBase64,logoCid} from '../../../lib/enquiry-email';
-import {deliver,unseal} from '../../../lib/email-provider';
-const headers={'Cache-Control':'no-store'};
-const emailOk=(v:unknown):v is string=>typeof v==='string'&&v.length<=254&&/^[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/.test(v);
-function fail(status:number){return Response.json({error:status===429?'Too many requests. Please try later.':'Your request could not be sent. Please try again.'},{status,headers});}
-export async function POST(req:Request){try{
- if(!isAllowedOrigin(req))return fail(403);
- const reader=req.body?.getReader();if(!reader)return fail(400);const chunks:Uint8Array[]=[];let n=0;for(;;){const {done,value}=await reader.read();if(done)break;n+=value.byteLength;if(n>16000){await reader.cancel();return fail(413);}chunks.push(value);}const p=JSON.parse(Buffer.concat(chunks).toString('utf8'));
- if(!p||!['contact','trip_plan','adventure'].includes(p.kind)||!emailOk(p.email)||typeof p.name!=='string'||!p.name.trim()||p.name.length>240||typeof p.message!=='string'||p.message.trim().length<5||p.message.length>10000||p.consent!==true)return fail(400);
- const url=process.env.INDUS_SUPABASE_URL,key=process.env.INDUS_SUPABASE_PUBLISHABLE_KEY,token=process.env.INDUS_EMAIL_SERVICE_TOKEN,user=process.env.INDUS_SMTP_USER,pass=process.env.INDUS_SMTP_PASSWORD;if(!url||!key||!token)return fail(503);
- const r=await fetch(new URL('/rest/v1/rpc/indus_email_claim',url),{method:'POST',headers:{apikey:key,'Content-Type':'application/json'},body:JSON.stringify({p_token:token,p_kind:p.kind,p_email:p.email.toLowerCase()}),cache:'no-store',signal:AbortSignal.timeout(5000)});if(!r.ok)return fail(503);const claim=await r.json();if(claim?.limited)return fail(429);if(!Array.isArray(claim?.recipients)||!claim.recipients.length||!claim.recipients.every(emailOk))return fail(503);
- const label=p.kind==='contact'?'Contact enquiry':p.kind==='adventure'?'Adventure enquiry':'Trip plan request';
- const provider=claim.provider_cipher?unseal(claim.provider_cipher):{provider:'gmail',sender:user||'',user:user||'',secret:pass||'',name:'Indus Trekking & Tour'};
- const branded=renderEnquiryEmail(p);
- await deliver(provider,claim.recipients,'Indus website — '+label,branded.text,p.email,{html:branded.html,logoBase64,logoCid});return Response.json({ok:true},{headers});
- }catch{return fail(502);}}
+import { renderEnquiryEmail, logoBase64, logoCid } from '../../../lib/enquiry-email';
+import { deliver, unseal } from '../../../lib/email-provider';
+
+const headers = { 'Cache-Control': 'no-store' };
+const emailOk = (v: unknown): v is string => typeof v === 'string' && v.length <= 254 && /^[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/.test(v);
+const uuidOk = (v: unknown): v is string => typeof v === 'string' && /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(v);
+function fail(status: number) {
+  return Response.json({ error: status === 429 ? 'Too many requests. Please try later.' : 'Your request could not be received. Please try again.' }, { status, headers });
+}
+async function rpc(url: string, key: string, name: string, args: Record<string, unknown>) {
+  const r = await fetch(new URL('/rest/v1/rpc/' + name, url), {
+    method: 'POST', headers: { apikey: key, 'Content-Type': 'application/json' },
+    body: JSON.stringify(args), cache: 'no-store', redirect: 'error', signal: AbortSignal.timeout(5000),
+  });
+  if (!r.ok) throw Error('Database request failed');
+  return await r.json();
+}
+export async function POST(req: Request) {
+  if (!isAllowedOrigin(req)) return fail(403);
+  try {
+    const reader = req.body?.getReader();
+    if (!reader) return fail(400);
+    const chunks: Uint8Array[] = []; let n = 0;
+    for (;;) {
+      const { done, value } = await reader.read(); if (done) break;
+      n += value.byteLength; if (n > 16000) { await reader.cancel(); return fail(413); }
+      chunks.push(value);
+    }
+    let p;
+    try { p = JSON.parse(Buffer.concat(chunks).toString('utf8')); } catch { return fail(400); }
+    if (!p || !['contact', 'trip_plan', 'adventure'].includes(p.kind) || !emailOk(p.email) || typeof p.name !== 'string' || !p.name.trim() || p.name.length > 240 || typeof p.message !== 'string' || p.message.trim().length < 5 || p.message.length > 10000 || p.consent !== true) return fail(400);
+    const form = { kind: p.kind as string, name: p.name.trim(), email: p.email.toLowerCase(), message: p.message as string, consent: true };
+    const url = process.env.INDUS_SUPABASE_URL, key = process.env.INDUS_SUPABASE_PUBLISHABLE_KEY, token = process.env.INDUS_EMAIL_SERVICE_TOKEN;
+    if (!url || !key || !token) return fail(503);
+    let claim;
+    try { claim = await rpc(url, key, 'indus_business_submit', { p_token: token, p_form: form }); }
+    catch { console.warn('[INDUS enquiry] Database submission unavailable'); return fail(503); }
+    if (claim?.limited === true) return fail(429);
+    if (!uuidOk(claim?.id)) return fail(503);
+    // Commit acknowledgement comes from the database, not the email provider.
+    // Identical retries and disabled notifications must not send another message.
+    if (claim.duplicate === true || claim.send !== true) return Response.json({ ok: true, reference: claim.id }, { headers });
+    if (!uuidOk(claim.event_id)) {
+      console.warn('[INDUS enquiry] Stored; notification attempt reference missing');
+      return Response.json({ ok: true, reference: claim.id }, { headers });
+    }
+    let state: 'accepted' | 'failed' = 'failed';
+    try {
+      if (!Array.isArray(claim.recipients) || !claim.recipients.length || claim.recipients.length > 3 || !claim.recipients.every(emailOk)) throw Error('Invalid notification recipients');
+      const user = process.env.INDUS_SMTP_USER, pass = process.env.INDUS_SMTP_PASSWORD;
+      const provider = claim.provider_cipher ? unseal(claim.provider_cipher) : { provider: 'gmail', sender: user || '', user: user || '', secret: pass || '', name: 'Indus Trekking & Tour' };
+      const label = form.kind === 'contact' ? 'Contact enquiry' : form.kind === 'adventure' ? 'Adventure enquiry' : 'Trip plan request';
+      const branded = renderEnquiryEmail(form);
+      await deliver(provider, claim.recipients, 'Indus website — ' + label, branded.text, form.email, { html: branded.html, logoBase64, logoCid });
+      state = 'accepted';
+    } catch { console.warn('[INDUS enquiry] Stored; email provider acceptance not confirmed'); }
+    try { await rpc(url, key, 'indus_business_email_result', { p_token: token, p_event: claim.event_id, p_status: state }); }
+    catch { console.warn('[INDUS enquiry] Stored; email result could not be recorded'); }
+    return Response.json({ ok: true, reference: claim.id }, { headers });
+  } catch { return fail(502); }
+}

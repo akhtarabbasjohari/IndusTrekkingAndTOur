@@ -160,16 +160,10 @@ export default function SiteFooter({overrides={},settings={}}:{overrides?:Record
   const [email,setEmail]=useState("");
   const [mobileOpen,setMobileOpen]=useState<Record<string,boolean>>({});
   const [notice,setNotice]=useState("");
-  const hasSignup=Boolean(config.newsletterEmail.trim());
-  function subscribe(e:FormEvent<HTMLFormElement>){
-    e.preventDefault();
-    if(!hasSignup) return;
-    if(!email.trim()) {setNotice("Please enter your email address.");return;}
-    const address=config.newsletterEmail.trim();
-    const subject=encodeURIComponent("Newsletter subscription request - Indus Trekking & Tour");
-    const body=encodeURIComponent("Hello, please add this email address to your newsletter once you have confirmed consent: "+email.trim());
-    window.location.href="mailto:"+address+"?subject="+subject+"&body="+body;
-    setNotice("Your email app will open a subscription request. You are not subscribed until the company confirms.");
+  const [busy,setBusy]=useState(false);
+  async function subscribe(e:FormEvent<HTMLFormElement>){
+    e.preventDefault();if(busy)return;setBusy(true);setNotice('');
+    try{const r=await fetch('/api/newsletter',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email,consent:true})});const d=await r.json();if(!r.ok){setNotice(d.error||'Please try again.');return;}setEmail('');setNotice('If confirmation is needed, check your email for the subscription link.');}catch{setNotice('Unable to subscribe. Please try again.');}finally{setBusy(false);}
   }
   const socials = [
     {kind:"facebook" as const,href:config.social.facebook,label:"Facebook"},
@@ -182,8 +176,8 @@ export default function SiteFooter({overrides={},settings={}}:{overrides?:Record
       <div className={styles.newsletter}>
         <div className={styles.newsletterCopy}><p className={styles.kicker}>STAY CONNECTED</p><h2>Stay Inspired. <span>Explore More.</span></h2><p>Travel inspiration, mountain stories and planning tips for your next journey.</p></div>
         <form className={styles.newsForm} onSubmit={subscribe}>
-          <div className={styles.formLine}><label className={styles.visuallyHidden} htmlFor="indus-footer-email">Email address</label><input id="indus-footer-email" type="email" autoComplete="email" required placeholder="Enter your email address" value={email} disabled={!hasSignup} onChange={e=>setEmail(e.target.value)} /><button type="submit" disabled={!hasSignup}>Subscribe <ArrowUpRight size={17} aria-hidden="true" /></button></div>
-          <p className={styles.formNote} role="status">{notice || (hasSignup ? "Opens an email subscription request. No automatic signup or email storage." : "Newsletter signup coming soon. A verified email subscription service has not been connected.")}</p>
+          <div className={styles.formLine}><label className={styles.visuallyHidden} htmlFor="indus-footer-email">Email address</label><input id="indus-footer-email" type="email" autoComplete="email" required placeholder="Enter your email address" value={email} disabled={busy} onChange={e=>setEmail(e.target.value)} /><button type="submit" disabled={busy}>{busy?"Subscribing…":"Subscribe"} <ArrowUpRight size={17} aria-hidden="true" /></button></div>
+          <p className={styles.formNote} role="status">{notice || <>By subscribing, you agree to receive travel updates by email. <Link href="/privacy-policy">Privacy Policy</Link>. Unsubscribe anytime.</>}</p>
         </form>
       </div>
       <div className={styles.mainGrid}>

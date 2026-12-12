@@ -1,0 +1,22 @@
+BEGIN;
+CREATE OR REPLACE FUNCTION public.indus_dashboard(p_start date,p_end date) RETURNS jsonb
+LANGUAGE plpgsql SECURITY DEFINER SET search_path TO '' AS $$
+DECLARE today date := (now() AT TIME ZONE 'Asia/Karachi')::date; lo timestamptz; hi timestamptz; step interval;
+BEGIN
+ IF NOT indus_private.is_admin() THEN RAISE EXCEPTION 'Admin required' USING ERRCODE='42501'; END IF;
+ IF p_start IS NULL OR p_end IS NULL OR NOT isfinite(p_start) OR NOT isfinite(p_end) OR p_end<p_start OR p_end-p_start>366 OR p_end>today THEN RAISE EXCEPTION 'Invalid date range' USING ERRCODE='22023'; END IF;
+ lo:=p_start::timestamp AT TIME ZONE 'Asia/Karachi'; hi:=(p_end+1)::timestamp AT TIME ZONE 'Asia/Karachi'; step:=CASE WHEN p_end-p_start>60 THEN interval '1 month' WHEN p_end-p_start>30 THEN interval '7 days' ELSE interval '1 day' END;
+ RETURN (WITH e AS (SELECT * FROM public.indus_enquiries WHERE created_at>=lo AND created_at<hi AND archived_at IS NULL),
+ b AS (SELECT * FROM indus_private.business_bookings WHERE created_at>=lo AND created_at<hi),
+ received AS (SELECT b.currency,sum(p.amount) amount FROM indus_private.business_payments p JOIN indus_private.business_bookings b ON b.id=p.booking_id WHERE p.voided_at IS NULL AND p.paid_on BETWEEN p_start AND p_end GROUP BY b.currency),
+ balances AS (SELECT currency,sum(balance) amount FROM indus_private.business_booking_summary WHERE status IN ('pending','confirmed','completed') AND balance>0 GROUP BY currency),
+ trend AS (SELECT d::date AS day,(SELECT count(*) FROM e WHERE created_at>=(greatest(d::date,p_start)::timestamp AT TIME ZONE 'Asia/Karachi') AND created_at<(least((d+step)::date,p_end+1)::timestamp AT TIME ZONE 'Asia/Karachi')) enquiries,(SELECT count(*) FROM b WHERE created_at>=(greatest(d::date,p_start)::timestamp AT TIME ZONE 'Asia/Karachi') AND created_at<(least((d+step)::date,p_end+1)::timestamp AT TIME ZONE 'Asia/Karachi')) bookings FROM generate_series(CASE WHEN step=interval '1 month' THEN date_trunc('month',p_start::timestamp) ELSE p_start::timestamp END,p_end::timestamp,step) d),
+ popular AS (SELECT trip,count(*) n FROM b WHERE status<>'cancelled' GROUP BY trip ORDER BY n DESC,trip LIMIT 6)
+ SELECT jsonb_build_object('enquiries',(SELECT count(*) FROM e),'bookings',(SELECT count(*) FROM b WHERE status='confirmed'),'customers',(SELECT count(*) FROM indus_private.business_customers),'new',(SELECT count(*) FROM public.indus_enquiries WHERE archived_at IS NULL AND status='new'),'pending',(SELECT count(*) FROM indus_private.business_bookings WHERE status='pending'),'failed',(SELECT count(*) FROM public.indus_enquiries WHERE archived_at IS NULL AND email_status='failed'),'received',coalesce((SELECT jsonb_agg(to_jsonb(r) ORDER BY currency) FROM received r),'[]'::jsonb),'balances',coalesce((SELECT jsonb_agg(to_jsonb(r) ORDER BY currency) FROM balances r),'[]'::jsonb),'sources',coalesce((SELECT jsonb_object_agg(source,n) FROM (SELECT source,count(*) n FROM e GROUP BY source) q),'{}'::jsonb),'statuses',coalesce((SELECT jsonb_object_agg(status,n) FROM (SELECT status,count(*) n FROM b GROUP BY status) q),'{}'::jsonb),'trend',(SELECT jsonb_agg(to_jsonb(t) ORDER BY day) FROM trend t),'popular',coalesce((SELECT jsonb_agg(to_jsonb(t) ORDER BY n DESC,trip) FROM popular t),'[]'::jsonb),'recent',coalesce((SELECT jsonb_agg(to_jsonb(t) ORDER BY created_at DESC) FROM (SELECT coalesce(form_data->>'name',form_data->>'title','Customer') name,source,status,created_at,(created_at AT TIME ZONE 'Asia/Karachi')::date AS local_date FROM e ORDER BY created_at DESC LIMIT 6) t),'[]'::jsonb),'departures',coalesce((SELECT jsonb_agg(to_jsonb(t) ORDER BY departure) FROM (SELECT trip,departure,return_date,travellers FROM indus_private.business_bookings WHERE status='confirmed' AND departure>=today ORDER BY departure LIMIT 6) t),'[]'::jsonb),'upcoming',(SELECT count(*) FROM indus_private.business_bookings WHERE status='confirmed' AND departure>=today)));
+END $$;
+REVOKE ALL ON FUNCTION public.indus_dashboard(date,date) FROM PUBLIC,anon,authenticated;
+GRANT EXECUTE ON FUNCTION public.indus_dashboard(date,date) TO authenticated;
+CREATE INDEX IF NOT EXISTS indus_dashboard_enquiry_created_idx ON public.indus_enquiries(created_at) WHERE archived_at IS NULL;
+CREATE INDEX IF NOT EXISTS indus_dashboard_booking_created_idx ON indus_private.business_bookings(created_at);
+CREATE INDEX IF NOT EXISTS indus_dashboard_payment_date_idx ON indus_private.business_payments(paid_on) WHERE voided_at IS NULL;
+COMMIT;

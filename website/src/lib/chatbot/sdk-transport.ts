@@ -1,6 +1,7 @@
 // The SDK may make multiple steps. Count actual HTTP requests, not just model turns.
 import type {Provider,Settings} from './private';
 import {blockedUntil,observeRateLimit} from './rate-limit';
+import {recordMetrics} from './metrics';
 export function isGroq(p:Provider|undefined):p is Provider{
  try{return !!p&&p.protocol==='openai'&&new URL(p.url).hostname==='api.groq.com'&&new URL(p.url).protocol==='https:';}catch{return false;}
 }
@@ -23,9 +24,10 @@ export function createTransport(p:Provider,s:Settings,baseURL:string,started:num
   // Monitoring is best effort and never denies an AI request.
   try{if(!await reserve(s))console.warn('[INDUS chatbot SDK] usage monitoring unavailable');}catch{console.warn('[INDUS chatbot SDK] usage monitoring unavailable');}
   count++;lastStatus=0;reason='';
+  let responseHeaders:Headers|undefined,reportedUsage:Parameters<typeof recordMetrics>[0]['usage'];let failed=true;
   try{
    const response=await transport(request,{redirect:'error',cache:'no-store',signal:AbortSignal.any([request.signal,AbortSignal.timeout(Math.min(12000,timeLeft))])});
-   lastStatus=response.status;
+   lastStatus=response.status;responseHeaders=response.headers;failed=!response.ok;
    observeRateLimit(p,response.status,response.headers);
    if(!response.ok){reason='provider HTTP '+response.status;const until=blockedUntil(p);if(until)reason+='; retry after '+Math.ceil((until-Date.now())/1000)+' seconds';}
    // Bound the body before the SDK parses it. Never log credentials or response content.
@@ -37,6 +39,7 @@ export function createTransport(p:Provider,s:Settings,baseURL:string,started:num
    try{
     const payload=JSON.parse(new TextDecoder().decode(bytes));
     const usage=payload.usage;
+    if(usage&&typeof usage==='object')reportedUsage=usage;
     if(usage&&typeof usage==='object'){
      const numeric=(x:unknown)=>typeof x==='number'&&Number.isFinite(x)?x:null;
      console.info('[INDUS Groq usage]',JSON.stringify({model:p.model,status:response.status,input:numeric(usage.prompt_tokens),output:numeric(usage.completion_tokens),cached:numeric(usage.prompt_tokens_details?.cached_tokens),total:numeric(usage.total_tokens)}));
@@ -49,7 +52,7 @@ export function createTransport(p:Provider,s:Settings,baseURL:string,started:num
    }catch{/* usage metadata is optional */}
    const headers=new Headers(response.headers);headers.delete('content-encoding');headers.delete('content-length');
    return new Response(bytes,{status:response.status,statusText:response.statusText,headers});
-  }catch(error){if(!reason)reason=error instanceof Error&&['TimeoutError','AbortError'].includes(error.name)?'provider timeout':'provider transport failure';throw error;}
+  }catch(error){failed=true;if(!reason)reason=error instanceof Error&&['TimeoutError','AbortError'].includes(error.name)?'provider timeout':'provider transport failure';throw error;}finally{try{await recordMetrics({model:p.model,status:lastStatus,failed,usage:reportedUsage,headers:responseHeaders,cooldownUntil:blockedUntil(p)});}catch{console.warn('[INDUS chatbot SDK] metrics unavailable');}}
  };
  return {fetch:guarded,count:()=>count,status:()=>lastStatus,reason:()=>reason};
 }

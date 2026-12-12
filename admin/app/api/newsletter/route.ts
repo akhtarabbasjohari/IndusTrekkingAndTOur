@@ -1,0 +1,3 @@
+import {serverSupabase} from '../../../lib/supabase-server';
+export const dynamic='force-dynamic';
+export async function GET(req:Request){const headers={'Cache-Control':'private, no-store'};try{const s=await serverSupabase();const offset=Number(new URL(req.url).searchParams.get('offset')||0);if(!Number.isSafeInteger(offset)||offset<0)return Response.json({error:'Invalid offset'},{status:400,headers});const r=await s.rpc('indus_newsletter_list',{p_offset:offset});if(r.error)return Response.json({error:'Unable to load subscribers'},{status:r.error.code==='42501'?403:503,headers});return Response.json(r.data,{headers});}catch{return Response.json({error:'Unavailable'},{status:503,headers});}}

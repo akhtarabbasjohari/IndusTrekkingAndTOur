@@ -1,14 +1,15 @@
+import {normalizeMessage,conversationReply} from './conversation';
 import {intent,requirements,restricted,languageHint} from './normal';
 export type Turn={role:string;text:string};
 export type Session={topic:string;follow:boolean;query:string;language:string;preferences:{days:number;minDays:number;maxDays:number;excluded:string[];noCamping:boolean;noClimb:boolean;easy:boolean;noSteep:boolean;hotelOnly:boolean;maxAltitude:number;season:string;category:string|null;group:string|null;budget:string|null}};
-const continuation=/^(?:actually\b|instead\b|also\b|and\b|what about\b|how about\b|tell me more\b|which (?:one|of those)\b|compare (?:them|the first|these|those)\b|recommend (?:the )?(?:best |top )?(?:two|three|four|\d+) (?:packages|trips|options) for (?:us|me)\b|how long (?:is|does) (?:it|that)\b|how much (?:is|does) (?:it|that)\b|(?:explain|translate) (?:it|this|that|the first|your last|the second)\b|(?:remove|exclude|skip)\b|(?:we|i) (?:have (?:only )?\d+\s*(?:days?|weeks?)|prefer|are planning|are travelling with|are \d+ (?:people|travellers|travelers)|are travelling|are traveling)\b|(?:for|in|with)\b|\d+\s*(?:days?|weeks?)\b)/i;
+const continuation=/^(?:(?:base camp|gondogoro la|summit|itinerary|duration|difficulty|price|cost|how much|how long|is it difficult)[?!. ]*$|actually\b|instead\b|also\b|and\b|what about\b|how about\b|tell me more\b|which (?:one|of those)\b|compare (?:them|the first|these|those)\b|recommend (?:the )?(?:best |top )?(?:two|three|four|\d+) (?:packages|trips|options) for (?:us|me)\b|how long (?:is|does) (?:it|that)\b|how much (?:is|does) (?:it|that)\b|(?:explain|translate) (?:it|this|that|the first|your last|the second)\b|(?:remove|exclude|skip)\b|(?:we|i) (?:have (?:only )?\d+\s*(?:days?|weeks?)|prefer|are planning|are travelling with|are \d+ (?:people|travellers|travelers)|are travelling|are traveling)\b|(?:for|in|with)\b|\d+\s*(?:days?|weeks?)\b)/i;
 const independent=/\b(?:budget|afford|price|cost|how much)\b|[$€£]\s*\d/i;
 const durationPattern=/\b(?:\d{1,3}|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen)\s*[- ]?\s*(?:days?|weeks?)\b/gi;
 export function buildSession(q:string,history:Turn[]):Session{
- const users=history.filter(x=>x.role==='user'&&!restricted(x.text)).map(x=>x.text.trim()).filter(Boolean);
+ q=normalizeMessage(q);const users=history.filter(x=>x.role==='user'&&!restricted(x.text)&&!conversationReply(x.text)).map(x=>normalizeMessage(x.text)).filter(Boolean);
  const previous:string[]=[];
  for(let i=users.length-1;i>=0;i--){previous.unshift(users[i]);if(!continuation.test(users[i])||previous.length>=6)break;}
- const follow=previous.length>0&&continuation.test(q)&&(!independent.test(q)||/^how much (?:is|does) (?:it|that)\b/i.test(q))&&!/^explain (?:the )?(?:first|last) \w+ days? of\b/i.test(q);
+ const follow=previous.length>0&&continuation.test(q)&&(!independent.test(q)||/^(price|cost|how much)[?!. ]*$/i.test(q)||/^how much (?:is|does) (?:it|that)\b/i.test(q))&&!/^explain (?:the )?(?:first|last) \w+ days? of\b/i.test(q);
  let topic=follow?previous.join(' ').slice(-1200):'';
  // A correction replaces the old value instead of searching for both values.
  if(follow&&requirements(q).days&&intent(q)!=='itinerary')topic=topic.replace(durationPattern,'');
@@ -22,5 +23,5 @@ export function buildSession(q:string,history:Turn[]):Session{
 export function acceptsRewrite(original:string,candidate:string){
  if(!candidate.trim()||candidate.length>500||restricted(candidate))return false;
  const a=requirements(original),b=requirements(candidate);
- return (!a.easy||b.easy)&&(!a.noClimb||b.noClimb)&&(!a.noCamping||b.noCamping)&&(!a.noSteep||b.noSteep)&&(!a.lowAltitude||b.lowAltitude)&&(!a.maxAltitude||a.maxAltitude===b.maxAltitude)&&(!a.hotelOnly||b.hotelOnly)&&(!a.travelSeason||a.travelSeason===b.travelSeason)&&(!a.minDays||(a.minDays===b.minDays&&a.maxDays===b.maxDays))&&(!a.greater||b.greater)&&(!a.strictUnder||b.strictUnder)&&a.excluded.every(x=>b.excluded.includes(x))&&(!a.days||a.days===b.days)&&(!['budget','itinerary','inclusions','compare','duration','price','altitude'].includes(a.type)||a.type===b.type);
+ return (!a.category||a.category===b.category)&&(!a.easy||b.easy)&&(!a.noClimb||b.noClimb)&&(!a.noCamping||b.noCamping)&&(!a.noSteep||b.noSteep)&&(!a.lowAltitude||b.lowAltitude)&&(!a.maxAltitude||a.maxAltitude===b.maxAltitude)&&(!a.hotelOnly||b.hotelOnly)&&(!a.travelSeason||a.travelSeason===b.travelSeason)&&(!a.minDays||(a.minDays===b.minDays&&a.maxDays===b.maxDays))&&(!a.greater||b.greater)&&(!a.strictUnder||b.strictUnder)&&a.excluded.every(x=>b.excluded.includes(x))&&(!a.days||a.days===b.days)&&(!['budget','itinerary','inclusions','compare','duration','price','altitude'].includes(a.type)||a.type===b.type);
 }

@@ -1,10 +1,11 @@
+import {normalizeMessage,conversationReply} from './conversation';
 import type {CatalogEntry} from '@/lib/cms/adventure-catalog-model';
 import {parsePlan} from '@/lib/cms/itinerary';
 import {publishedItineraries,expeditionSchedules} from '@/content/indus-itineraries';
 import {getAdventureIntelligence} from '@/content/indus-adventure-intelligence';
 import {verifiedRouteGuides} from '@/content/indus-verified-route-guides';
 import {k2SampleDays} from './k2-example';
-const normalize=(s:string)=>s.normalize('NFKC').toLowerCase().replace(/[‐‑–—]/g,'-').replace(/&/g,' and ').replace(/\bbasecamp\b/g,'base camp').replace(/\btrp\b/g,'trip').replace(/\bdys\b/g,'days').replace(/\btrekkng\b/g,'trekking').replace(/\bpakage\b/g,'package');
+const normalize=(s:string)=>normalizeMessage(s).normalize('NFKC').toLowerCase().replace(/[‐‑–—]/g,'-').replace(/&/g,' and ').replace(/\bbasecamp\b/g,'base camp').replace(/\btrp\b/g,'trip').replace(/\bdys\b/g,'days').replace(/\btrekkng\b/g,'trekking').replace(/\bpakage\b/g,'package');
 const words=(s:string)=>normalize(s).replace(/[^\p{L}\p{N}]+/gu,' ').trim().split(/\s+/).filter(Boolean);
 const stop=new Set('the and for what about tell trip want your with please have from best how much does can you days day cost price duration long is a an of to in do me show find recommend suitable suggest easy beginner beginners family gentle low difficulty sightseeing moderate challenging difficult strenuous technical advanced week weeks one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen tour tours journey journeys trek treks trekking expeditions expedition climbing adventure adventures package packages holiday holidays pakistan northern compare options within itinerary itineraries visiting visit coming travelling traveling explain why friendly need looking like would could should plan i am we our my us children kids between difference this that same translate urdu german english never trekked old years aged remove exclude avoid camping without include included accommodation transportation first last more than completed several meter meters next challenge afford budget prefer photography enjoy not climb only change instead see book people person group age walking experience parents parent child comfortable hotels hotel steep very high altitudes altitude manage cannot october september spring autumn month months around approximately exact under over at most least total dollars usd four travelers travellers cultural culture activities nontechnical non technical summit beginner-friendly all any are which consider before but include includes using only walks walking'.split(' '));
 const nums:Record<string,number>={one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,eleven:11,twelve:12,thirteen:13,fourteen:14,fifteen:15};
@@ -66,11 +67,17 @@ export function retrieve(question:string,index:Knowledge[]){const r=requirements
  const requested=!!(r.terms.length||r.category||r.days||r.minDays||r.easy||r.moderate||r.hard||r.excluded.length||r.photography||r.cultural);const score=(named.includes(k)?100:0)+lexical+(r.category&&category?8:0)+(r.days&&k.days?Math.max(0,16-delta*3):0)+(r.easy&&easy?8:0)+(r.photography&&/photograph|scenic|landscape/i.test(k.description+' '+k.highlights.join(' ')+' '+k.level)?8:0)+(r.cultural&&/cultur|heritage|historic/i.test(k.description+' '+k.highlights.join(' '))?8:0);
  const eligible=detail&&named.length?named.includes(k):detail&&!named.length&&r.type!=='price'?false:safe&&category&&difficulty&&lexicalOk&&seasonOk;
  return {k,score,eligible,exact:requested&&eligible&&(detail&&named.length?true:duration),related:requested&&eligible&&relatedDuration};}).sort((a,b)=>b.score-a.score||a.k.title.localeCompare(b.k.title));
- return {requirements:r,named,exact:ranked.filter(x=>x.exact).map(x=>x.k),related:ranked.filter(x=>!x.exact&&x.related).map(x=>x.k),broad:ranked.filter(x=>x.eligible&&x.score>0).map(x=>x.k)};
+ const shortTopic=words(question);
+ const directTopic=shortTopic.length===1&&r.type==='search'&&r.terms.length===1
+   ?ranked.filter(x=>(x.exact||x.related)&&words(x.k.title).includes(shortTopic[0])):[];
+ const directNamed=r.type==='search'&&named.length
+   ?ranked.filter(x=>(x.exact||x.related)&&named.includes(x.k)):[];
+ const results=directNamed.length?directNamed:directTopic.length?directTopic:ranked;
+ return {requirements:r,named,exact:results.filter(x=>x.exact).map(x=>x.k),related:results.filter(x=>!x.exact&&x.related).map(x=>x.k),broad:results.filter(x=>x.eligible&&x.score>0).map(x=>x.k)};
 }
 export const card=(k:Knowledge)=>({slug:k.slug,kind:k.kind,title:k.title,region:[k.region,k.duration,k.level].filter(Boolean).join(' | '),href:k.href});
 export function answerQuestion(question:string,entries:CatalogEntry[],idx:Knowledge[]=indexKnowledge(entries),result:ReturnType<typeof retrieve>=retrieve(question,idx)){let chosen=[...result.exact,...result.related].slice(0,5);const q=normalize(question);const r=result.requirements;let text='I could not confirm an option that meets those requirements. Could you share your preferred destination or activity?';
- if(/^(hi|hello|hey)[!. ]*$/.test(q)){text='Welcome to Indus Trekking & Tour! Ask me about our adventures.';chosen=[];}
+ const social=conversationReply(question);if(social){text=social;chosen=[];}
  else if(r.type==='budget'){const group=/\b(?:total|entire group|for (?:all|four|three|two|\d+)|group budget)\b/i.test(q),per=/\bper person\b/i.test(q);text='I cannot confirm affordability without verified prices in the requested currency and the actual inclusions.'+(!group&&!per?' Is your budget per person or for the whole group?':'')+' Use Plan Your Trip to request a personalized quotation.';chosen=[];}
  else if(r.type==='itinerary'&&result.named.length===1){chosen=result.named;const k=chosen[0];const count=q.match(/first (\d+|one|two|three|four|five|six|seven|eight|nine|ten) days?/);const last=q.match(/last (\d+|one|two|three|four|five|six|seven|eight|nine|ten) days?/);const only=q.match(/\bday (\d+)\b/);const grouped=['climbing','expeditions'].includes(k.kind);const limit=count?num(count[1]):last?num(last[1]):8;const start=only?Math.max(0,Number(only[1])-1):last?Math.max(0,k.itinerary.length-limit):0;
  const stages=grouped?k.itinerary.map((d,i)=>({d,label:k.stageLabels?.[i]||'Stage '+(i+1)})):k.itinerary.map((d,i)=>({d,label:'Day '+(i+1)}));

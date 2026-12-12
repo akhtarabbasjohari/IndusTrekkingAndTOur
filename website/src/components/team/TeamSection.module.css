@@ -1,5 +1,5 @@
-.section { background:#fff; padding:86px max(22px,calc((100vw - 1300px)/2)) 92px; color:#0b3042; }
-.inner { max-width:1300px; margin:0 auto; display:grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); align-items:center; gap:clamp(40px,5.8vw,88px); }
+.section { background:#fff; padding:86px max(var(--indus-content-gutter),calc((100% - var(--indus-content-width))/2)) 92px; color:#0b3042; }
+.inner { max-width:var(--indus-content-width); margin:0 auto; display:grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); align-items:center; gap:clamp(40px,5.8vw,88px); }
 .visual { position:relative; min-height:510px; padding:0 46px 56px 0; }
 .mainPhoto { height:435px; border-radius:22px; background:#224756 center/cover no-repeat; --indus-deferred-bg:url('/images/indus-hero-photo.jpg'); box-shadow:0 22px 55px rgba(8,31,45,.16); }
 .secondPhoto { position:absolute; right:0; bottom:0; width:53%; height:246px; border:7px solid #fff; border-radius:20px; background:#27566a center/cover no-repeat; --indus-deferred-bg:url('/images/adventure-types/indus-trekking.jpg'); box-shadow:0 14px 35px rgba(8,31,45,.20); }
@@ -17,7 +17,7 @@
 
 .cta:focus-visible { outline:3px solid #b18432; outline-offset:3px; }
 @media(max-width:1000px) { .section { padding-top:66px; padding-bottom:72px; } .inner { gap:32px; } .visual { min-height:415px; padding-right:28px; padding-bottom:45px; } .mainPhoto { height:355px; } .secondPhoto { height:188px; } }
-@media(max-width:700px) { .section { padding:54px 15px 62px; } .inner { grid-template-columns:1fr; gap:28px; } .visual { min-height:345px; padding-right:30px; padding-bottom:38px; } .mainPhoto { height:300px; } .secondPhoto { height:156px; border-width:5px; } .photoCaption { left:12px; top:12px; font-size:9px; padding:9px 11px; } .content h2 { font-size:clamp(32px,8vw,44px); } }
+@media(max-width:700px) { .section { padding:54px var(--indus-content-gutter) 62px; } .inner { grid-template-columns:1fr; gap:28px; } .visual { min-height:345px; padding-right:30px; padding-bottom:38px; } .mainPhoto { height:300px; } .secondPhoto { height:156px; border-width:5px; } .photoCaption { left:12px; top:12px; font-size:9px; padding:9px 11px; } .content h2 { font-size:clamp(32px,8vw,44px); } }
 @media(prefers-reduced-motion:reduce) { .cta { transition:none; } .cta:hover { transform:none; } }
 
 /* INDUS TEAM CTA: EXACT PLAN YOUR TRIP SLIDING GRADIENT */
@@ -110,7 +110,7 @@
 .section .content .values { text-align:left; }
 .section.section { padding-top:32px !important; padding-bottom:32px !important; }
 @media(min-width:1024px){
- .section.section { padding-right:max(96px,calc((100vw - 1300px)/2)) !important; }
+ .section.section {  }
  .section .inner > .content { align-self:start; min-width:0; }
 }
 @media(max-width:767px){ .section.section { padding-top:24px !important; padding-bottom:24px !important; } }

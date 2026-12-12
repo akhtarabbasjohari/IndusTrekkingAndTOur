@@ -14,56 +14,168 @@ const tools: { key: ToolName; text: string }[] = [
   { key: 'language', text: 'Choose Your Language' },
 ];
 const langs = [
-  ['en','English'], ['de','Deutsch (German)'], ['fr','FranÃ§ais (French)'],
-  ['es','EspaÃ±ol (Spanish)'], ['it','Italiano (Italian)'], ['pt','PortuguÃªs (Portuguese)'],
-  ['nl','Nederlands (Dutch)'], ['pl','Polski (Polish)'], ['sv','Svenska (Swedish)'],
-  ['no','Norsk (Norwegian)'], ['da','Dansk (Danish)'], ['fi','Suomi (Finnish)'],
-  ['el','Î•Î»Î»Î·Î½Î¹ÎºÎ¬ (Greek)'], ['ro','RomÃ¢nÄƒ (Romanian)'], ['cs','ÄŒeÅ¡tina (Czech)'],
-  ['hu','Magyar (Hungarian)'], ['tr','TÃ¼rkÃ§e (Turkish)'], ['ar','Ø§Ù„Ø¹Ø±Ø¨ÙŠØ© (Arabic)'],
-  ['zh-CN','ä¸­æ–‡ (Chinese)'], ['ja','æ—¥æœ¬èªž (Japanese)'], ['ko','í•œêµ­ì–´ (Korean)'],
-  ['ur','Ø§Ø±Ø¯Ùˆ (Urdu)'], ['hi','à¤¹à¤¿à¤¨à¥à¤¦à¥€ (Hindi)'],
-] as const;
-const languageFlags: Record<string,string> = {
-  en:'🇺🇸',de:'🇩🇪',fr:'🇫🇷',es:'🇪🇸',it:'🇮🇹',pt:'🇵🇹',nl:'🇳🇱',pl:'🇵🇱',
-  sv:'🇸🇪',no:'🇳🇴',da:'🇩🇰',fi:'🇫🇮',el:'🇬🇷',ro:'🇷🇴',cs:'🇨🇿',hu:'🇭🇺',
-  tr:'🇹🇷',ar:'🇸🇦','zh-CN':'🇨🇳',ja:'🇯🇵',ko:'🇰🇷',ur:'🇵🇰',hi:'🇮🇳'
-};
+  [
+    "en",
+    "English"
+  ],
+  [
+    "zh-CN",
+    "Chinese"
+  ],
+  [
+    "es",
+    "Spanish"
+  ],
+  [
+    "pl",
+    "Polish"
+  ],
+  [
+    "fr",
+    "French"
+  ],
+  [
+    "it",
+    "Italian"
+  ],
+  [
+    "ja",
+    "Japanese"
+  ],
+  [
+    "de",
+    "German"
+  ],
+  [
+    "ru",
+    "Russian"
+  ],
+  [
+    "ne",
+    "Nepali"
+  ],
+  [
+    "ko",
+    "Korean"
+  ],
+  [
+    "nl",
+    "Dutch"
+  ],
+  [
+    "pt",
+    "Portuguese"
+  ],
+  [
+    "sv",
+    "Swedish"
+  ],
+  [
+    "no",
+    "Norwegian"
+  ],
+  [
+    "da",
+    "Danish"
+  ],
+  [
+    "fi",
+    "Finnish"
+  ],
+  [
+    "cs",
+    "Czech"
+  ],
+  [
+    "el",
+    "Greek"
+  ],
+  [
+    "tr",
+    "Turkish"
+  ],
+  [
+    "ar",
+    "Arabic"
+  ],
+  [
+    "fa",
+    "Persian"
+  ],
+  [
+    "ms",
+    "Malay"
+  ],
+  [
+    "th",
+    "Thai"
+  ],
+
+  ] as const;
 const initialMessage:Message = {role:'assistant', text:'Welcome! I can find adventure pages and planning notes from this website. Ask me about K2 Base Camp, trekking, climbing, expeditions or tours. For bookings and confirmed arrangements, please contact our team.'};
 
 export default function FloatingTools(){
  const [open,setOpen]=useState<ToolName|null>(null);
  const [messages,setMessages]=useState<Message[]>([initialMessage]);
+ const chatStateRef=useRef<unknown>(null);
  const [draft,setDraft]=useState('');
  const [lang,setLang]=useState('en');
  const [translationStatus,setTranslationStatus]=useState('');
  const scrollRef=useRef<HTMLDivElement>(null);
  const whatsapp=String(config.whatsappNumber||'').replace(/\D/g,'');
  const whatsUrl=whatsapp?`https://wa.me/${whatsapp}?text=${encodeURIComponent('Hello Indus Trekking & Tour, I would like information about a trip to Pakistan.')}`:'/contact';
- useEffect(()=>{try{setLang(localStorage.getItem('indus-preferred-language')||'en')}catch{}},[]);
+ useEffect(()=>{
+   const u = new URL(window.location.href);
+   const active = u.hostname.endsWith('.translate.goog')
+     ? u.searchParams.get('_x_tr_tl') || 'en'
+     : 'en';
+   setLang(langs.some(([c])=>c===active)?active:'en');
+ },[]);
  useEffect(()=>{scrollRef.current?.scrollTo({top:scrollRef.current.scrollHeight,behavior:'smooth'})},[messages,open]);
  useEffect(()=>{const close=(e:KeyboardEvent)=>{if(e.key==='Escape')setOpen(null)};window.addEventListener('keydown',close);return ()=>window.removeEventListener('keydown',close)},[]);
  const [searching,setSearching]=useState(false);
  const [chatSettings,setChatSettings]=useState({name:'Indus Website Guide',welcome:initialMessage.text,mode:'normal'});
  useEffect(()=>{fetch('/api/chatbot',{cache:'no-store'}).then(r=>r.json()).then(x=>{if(typeof x.name==='string'){setChatSettings(x);setMessages(m=>m.length===1?[{role:'assistant',text:x.welcome}]:m)}}).catch(()=>{})},[]);
- const send=async()=>{const text=draft.trim();if(!text||searching)return;setDraft('');setSearching(true);setMessages(prev=>[...prev,{role:'user' as const,text}].slice(-29));try{const response=await fetch('/api/chatbot',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({question:text,history:messages.slice(-12).map(m=>({role:m.role,text:m.text.slice(0,m.role==='user'?600:1800)}))}),signal:AbortSignal.timeout(35000)});if(!response.ok)throw new Error('Chat unavailable');const reply:Message=await response.json();setMessages(prev=>[...prev,reply].slice(-30));}catch{setMessages(prev=>[...prev,{role:'assistant' as const,text:'The trip search could not load. Please try again or contact our team.'}].slice(-30));}finally{setSearching(false)}};
+ const send=async()=>{const text=draft.trim();if(!text||searching)return;setDraft('');setSearching(true);setMessages(prev=>[...prev,{role:'user' as const,text}].slice(-29));try{const response=await fetch('/api/chatbot',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({question:text,chatState:chatStateRef.current,history:messages.slice(-12).map(m=>({role:m.role,text:m.text.slice(0,m.role==='user'?600:1800)}))}),signal:AbortSignal.timeout(35000)});if(!response.ok)throw new Error('Chat unavailable');const reply:Message & {chatState?:unknown}=await response.json();if(reply.chatState)chatStateRef.current=reply.chatState;setMessages(prev=>[...prev,reply].slice(-30));}catch{setMessages(prev=>[...prev,{role:'assistant' as const,text:'The trip search could not load. Please try again or contact our team.'}].slice(-30));}finally{setSearching(false)}};
  const selectLanguage=(code:string)=>{
-   setLang(code);
-   try{localStorage.setItem('indus-preferred-language',code)}catch{}
+   if(!langs.some(([c])=>c===code)) return;
+
+   const u = new URL(window.location.href);
+   const translated = u.hostname.endsWith('.translate.goog');
+
+   if(translated){
+     u.protocol='https:';
+     u.hostname='industrekking.com';
+     u.port='';
+     Array.from(u.searchParams.keys()).forEach(k=>{
+       if(k.startsWith('_x_tr_')) u.searchParams.delete(k);
+     });
+   }
+
+   setTranslationStatus('');
+
    if(code==='en'){
-     setTranslationStatus('English is the original website language. Return to the original website to read English.');
+     setLang('en');
+     setOpen(null);
+     if(translated) window.location.assign(u.href);
      return;
    }
-   // Google Translate fetches public pages from its own servers. Local/private URLs are not fetchable.
-   const host=window.location.hostname.toLowerCase();
-   const isLocal=host==='localhost'||host==='127.0.0.1'||host==='0.0.0.0'||host.endsWith('.local');
-   if(isLocal){
-     setTranslationStatus('The website is running locally, so Google cannot access it to translate it. To test now, use Chrome’s Translate this page option. On the published website, choose a language to open a translated version.');
+
+   if(['localhost','127.0.0.1','0.0.0.0','[::1]'].includes(u.hostname)){
+     setTranslationStatus('Translation is available on the published website.');
      return;
    }
-   const originalUrl=window.location.href;
-   const translatedUrl='https://translate.google.com/translate?sl=en&tl='+encodeURIComponent(code)+'&u='+encodeURIComponent(originalUrl);
-   setTranslationStatus('Opening the translated website. Google Translate is a third-party service and translation quality or availability is not guaranteed.');
-   window.location.assign(translatedUrl);
+
+   if(translated && code===lang){
+     setOpen(null);
+     return;
+   }
+
+   setOpen(null);
+   window.location.assign(
+     'https://translate.google.com/translate?sl=en&tl='
+     +encodeURIComponent(code)+'&u='+encodeURIComponent(u.href)
+   );
  };
  return <>
   <aside className={styles.rail} data-indus-tool-panel={open ? "open" : "closed"} aria-label="Quick contact and accessibility tools">
@@ -75,8 +187,8 @@ export default function FloatingTools(){
       </div>
     })}
   </aside>
-  {open&&<section className={`${styles.panel} ${open==='language'?styles.languagePanel:''}`} aria-label={open==='assistant'?'Indus website guide':'Choose site language'}>
-    <header className={styles.panelHeader}><div className={styles.panelBrand}><span className={styles.panelIcon}>{open==='assistant'?<Bot size={21}/>:<Languages size={21}/>}</span><div><strong>{open==='assistant'?chatSettings.name:'Website Language'}</strong><small>{open==='assistant'?'Adventure planning assistant':'Optional third-party translation'}</small></div></div><button type="button" onClick={()=>setOpen(null)} aria-label="Close panel" className={styles.close}><X size={21}/></button></header>
+  {open&&<section translate={open==="language"?"no":undefined} lang={open==="language"?"en":undefined} dir={open==="language"?"ltr":undefined} className={`${styles.panel} ${open==="language"?styles.languagePanel+" notranslate":""}`} aria-label={open==='assistant'?'Indus website guide':'Choose site language'}>
+    <header className={styles.panelHeader}><div className={styles.panelBrand}>{open==="assistant"&&<span className={styles.panelIcon}><Bot size={21}/></span>}<div><strong>{open==='assistant'?chatSettings.name:'Choose Your Language'}</strong><small>{open==='assistant'?'Adventure planning assistant':'Website translation'}</small></div></div><button type="button" onClick={()=>setOpen(null)} aria-label="Close panel" className={styles.close}><X size={21}/></button></header>
     {open==='assistant'?<>
       <div className={styles.chatNotice}>Confirm prices, dates, permits and safety with our team.</div>
       <div className={styles.messages} ref={scrollRef} aria-live="polite" aria-busy={searching}>{messages.map((m,i)=><div className={`${styles.message} ${m.role==='user'?styles.fromUser:styles.fromAssistant}`} key={i}><div className={styles.answerText}>{m.text.split(/\r?\n/).map((line,j)=><div key={j}>{line.split(/(\*\*[^*]+\*\*)/g).map((part,k)=>part.startsWith('**')&&part.endsWith('**')?<strong key={k}>{part.slice(2,-2)}</strong>:part)}</div>)}</div>{m.matches&&<div className={styles.matchList}>{m.matches.map(a=><a key={a.kind+':'+a.slug} href={a.href}><span>{a.title}<small>{a.region}</small></span><ArrowUpRight size={15}/></a>)}</div>}{m.actions?.length?<div className={styles.matchList}>{m.actions.filter(a=>['/journeys/custom','/contact','/travel-essentials','/faq','/about-us','/trekking','/expeditions','/climbing','/journeys','/destinations','/blogs'].includes(a.href)).map(a=><a key={a.href} href={a.href}><span>{a.title}</span><ArrowUpRight size={15}/></a>)}</div>:null}</div>)}{searching&&<p role="status">Finding an answer…</p>}</div>
@@ -84,12 +196,12 @@ export default function FloatingTools(){
       <button type="button" disabled={searching} className={styles.panelFooterLink} style={{background:"transparent",border:0,cursor:searching?"default":"pointer"}} onClick={()=>{setMessages([{role:'assistant',text:chatSettings.welcome}]);setDraft('')}}>New conversation</button>
       <a className={styles.panelFooterLink} href="/contact">Need a person? Contact our team <ExternalLink size={14}/></a>
     </>:<>
-      <div className={styles.langIntro}>Choose a language below. On the public website, this opens a Google-translated version. On localhost, use your browser’s Translate page feature.</div>
+      <div className={styles.langIntro}>Select your preferred website language.</div>
       <p className={styles.langLabel}>Select a language</p>
-      <div className={styles.langOptions} role="group" aria-label="Available languages">{langs.map(([code,label])=><button className={`indus-language-option ${styles.langOption} ${lang===code?styles.langSelected:''}`} type="button" key={code} aria-pressed={lang===code} onClick={()=>selectLanguage(code)}><span className={styles.languageName}><span className={styles.languageFlag} aria-hidden="true">{languageFlags[code]||"🌐"}</span><span>{label}</span></span>{lang===code&&<span className={styles.languageCheck} aria-hidden="true">✓</span>}</button>)}</div>
-      
+      <div className={styles.langOptions} role="group" aria-label="Available languages">{langs.map(([code,label])=><button className={`indus-language-option ${styles.langOption} ${lang===code?styles.langSelected:''}`} type="button" key={code} aria-pressed={lang===code} onClick={()=>selectLanguage(code)}><span className={styles.languageName}>{label}</span></button>)}</div>
+
       {translationStatus&&<p className={styles.translationStatus} role="status">{translationStatus}</p>}
-      <p className={styles.langFootnote}>Translated pages are provided by Google, not Indus. Some menus, forms or interactive features may not work within the translated view. Check important travel and legal information in the original English.</p>
+      <p className={styles.langFootnote}>Translations are provided by Google. Verify important travel information in the original English.</p>
     </>}
   </section>}
  </>;

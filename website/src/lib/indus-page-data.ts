@@ -352,37 +352,58 @@ export const guideContents:Record<string,string[]>={
   "/travel-essentials/pakistan-visa-entry-guide": [
     "Check visa eligibility and application procedures through official Pakistani immigration resources.",
     "Confirm passport validity, entry permissions and transit conditions for your nationality.",
-    "Allow time for processing and retain copies of important documents."
+    "Allow time for processing and retain copies of important documents.",
+    "Before buying international flights, check the visa category and supporting documents for your passport and planned activity. A tourism visit and a restricted-area climbing expedition may require different approvals.",
+    "Ask your organizer which documents they can provide, and obtain any written itinerary or invitation required by the official application process. Do not send passport scans through an unverified channel.",
+    "Check the granted visa conditions, permitted stay and entry validity before departure; visa approval and mountain access are separate matters."
   ],
   "/travel-essentials/best-time-to-visit-pakistan": [
     "Conditions vary substantially by region, altitude and season.",
     "Ask about route access, road closures and weather conditions for your specific destination.",
-    "Keep flexible travel plans for mountain weather disruptions."
+    "Keep flexible travel plans for mountain weather disruptions.",
+    "For high glacier routes such as K2 Base Camp and Snow Lake, choose a departure around the local trekking access window rather than the weather in Islamabad. Snow cover, river crossings and road access can shift the viable dates.",
+    "For Hunza blossom or autumn photography tours, ask the operator which valleys and elevations are covered and how flexible the itinerary is if seasonal colours arrive early or late.",
+    "Build reserve days into remote trips and confirm a fallback route before committing to non-refundable onward travel."
   ],
   "/travel-essentials/permits-trekking-regulations": [
     "Requirements vary by restricted area, trekking route, peak and nationality.",
     "Confirm approvals, permitted access and guiding requirements with relevant authorities.",
-    "Do not assume a permit from a previous year remains valid."
+    "Do not assume a permit from a previous year remains valid.",
+    "Identify the exact trekking route, peak and access corridor. Obtain written confirmation of the permit and registration requirements for those objectives from the competent authorities or a licensed operator.",
+    "Check the current licensing and expedition rules with the Gilgit-Baltistan tourism authorities. Confirm who submits documents, who pays official fees and what happens if permission is delayed or refused.",
+    "A visa, permit and insurance policy are not interchangeable. Keep copies of required approvals and check that your insurer covers the actual activity and location."
   ],
   "/travel-essentials/fitness-altitude-preparation": [
     "Plan progressive training that matches the physical demands of your route.",
     "Allow for acclimatization and recognize symptoms of altitude illness.",
-    "Seek individualized medical advice for altitude and health concerns."
+    "Seek individualized medical advice for altitude and health concerns.",
+    "Prepare for consecutive walking days, uneven ground and your expected daypack load. Discuss a suitable training plan with a qualified professional, especially if you have a medical condition.",
+    "An acclimatization schedule matters independently of fitness. Ask for the proposed sleeping elevations, rest days and descent options; avoid continuing to higher sleeping elevations when symptoms of altitude illness are present.",
+    "Review medical preparation and evacuation arrangements with a clinician familiar with altitude travel. The CDC reference below explains altitude risks and gradual ascent."
   ],
   "/travel-essentials/packing-equipment-guide": [
     "Choose appropriate layered clothing, reliable footwear and suitable rain protection.",
     "Discuss any technical equipment requirements with your guiding team.",
-    "Keep emergency items and essential medication accessible."
+    "Keep emergency items and essential medication accessible.",
+    "For ordinary trekking, discuss footwear, waterproof layers, insulation, navigation, lighting, sun protection, first aid, emergency shelter, drinking water and food with your guide.",
+    "For camping, check which sleeping bag, mat and shelter arrangements are supplied and which you must bring. Check baggage and porter limits before packing.",
+    "Technical climbing equipment must match the selected objective and be checked by a qualified expedition leader. A generic trekking list is not a technical climbing equipment list."
   ],
   "/travel-essentials/getting-here-around": [
     "Mountain road conditions and travel times can change without warning.",
     "Check local flights, transfers, weather disruption policies and access routes.",
-    "Build some flexibility into your schedule."
+    "Build some flexibility into your schedule.",
+    "For journeys beginning in Islamabad and continuing toward Skardu or Gilgit, confirm the actual domestic connection with your airline and tour organizer. Flights serving northern mountain regions can be disrupted by weather.",
+    "Ask whether your proposed itinerary includes a road alternative, experienced local driver, vehicle changes and additional overnight stops. Road travel times depend on current conditions.",
+    "Keep contingency time before an international flight; verify baggage limits and transfer arrangements separately."
   ],
   "/travel-essentials/travel-safety-faqs": [
     "Review current travel advisories and local conditions.",
     "Ask about guides, communication, evacuation options and emergency protocols.",
-    "Make sure insurance matches your chosen activity and altitude."
+    "Make sure insurance matches your chosen activity and altitude.",
+    "Before choosing a route, check your own government travel advisory and the operator’s current local access assessment. Conditions and travel restrictions can change between planning and departure.",
+    "Ask how the team handles communications, weather changes, medical emergencies and evacuation in areas without reliable road access or mobile service.",
+    "Confirm in writing that your insurance covers your planned altitude, trekking or climbing activity, evacuation arrangements and any applicable regional restrictions."
   ],
   "/blogs/k2-base-camp-planning-guide": [
     "Learn about the Baltoro Glacier approach and the demanding high-altitude environment.",

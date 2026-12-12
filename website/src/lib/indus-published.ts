@@ -1,3 +1,4 @@
+import {fixedKeywordMetadata,retiredStaticTitle} from "./cms/keyword-seo";
 import {chosenCanonical,defaultPath} from "./cms/seo-rules";
 import {siteOrigin} from "./cms/site-origin";
 import type {Metadata} from "next";
@@ -12,11 +13,13 @@ export function localImage(value: unknown): string | undefined {
   return typeof value === 'string' && /^\/(?:images|indus-optimized)\/[a-zA-Z0-9_./-]+\.(?:jpg|jpeg|png|webp|avif)$/i.test(value) && !value.includes('..') ? value : undefined;
 }
 export function text(value: unknown): string | undefined { return typeof value === 'string' && value.trim() ? value : undefined; }
-export async function publishedMetadata(key:string, fallback:Metadata):Promise<Metadata> {
-  const p = await publishedRecord(key) ?? {};
-  const title = text(p.metaTitle), description = text(p.metaDescription);
+export async function publishedMetadata(key:string, fallback:Metadata,override?:PublishedFields):Promise<Metadata> {
+  const keyword = fixedKeywordMetadata(key);
+  if (keyword) fallback = {...fallback,...keyword};
+  const p = override ?? await publishedRecord(key) ?? {};
+  const title = retiredStaticTitle(key,p.metaTitle)?undefined:text(p.metaTitle), description = text(p.metaDescription);
   const fallbackTitle = typeof fallback.title === "string" ? fallback.title : undefined;
-  const ogTitle = text(p.ogTitle) ?? title ?? (typeof fallback.openGraph?.title === "string" ? fallback.openGraph.title : undefined) ?? fallbackTitle, ogDescription = text(p.ogDescription) ?? description ?? fallback.openGraph?.description ?? fallback.description ?? undefined, image = publishedImage(p.ogImage);
+  const ogTitle = (retiredStaticTitle(key,p.ogTitle)?undefined:text(p.ogTitle)) ?? title ?? (typeof fallback.openGraph?.title === "string" ? fallback.openGraph.title : undefined) ?? fallbackTitle, ogDescription = text(p.ogDescription) ?? description ?? fallback.openGraph?.description ?? fallback.description ?? undefined, image = publishedImage(p.ogImage);
   const existing = fallback.alternates?.canonical;
   const path = chosenCanonical(p, typeof existing==='string'?existing:existing instanceof URL?existing.href:defaultPath(key),siteOrigin());
   const blocked = p.visible===false || p.index===false || (typeof fallback.robots === "object" && fallback.robots !== null && fallback.robots.index === false);

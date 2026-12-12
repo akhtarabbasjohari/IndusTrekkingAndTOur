@@ -1,0 +1,45 @@
+import type {Metadata} from 'next';
+import type {CatalogEntry} from './adventure-catalog-model';
+import type {AdventureItinerary} from './itinerary-seo-model';
+import type {destinationSeoPolicy} from './destination-seo-policy';
+import type {JournalStory} from '@/content/indus-journal';
+import {canonicalPath} from './seo-rules';
+
+const brand='Indus Trekking & Tour';
+const context='https://schema.org';
+const absolute=(origin:URL,path:string)=>new URL(path,origin).href;
+export const organizationId=(origin:URL)=>absolute(origin,'/')+'#organization';
+const websiteId=(origin:URL)=>absolute(origin,'/')+'#website';
+// Only images already used by the public site; no arbitrary CMS URLs.
+export function schemaImage(origin:URL,value:unknown):string|undefined {
+ if(typeof value!=='string'||value.includes('..'))return;
+ if(!/^\/(?:images|indus-optimized)\/[a-zA-Z0-9_./-]+\.(?:jpg|jpeg|png|webp|avif)$/i.test(value)&&!/^\/api\/public-media\?path=[0-9a-f-]{36}\.webp$/.test(value))return;
+ return absolute(origin,value);
+}
+export function serializeSchema(value:unknown){return JSON.stringify(value).replace(/</g,'\\u003c');}
+export function schemaEligible(metadata:Metadata,path:string,origin:URL){
+ const robots=metadata.robots;
+ if(typeof robots==='string'&&/\bnoindex\b/i.test(robots))return false;
+ if(robots&&typeof robots==='object'&&robots.index===false)return false;
+ const canonical=metadata.alternates?.canonical;
+ return canonicalPath(typeof canonical==='string'?canonical:canonical instanceof URL?canonical.href:undefined,origin)===path;
+}
+export function organizationNode(origin:URL,logo?:string){return {'@type':'Organization','@id':organizationId(origin),name:brand,url:absolute(origin,'/'),...(logo?{logo:{'@type':'ImageObject',url:logo}}:{})};}
+export function homepageSchema(origin:URL,logo?:string){return {'@context':context,'@graph':[organizationNode(origin,schemaImage(origin,logo)),{'@type':'WebSite','@id':websiteId(origin),name:brand,url:absolute(origin,'/'),inLanguage:'en',publisher:{'@id':organizationId(origin)}}]};}
+export function breadcrumbNode(origin:URL,path:string,crumbs:readonly (readonly [string,string])[]){return {'@type':'BreadcrumbList','@id':absolute(origin,path)+'#breadcrumbs',itemListElement:crumbs.map(([name,href],i)=>({'@type':'ListItem',position:i+1,name,item:absolute(origin,href)}))};}
+export function breadcrumbSchema(origin:URL,path:string,crumbs:readonly (readonly [string,string])[]){return {'@context':context,...breadcrumbNode(origin,path,crumbs)};}
+export function adventureSchema(origin:URL,entry:CatalogEntry,seo:ReturnType<typeof destinationSeoPolicy>,itinerary?:AdventureItinerary){
+ if(!seo.index||seo.canonical!==seo.path)return;
+ const {trip}=entry,path=seo.path,url=absolute(origin,path),image=schemaImage(origin,trip.image);
+ const label={trekking:'Trekking',expeditions:'Expeditions',climbing:'Climbing',journeys:'Tours'}[trip.kind];
+ // Research examples are page content, not advertised commercial trip schedules.
+ const sectionId=url+'#itinerary';
+ const section=itinerary?.ready?{'@type':'WebPageElement','@id':sectionId,url:sectionId,name:trip.title+' itinerary',isPartOf:{'@id':url+'#webpage'},mainEntity:{'@type':'ItemList',name:itinerary.cms?'Published itinerary stages':'Illustrative itinerary stages',itemListElement:itinerary.days.map((day,i)=>({'@type':'ListItem',position:i+1,name:day.title}))}}:undefined;
+ return {'@context':context,'@graph':[organizationNode(origin),{'@type':'WebPage','@id':url+'#webpage',url,name:trip.title,inLanguage:'en',isPartOf:{'@id':websiteId(origin)},breadcrumb:{'@id':url+'#breadcrumbs'},mainEntity:{'@id':url+'#trip'},...(section?{hasPart:{'@id':sectionId}}:{})},{'@type':'TouristTrip','@id':url+'#trip',name:trip.title,description:trip.subtitle,url,provider:{'@id':organizationId(origin)},...(image?{image}: {})},breadcrumbNode(origin,path,[['Home','/'],[label,'/'+trip.kind],[trip.title,path]]),...(section?[section]:[])]};
+}
+function validDate(value:string|undefined){return value&&Number.isFinite(Date.parse(value))?value:undefined;}
+export function articleSchema(origin:URL,story:JournalStory){
+ const path='/blogs/'+story.slug,url=absolute(origin,path),image=schemaImage(origin,story.cover),published=validDate(story.publishedAt),modified=validDate(story.updatedAt);
+ if(story.status!=='published'||!story.author||!published)return;
+ return {'@context':context,'@graph':[organizationNode(origin),{'@type':'BlogPosting','@id':url+'#article',url,mainEntityOfPage:url,headline:story.title,description:story.excerpt,datePublished:published,dateModified:modified&&Date.parse(modified)>=Date.parse(published)?modified:published,author:{'@type':story.author===brand?'Organization':'Person',name:story.author},publisher:{'@id':organizationId(origin)},inLanguage:'en',...(image?{image:[image]}:{})},breadcrumbNode(origin,path,[['Home','/'],['Travel Guides & Stories','/blogs'],[story.title,path]])]};
+}

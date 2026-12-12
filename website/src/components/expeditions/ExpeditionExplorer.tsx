@@ -1,4 +1,6 @@
 "use client";
+
+import {destinationLink} from '@/lib/cms/destination-path';
 import type {CardEntry} from "@/lib/cms/adventure-catalog-model";
 import { DeferredDiv } from '@/components/performance/DeferredBackground';
 import CompactMobileSearch from "@/components/mobile/CompactMobileSearch";
@@ -23,7 +25,7 @@ const originalCards: Peak[] = [
 const heightClass=(meters:number)=>meters===0?"Unknown":meters>=8000?"8,000m":meters>=7000?"7,000m":"6,000m";
 const focusOptions=["High-altitude mountaineering","Technical high altitude","Extreme high altitude"];
 export default function ExpeditionExplorer({catalog}:{catalog:CardEntry[]}){
- const peaks=useMemo<Peak[]>(()=>catalog.map(c=>{const b=originalCards.find(x=>x.href===c.href),o=c.overrides;return {name:o.title??b?.name??c.title,route:o.title??b?.route??c.title,meters:o.meters??b?.meters??c.meters??0,region:o.region??b?.region??c.region,focus:o.focus??b?.focus??c.focus,desc:o.description??b?.desc??c.description,image:o.image??b?.image??c.image,href:c.href};}),[catalog]);
+ const peaks=useMemo<Peak[]>(()=>catalog.map(c=>{const b=originalCards.find(x=>x.href===c.href),o=c.overrides;return {name:o.title??b?.name??c.title,route:o.title??b?.route??c.title,meters:o.meters??b?.meters??c.meters??0,region:o.region??b?.region??c.region,focus:o.focus??b?.focus??c.focus,desc:o.description??b?.desc??c.description,image:o.image??b?.image??c.image,href:destinationLink(c.href)};}),[catalog]);
   const [query,setQuery]=useState("");
   const [height,setHeight]=useState("all");
   const [region,setRegion]=useState("all");

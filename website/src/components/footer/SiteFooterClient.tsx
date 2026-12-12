@@ -1,4 +1,5 @@
 "use client";
+import {destinationLink} from '@/lib/cms/destination-path';
 import { useState, type FormEvent } from "react";
 import { responsiveImageProps } from "@/lib/indus-responsive-images";
 import Link from "next/link";
@@ -152,7 +153,7 @@ function SocialIcon({kind}:{kind:"facebook"|"instagram"|"youtube"|"whatsapp"}) {
   return <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.5 3.5A11.9 11.9 0 0 0 1.6 17.8L0 24l6.4-1.7A12 12 0 0 0 24 12 11.9 11.9 0 0 0 20.5 3.5ZM12 22a9.9 9.9 0 0 1-5-1.4l-.4-.2-3.8 1 1-3.7-.3-.4A10 10 0 1 1 12 22Zm5.5-7.4c-.3-.2-1.8-.9-2.1-1-.3-.1-.5-.2-.7.2-.2.3-.8 1-1 1.2-.2.2-.4.2-.7 0-.3-.1-1.3-.5-2.4-1.5-.9-.8-1.5-1.8-1.7-2.1-.2-.4 0-.5.1-.7l.5-.6c.2-.2.2-.4.3-.6 0-.2 0-.4-.1-.6L8.8 7c-.2-.4-.4-.4-.7-.4h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.4 0 1.4 1 2.7 1.2 2.9.2.2 2.1 3.2 5.1 4.4 2.6 1 3.1.8 3.7.7.6-.1 1.8-.7 2-1.3.3-.6.3-1.2.2-1.3-.1-.1-.3-.2-.6-.4Z"/></svg>;
 }
 function SafeLink({label,href,ready}:{label:string,href:string,ready:boolean}){
-  return ready ? <Link prefetch={false} className={styles.footerLink} href={href}>{label}<span className={styles.linkArrow} aria-hidden="true">↗</span></Link> : <span className={styles.pending} title="This page has not been published yet">{label}<span className={styles.soon}>Coming soon</span></span>;
+  return ready ? <Link prefetch={false} className={styles.footerLink} href={destinationLink(href)}>{label}<span className={styles.linkArrow} aria-hidden="true">↗</span></Link> : <span className={styles.pending} title="This page has not been published yet">{label}<span className={styles.soon}>Coming soon</span></span>;
 }
 export default function SiteFooter({overrides={},settings={}}:{overrides?:Record<string,{heading?:string;links?:{label:string;href:string;ready:boolean}[]}>;settings?:Partial<typeof originalConfig>}){
  const columns=originalColumns.map((c,i)=>({...c,...overrides["footer/column/"+i]}));

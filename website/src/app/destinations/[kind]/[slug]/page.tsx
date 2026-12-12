@@ -1,5 +1,8 @@
 import {publishedMetadata} from "@/lib/indus-published";
 import {parsePlan} from "@/lib/cms/itinerary";
+import {getDestinationSeo} from "@/lib/cms/destination-seo";
+import AdventureSeo from "@/components/adventure-detail/AdventureSeo";
+import {itineraryContent,adventureItineraryMetadata} from "@/lib/cms/itinerary-seo-model";
 import {getPublishedAdventure,getPublishedCatalogue,getHistoricalAdventurePath} from "@/lib/cms/adventure-catalog";
 import AdventureExperience from "@/components/adventure-detail/AdventureExperience";
 import PublishedTripFacts from "@/components/adventure-detail/PublishedTripFacts";
@@ -9,7 +12,7 @@ import type {Metadata} from 'next';
 import {notFound,permanentRedirect} from 'next/navigation';
 import Header from '@/components/header/Header';
 import SiteFooter from '@/components/footer/SiteFooter';
-import {categoryPaths} from '@/content/indus-adventures';
+
 
 import EnhancedAdventureJourneyExperience
  from '@/components/adventure-detail/EnhancedAdventureJourneyExperience';
@@ -34,28 +37,29 @@ export async function generateMetadata({params}:Props):Promise<Metadata>{
   };
  }
 
+ const seo=await getDestinationSeo(entry);
  return publishedMetadata(entry.key, {
-  title:trip.title+' | Indus Trekking & Tour',
-  description:trip.subtitle,
-  robots:{index:false,follow:true},
-  alternates:{canonical:categoryPaths[trip.kind]+'/'+trip.slug},
-  openGraph:{title:trip.title,description:trip.subtitle,images:[trip.image]}
- });
+  ...adventureItineraryMetadata(entry),
+  robots:{index:seo.index,follow:seo.follow},
+  alternates:{canonical:seo.canonical},
+  openGraph:{images:[trip.image]}
+ },seo.fields);
 }
 
 async function DestinationDetailsContent({params}:Props){
  const {kind,slug}=await params;
  const entry=await getPublishedAdventure(kind,slug);const trip=entry?.trip;
 
- if(!entry||!trip){const target=await getHistoricalAdventurePath(kind,slug);if(target)permanentRedirect(target);notFound();}
- const plan=parsePlan(entry.fields);const related=(await getPublishedCatalogue()).filter(x=>x.trip.kind===trip.kind&&x.trip.slug!==slug).slice(0,3).map(x=>x.trip);
+ if(!entry||!trip){const target=await getHistoricalAdventurePath(kind,slug);if(target)permanentRedirect("/destinations"+target);notFound();}
+ const seo=await getDestinationSeo(entry);
+ const plan=parsePlan(entry.fields);const itinerary=itineraryContent(entry);const related=(await getPublishedCatalogue()).filter(x=>x.trip.kind===trip.kind&&x.trip.slug!==slug).sort((a,b)=>Number(b.trip.region===trip.region)-Number(a.trip.region===trip.region)||Number(b.trip.level===trip.level)-Number(a.trip.level===trip.level)).slice(0,3).map(x=>x.trip);
 
  return <>
   <Header/>
-  {!entry.legacy?<AdventureExperience trip={trip} related={related} plan={plan}/>:trip.slug==='k2-base-camp-trek'
-   ?<EnhancedK2JourneyExperience trip={trip} plan={plan}/>
-   :<EnhancedAdventureJourneyExperience trip={trip} plan={plan}/>}
-  <PublishedTripFacts plan={plan} images={entry.legacy?trip.cmsGallery:undefined}/><SiteFooter/>
+  {!entry.legacy?<AdventureExperience trip={trip} related={related} plan={plan} itinerary={itinerary}/>:trip.slug==='k2-base-camp-trek'
+   ?<EnhancedK2JourneyExperience trip={trip} plan={plan} itinerary={itinerary}/>
+   :<EnhancedAdventureJourneyExperience trip={trip} plan={plan} itinerary={itinerary}/>}
+  <PublishedTripFacts plan={plan} images={entry.legacy?trip.cmsGallery:undefined}/><AdventureSeo entry={entry} seo={seo} itinerary={itinerary}/><SiteFooter/>
  </>;
 }
 

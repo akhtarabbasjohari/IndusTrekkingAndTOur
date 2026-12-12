@@ -8,7 +8,7 @@ import styles from './ImmersiveArticle.module.css';
 
 type StoryPhoto = {src:string; alt:string; caption?:string};
 type ExtendedStory = JournalStory & {gallery?:StoryPhoto[]};
-export default function ImmersiveArticle({story,preview=false}:{story:JournalStory;preview?:boolean}){
+export default function ImmersiveArticle({story,preview=false,relatedAdventure}:{story:JournalStory;preview?:boolean;relatedAdventure?:{href:string;label:string}}){
   const article=story as ExtendedStory;
   const photos=(article.gallery||[]).filter(p=>p.src&&p.alt);
   const toc=story.sections.map((section,i)=>({id:`chapter-${i+1}`,text:section.heading}));
@@ -58,7 +58,7 @@ export default function ImmersiveArticle({story,preview=false}:{story:JournalSto
       </div>
       <section className={styles.darkChapter} aria-label="Explore more" data-indus-clean-section="true"><div><p className={styles.goldLabel}>THE JOURNEY CONTINUES</p>
 <h2 data-indus-clean-heading="true">Some places stay with you <em>long after you leave.</em></h2><p>Explore more of Pakistan through thoughtfully planned travel, trekking and mountain adventures.</p><Link href="/journeys/custom" className={styles.gradientButton} data-indus-section-cta="true">Plan your adventure <ArrowUpRight size={18}/></Link></div><div className={styles.darkImage} style={{backgroundImage:`url("${story.cover}")`}} role="img" aria-label={`${story.destination} mountains`}/></section>
-      <div className={styles.bottomNavigation}><Link href="/blogs"><ArrowLeft size={17}/> Back to the journal</Link><Link href="/trekking">Explore adventures <ArrowUpRight size={17}/></Link></div>
+      <div className={styles.bottomNavigation}><Link href="/blogs"><ArrowLeft size={17}/> Back to the journal</Link><Link href={!preview&&relatedAdventure?relatedAdventure.href:"/trekking"}>{!preview&&relatedAdventure?`Explore ${relatedAdventure.label}`:"Explore adventures"} <ArrowUpRight size={17}/></Link></div>
     </article>
   </main><SiteFooter/></>;
 }

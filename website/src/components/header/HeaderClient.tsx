@@ -1,4 +1,5 @@
 "use client";
+import {destinationLink} from '@/lib/cms/destination-path';
 import { responsiveImageProps } from "@/lib/indus-responsive-images";
 // INDUS_STABLE_DROPDOWN_V2: Dropdown stays open until explicit dismissal.
 
@@ -110,8 +111,9 @@ function BrandMark({logo}:{logo:string}) {
   );
 }
 
-export default function Header({overrides={},logo="/images/indus-trekking-logo-header.png"}:{overrides?:Record<string,Partial<Menu>>;logo?:string}) {
- const menus=originalMenus.map((m,i)=>({...m,...overrides["navigation/"+i]}));
+export default function Header({overrides={},logo="/images/indus-trekking-logo-header.png",namelessTarget}:{overrides?:Record<string,Partial<Menu>>;logo?:string;namelessTarget?:string}) {
+ const canonical=(href:string)=>destinationLink(href==='/about'?'/about-us':href==='/climbing/trango-nameless-tower'&&namelessTarget?namelessTarget:href);
+ const menus=originalMenus.map((m,i)=>{const menu={...m,...overrides["navigation/"+i]};const seen=new Set<string>();return {...menu,href:canonical(menu.href),items:menu.items?.map(item=>({...item,href:canonical(item.href)})).filter(item=>{if(seen.has(item.href))return false;seen.add(item.href);return true;})};});
   // INDUS_ACTIVE_NAV_V1
   const pathname = usePathname() || "/";
 

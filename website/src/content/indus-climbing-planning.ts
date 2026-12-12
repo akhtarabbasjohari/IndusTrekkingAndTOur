@@ -1,0 +1,16 @@
+import type {ItineraryDay} from './indus-itineraries';
+// Published expedition reports establish possible approaches, not a contracted schedule.
+export const climbingPlanning:Record<string,{days:ItineraryDay[];sources:{title:string;url:string}[]}>= {
+ 'changi-tower':{days:[
+  {title:'Arrival and expedition preparation',mode:'Transfer and briefing',time:'Variable',overnight:'Islamabad or Skardu, by arrangement',details:'Confirm the selected Changi Tower objective, team experience, permits, access, equipment and rescue arrangements before leaving for the mountains.'},
+  {title:'Skardu to Kanday and Nangma Valley approach',mode:'Road and trekking',time:'Route-dependent',overnight:'Approach camps, by arrangement',details:'One published commercial approach travels via Kanday and the Mingulu area into Nangma Valley. Confirm the actual access corridor with the expedition leader.'},
+  {title:'Base camp and acclimatization',mode:'Expedition preparation',time:'Condition-dependent',overnight:'Agreed base camp',details:'Allow time to acclimatize and assess the chosen face and conditions. A published American Alpine Journal report describes a Nangma Valley approach after permit restrictions affected the original plan.'},
+  {title:'Climbing window and return',mode:'Technical climbing and descent',time:'No fixed summit schedule',overnight:'Route-specific camps',details:'The specialist team sets climbing, rest, contingency and descent arrangements. Return logistics must be confirmed independently of summit success.'}
+ ],sources:[{title:'American Alpine Journal – Changi Tower northwest ridge attempt',url:'https://publications.americanalpineclub.org/articles/12201227500'},{title:'Skardu Expedition – Changi Tower approach',url:'https://skarduexpedition.com/rock-climb/changi-tower-expedition/'}]},
+ 'latok-ogre-peaks':{days:[
+  {title:'Select the specific alpine objective',mode:'Planning and briefing',time:'Variable',overnight:'By arrangement',details:'Latok and the Ogre comprise distinct objectives. Confirm the peak, face, team qualifications and permits before choosing an approach.'},
+  {title:'Skardu and approach logistics',mode:'Road and trekking',time:'Route-dependent',overnight:'Skardu and approach camps',details:'A documented historical expedition accessed the region via the Biafo Glacier. The selected objective may require another access corridor.'},
+  {title:'Biafo and Baintha approach option',mode:'Glacier approach with specialist support',time:'Condition-dependent',overnight:'Route-specific camps',details:'A published Latok base-camp trekking description follows the Biafo toward Baintha and a side glacier. This is one approach option, not an itinerary for every Latok or Ogre face.'},
+  {title:'Base camp, climbing assessment and return',mode:'Expedition stages',time:'No fixed ascent duration',overnight:'Agreed expedition camps',details:'The expedition leader must determine acclimatization, climbing strategy, weather contingencies and safe withdrawal for the specific objective.'}
+ ],sources:[{title:'American Alpine Journal – Latok Group expedition report',url:'https://publications.americanalpineclub.org/articles/12198064802/Asia-PakistanKarakoram-P-6960-Latok-Group'},{title:'Go With Guide – Latok Base Camp approach',url:'https://www.gowithguide.pk/trekking/latok-base-camp-trek/'}]}
+};

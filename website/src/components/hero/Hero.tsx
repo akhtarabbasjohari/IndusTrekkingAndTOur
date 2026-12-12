@@ -1,4 +1,6 @@
 "use client";
+
+import {destinationLink} from '@/lib/cms/destination-path';
 import type {CardEntry} from "@/lib/cms/adventure-catalog-model";
 import CompactMobileSearch from "@/components/mobile/CompactMobileSearch";
 
@@ -199,7 +201,7 @@ export default function Hero({ slots, content, sectionOrder, results, catalog }:
    const dayCount=Number(c.durationText?.match(/^\d+/)?.[0]);const durations=dayCount>0?[dayCount<=7?'short':dayCount<=14?'medium':dayCount<=21?'long':'extended']:original?.durations??[];
    const difficulty=(o.level??c.level).toLowerCase();const inferred=/technical|expert|advanced|strenuous/.test(difficulty)?['expert']:/challenging|experienced/.test(difficulty)?['trekker']:/moderate|active/.test(difficulty)?['active']:/beginner|easy/.test(difficulty)?['beginner']:[];
    const levels=o.level?inferred:original?.levels??inferred;
-   const item:Adventure={title:o.title??original?.title??c.title,description:o.description??original?.description??c.description,type:original?.type??(experienceChoices.find(x=>x.value===experience)?.label??'Adventure'),href:c.href,length:c.durationText??original?.length??'Confirm duration',level:o.level??original?.level??c.level,region:o.region??original?.region??c.region,experiences:[experience],durations,levels,image:o.image??(!original?c.image:undefined)};
+   const item:Adventure={title:o.title??original?.title??c.title,description:o.description??original?.description??c.description,type:original?.type??(experienceChoices.find(x=>x.value===experience)?.label??'Adventure'),href:destinationLink(c.href),length:c.durationText??original?.length??'Confirm duration',level:o.level??original?.level??c.level,region:o.region??original?.region??c.region,experiences:[experience],durations,levels,image:o.image??(!original?c.image:undefined)};
    return {item,featured:c.featured||!!original,rank:original?curated.indexOf(original):curated.length};});return list.sort((a,b)=>a.rank-b.rank);},[catalog,curated]);
   const matches = useMemo(() => adventures.filter(({item,featured}) =>
     (featured||!!mobileQuery.trim()||applied.experience!=="all"||applied.duration!=="all"||applied.level!=="all") &&

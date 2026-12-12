@@ -1,0 +1,17 @@
+// Candidate keyword inventory generated from the existing editorial map; no external search data is invented.
+const fs=require('node:fs'),os=require('node:os'),path=require('node:path'),Module=require('node:module'),ts=require('typescript');
+const root=path.resolve(__dirname,'..'),resolve=Module._resolveFilename;
+Module._resolveFilename=function(name,...args){return resolve.call(this,name.startsWith('@/')?path.join(root,'src',name.slice(2)):name,...args);};
+require.extensions['.ts']=(mod,file)=>mod._compile(ts.transpileModule(fs.readFileSync(file,'utf8'),{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.CommonJS}}).outputText,file);
+const {adventures}=require('../src/content/indus-adventures.ts');
+const {adventureKeywords,fixedKeywordMetadata}=require('../src/lib/cms/keyword-seo.ts');
+const {staticSitemapPaths}=require('../src/lib/cms/sitemap-registry.ts');
+const {buildCatalogue}=require('../src/lib/cms/adventure-catalog-model.ts');
+const {itineraryContent}=require('../src/lib/cms/itinerary-seo-model.ts');
+const {geographicContext}=require('../src/lib/cms/regional-seo.ts');
+const entries=buildCatalogue(Object.fromEntries(adventures.map(t=>[`/${t.kind}/${t.slug}`,{}])),adventures,()=>undefined);
+const header=['Canonical path','Primary query candidate','Itinerary or supporting query candidate','Location cluster','Search intent','Market to validate','Monthly searches','Organic ranking difficulty','Observed competitor content examples (not rankings)','Competitor ranking evidence (locale and date)','Actual search impressions','Actual search clicks','Evidence status'];
+const examples={'k2-base-camp-trek':'https://k2adventure.com.pk/k2-base-camp-trek-karakoram/; https://www.realadventurepakistan.com/k2-base-camp-trek-itinerary/','hunza-skardu-grand-tour':'https://www.adventuretouristik.com/public/news/northern-pakistan-travel-guide-itinerary-hunza-skardu; https://www.thetrekkerspakistan.com/blog/hunza-and-skardu-8-day-itinerary','nangma-valley-trek':'https://www.karakoramexpeditions.com/treks/nangma-valley; https://www.exploria.pk/tour/nangma-valley-trek/'};
+const rows=[];for(const e of entries){const m=adventureKeywords[e.key];if(!m)continue;const region=geographicContext(e.trip)||'Pakistan';const itinerary=itineraryContent(e)?.ready?`${m.name} itinerary`:`${m.name} route planning`;rows.push(['/destinations/'+e.trip.kind+'/'+e.trip.slug,m.name,itinerary,region,'Trip research and enquiry','Global English; UK / US / Canada / Australia','','',examples[e.trip.slug]||'','','','','Candidate only; check publication and demand']);}
+for(const p of staticSitemapPaths){const m=fixedKeywordMetadata('seo/page/'+p.slice(1));if(!m)continue;rows.push([p,m.title.replace(/ \| Indus Trekking & Tour$/,''),'',p==='/destinations'?'Hunza; Skardu; Karakoram; Gilgit-Baltistan; Baltistan; Nagar; Ghizer; Astore':'Pakistan',p.startsWith('/travel-essentials')?'Travel preparation':'Discovery / business information','Global English','','','','','','','Candidate only; demand unverified']);}
+const cell=x=>'"'+String(x).replace(/"/g,'""')+'"';const out=process.env.INDUS_SEO_REPORT_DIR||path.join(os.tmpdir(),'indus-seo-completion');fs.mkdirSync(out,{recursive:true});const file=path.join(out,'keyword-research.csv');fs.writeFileSync(file,'\ufeff'+[header,...rows].map(row=>row.map(cell).join(',')).join('\r\n')+'\r\n');console.log(`Keyword research inventory: ${rows.length} candidate page mappings. External metrics intentionally blank.`);console.log('CSV:',file);

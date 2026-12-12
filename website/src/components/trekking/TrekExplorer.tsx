@@ -1,4 +1,6 @@
 "use client";
+
+import {destinationLink} from '@/lib/cms/destination-path';
 import type {CardEntry} from "@/lib/cms/adventure-catalog-model";
 import { DeferredDiv } from '@/components/performance/DeferredBackground';
 import CompactMobileSearch from "@/components/mobile/CompactMobileSearch";
@@ -25,7 +27,7 @@ const originalCards: Trek[] = [
 ];
 const durations: Record<string,string> = {"1–5":"1–5 days","6–10":"6–10 days","11–15":"11–15 days","16+":"16+ days"};
 export default function TrekExplorer({catalog}:{catalog:CardEntry[]}){
- const treks=useMemo<Trek[]>(()=>catalog.map(c=>{const b=originalCards.find(x=>x.link===c.href),o=c.overrides;return {title:o.title??b?.title??c.title,region:o.region??b?.region??c.region,difficulty:o.level??b?.difficulty??c.level,duration:o.duration??b?.duration??c.duration??'Unknown',season:o.season??b?.season??c.season,description:o.description??b?.description??c.description,highlights:b?.highlights??c.highlights,image:o.image??b?.image??c.image,link:c.href};}),[catalog]);
+ const treks=useMemo<Trek[]>(()=>catalog.map(c=>{const b=originalCards.find(x=>x.link===c.href),o=c.overrides;return {title:o.title??b?.title??c.title,region:o.region??b?.region??c.region,difficulty:o.level??b?.difficulty??c.level,duration:o.duration??b?.duration??c.duration??'Unknown',season:o.season??b?.season??c.season,description:o.description??b?.description??c.description,highlights:b?.highlights??c.highlights,image:o.image??b?.image??c.image,link:destinationLink(c.href)};}),[catalog]);
   const [search,setSearch]=useState("");
   const [region,setRegion]=useState("all");
   const [difficulty,setDifficulty]=useState("all");

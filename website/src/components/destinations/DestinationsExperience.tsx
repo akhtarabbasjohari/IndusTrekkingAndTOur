@@ -1,4 +1,5 @@
 'use client';
+import RegionMap from './RegionMap';
 
 import { DeferredDiv } from '@/components/performance/DeferredBackground';
 import { useMemo, useRef, useState } from 'react';
@@ -94,26 +95,9 @@ export default function DestinationsExperience({overrides={},pageCopy={},pageIma
 <h2 id="map-heading" data-indus-clean-heading="true" data-indus-centered-title="true">{copy("explore")}<br/><em>{copy("byMap")}</em></h2>
          <div className={styles.goldLine}/>
          <p>{copy("chooseARegionToRevealIts")}</p>
-         <p className={styles.mapDisclaimer}>{copy("illustrativeRegionalExplorerNotANavigational")}</p>
+         <p className={styles.mapDisclaimer}>Regional landmarks shown on a geographic map; not for trail navigation.</p>
        </div>
-       <div className={styles.mapGraphic} aria-label="Choose a destination region">
-         <svg className={styles.mapArt} viewBox="0 0 640 440" aria-hidden="true" preserveAspectRatio="xMidYMid meet">
-           <defs>
-             <linearGradient id="indus-terrain" x1="0" x2="1" y1="1" y2="0"><stop offset="0" stopColor="#244b45"/><stop offset=".5" stopColor="#54786a"/><stop offset="1" stopColor="#95a5a0"/></linearGradient>
-             <pattern id="indus-ridges" width="48" height="48" patternUnits="userSpaceOnUse"><path d="M-10 42L11 13 25 34 39 8 58 42" fill="none" stroke="#e0e6d0" strokeOpacity=".27" strokeWidth="1.8"/></pattern>
-             <clipPath id="indus-outline"><path d="M60 167 101 132 141 146 176 102 216 121 248 64 297 91 336 41 381 78 413 51 451 92 494 110 550 174 534 222 588 252 549 306 503 303 472 348 419 325 386 378 326 345 274 369 236 325 184 336 155 290 99 279 72 234 36 211Z"/></clipPath>
-           </defs>
-           <g clipPath="url(#indus-outline)"><rect width="640" height="440" fill="url(#indus-terrain)"/><rect width="640" height="440" fill="url(#indus-ridges)"/>
-             <path d="M2 355 Q170 272 282 319 T642 220" fill="none" stroke="#a3d4d2" strokeOpacity=".58" strokeWidth="5"/>
-             <path d="M22 205 Q195 247 323 171 T628 120" fill="none" stroke="#d4e6df" strokeOpacity=".32" strokeWidth="3"/>
-             <path d="M160 30 248 118 292 72 360 177 432 84 503 190 560 136" fill="none" stroke="#f4f6ec" strokeWidth="11" strokeOpacity=".45"/>
-             <path d="M160 30 248 118 292 72 360 177 432 84 503 190 560 136" fill="none" stroke="#e7f2f4" strokeWidth="3" strokeOpacity=".8"/>
-           </g>
-           <path d="M60 167 101 132 141 146 176 102 216 121 248 64 297 91 336 41 381 78 413 51 451 92 494 110 550 174 534 222 588 252 549 306 503 303 472 348 419 325 386 378 326 345 274 369 236 325 184 336 155 290 99 279 72 234 36 211Z" fill="none" stroke="#d2e2cf" strokeWidth="3"/>
-         </svg>
-         {destinations.map(d=><button key={d.id} type="button" className={`${styles.mapPin} ${active===d.id?styles.mapPinActive:''}`} style={{left:`${d.x}%`,top:`${d.y}%`}} onClick={()=>setActive(d.id)} aria-pressed={active===d.id} aria-label={`Show ${d.name}`}><MapPin size={22} fill="currentColor"/><span>{d.name.split(' & ')[0]}</span></button>)}
-         <div className={styles.mapNorth}>{copy("n")} <span>↑</span></div>
-       </div>
+       <div className={styles.mapGraphic}><RegionMap destinations={destinations} active={active} onSelect={setActive}/></div>
        <div className={styles.featuredCard}>
          <DeferredDiv className={styles.featuredImage} data-indus-deferred-bg="true" style={{"--indus-deferred-bg":`linear-gradient(0deg,rgba(3,21,27,.95),rgba(3,21,27,.04) 75%),url("${selected.image}")`} as React.CSSProperties}>
            <span>{copy("sELECTEDDESTINATION")}</span>

@@ -101,7 +101,6 @@ export function createKnowledgeService(settings:Settings,originalQuestion:string
    }catch{catalogueOK=false;}
   }
   if((scope!=='adventures'&&!listing)||/\b(?:policy|permit|visa|booking|contact|office|faq|company|payment|cancellation|refund|insurance)\b/i.test(query)){
-   const terms=termsFor(query);
    const ranked=(await docs()).flatMap(({scope,path,fields})=>Object.entries(fields).filter(([,x])=>x.visible!==false).flatMap(([key,x])=>{
     const heading=[x.title,x.question].filter(v=>typeof v==='string').join(' ');
     const text=[x.answer,x.description,x.content,x.email,x.phone].filter(v=>typeof v==='string').join(' ').slice(0,24000);
@@ -110,9 +109,12 @@ export function createKnowledgeService(settings:Settings,originalQuestion:string
    })).filter(x=>x.score>=2&&x.text.trim()).sort((a,b)=>b.score-a.score).slice(0,4);
    sources.push(...ranked.map(({score,...x})=>x));
    const pages=await searchPublicSite(query);sources.push(...pages.map(x=>({key:x.key,path:x.path,title:x.title,text:x.text})));
-   // Approved training is supplementary, never a replacement for current CMS facts.
-   const training=settings.training.filter(t=>terms.some(w=>t.question.toLowerCase().includes(w))).slice(0,1);
-   sources.push(...training.map((t,i)=>({key:'approved-training:'+i,text:t.question+' '+t.answer.slice(0,800)})));
+  }
+  // Rank relevant approved answers; stable IDs prevent collisions across follow-ups.
+  if(scope!=='adventures'&&!listing){
+   const terms=termsFor(query);
+   const training=settings.training.map((t,i)=>({t,i,score:relevance(query,t.question,'',t.answer)})).filter(({t,score})=>score>=12&&terms.some(w=>termsFor(t.question).includes(w))).sort((a,b)=>b.score-a.score).slice(0,3);
+   sources.splice(Math.min(2,sources.length),0,...training.map(({t,i})=>({key:'approved-training:'+i,text:t.question+' '+t.answer.slice(0,800)})));
   }
   return {records,docs:sources,listing,itinerary,exactDetails,detailFields,displayItinerary:itinerary&&(displayItinerary===true||scheduleRequested(query)),notes:(!catalogueOK?'Published catalogue temporarily unavailable. Do not claim absence. ':'')+(listing?'Complete matching published catalogue; '+records.length+' records.': 'These are candidate public sources, not a complete catalogue. Never infer that omitted records do not exist.')+' Preserve official names and distinguish itinerary examples from confirmed departures.',constraints:r};
  };

@@ -5,7 +5,6 @@ import { responsiveImageProps } from "@/lib/indus-responsive-images";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import {usePathname} from "next/navigation";
-import {Compass} from "lucide-react";
 import navStyles from "./HeaderNavigation.module.css";
 
 
@@ -279,8 +278,7 @@ export default function Header({overrides={},logo="/images/indus-trekking-logo-h
                   aria-current={pathname === menu.href ? "page" : undefined}
                   onClick={closeAll}
                 >
-                  {menu.href === "/destinations" && <Compass size={16} aria-hidden="true"/>}
-                  {menu.label}
+                  {menu.href === "/destinations" ? <span className={navStyles.destinationText}>{menu.label}</span> : menu.label}
                 </Link>
               )}
 
@@ -395,10 +393,7 @@ export default function Header({overrides={},logo="/images/indus-trekking-logo-h
                 onClick={closeAll}
               >
                 {menu.href === "/destinations" ? (
-                  <span className={navStyles.mobileDestinationLabel}>
-                    <Compass size={19} aria-hidden="true"/>
-                    {menu.label}
-                  </span>
+                  <span className={navStyles.destinationText}>{menu.label}</span>
                 ) : menu.label}
               </Link>
             )}

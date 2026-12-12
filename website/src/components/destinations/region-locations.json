@@ -1,0 +1,50 @@
+{
+  "hunza": {
+    "lat": 36.3271,
+    "lng": 74.6593,
+    "source": "https://www.openstreetmap.org/node/275201318",
+    "landmark": "Karimabad"
+  },
+  "skardu": {
+    "lat": 35.2871,
+    "lng": 75.6553,
+    "source": "https://www.openstreetmap.org/node/4029819717",
+    "landmark": "Skardu"
+  },
+  "baltoro": {
+    "lat": 35.74162,
+    "lng": 76.51189,
+    "source": "https://www.openstreetmap.org/node/1407583985",
+    "landmark": "Concordia"
+  },
+  "nagar": {
+    "lat": 36.25234,
+    "lng": 74.53587,
+    "source": "https://www.openstreetmap.org/node/738297220",
+    "landmark": "Minapin"
+  },
+  "astore": {
+    "lat": 35.35662,
+    "lng": 74.85698,
+    "source": "https://www.openstreetmap.org/node/2777265389",
+    "landmark": "Astore"
+  },
+  "khaplu": {
+    "lat": 35.1635,
+    "lng": 76.34415,
+    "source": "https://www.openstreetmap.org/node/298946774",
+    "landmark": "Khaplu"
+  },
+  "fairy": {
+    "lat": 35.38723,
+    "lng": 74.57876,
+    "source": "https://www.openstreetmap.org/way/547944866",
+    "landmark": "Fairy Meadows"
+  },
+  "ghizer": {
+    "lat": 36.1795632,
+    "lng": 73.76949015,
+    "landmark": "Gahkuch",
+    "source": "https://e-tourism.visitgilgitbaltistan.gov.pk/tourist-destinations/gahkuch-valley"
+  }
+}

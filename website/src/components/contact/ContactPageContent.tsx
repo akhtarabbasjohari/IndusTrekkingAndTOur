@@ -1,4 +1,5 @@
 "use client";
+import LocationMap from "@/components/maps/LocationMap";
 
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
@@ -95,7 +96,7 @@ export default function ContactPageContent({pageCopy={},contactDetails}:{pageCop
     <section className={styles.mapSection} aria-labelledby="indus-office-location-title" data-indus-clean-section="true">
       <div className={styles.mapHeader} data-indus-centered-header="true"><span className={styles.eyebrow}>{copy("fINDUS")}</span>
 <h2 id="indus-office-location-title" data-indus-clean-heading="true" data-indus-centered-title="true">{copy("our")} <span>{copy("location")}</span></h2><p>{copy("seeOurOfficeLocationWhenThe")}</p></div>
-      {office ? <div className={styles.mapFrame}><iframe title="Indus Trekking & Tour office map" loading="lazy" referrerPolicy="no-referrer-when-downgrade" src={"https://www.google.com/maps?q=" + encodeURIComponent(office) + "&output=embed"}/><a href={"https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(office)} target="_blank" rel="noopener noreferrer">{copy("openLocationInGoogleMaps")} <ArrowUpRight size={15}/></a></div> : <div className={styles.mapPending}><MapPin size={32}/><strong>{copy("officeMapWillAppearHere")}</strong><p>{copy("addTheVerifiedAddressTo")} <code>{copy("srcComponentsFooterFooterConfigJson")}</code> {copy("toActivateTheLocationMap")}</p></div>}
+      {office ? <LocationMap office places={[{label:"Our office",query:office}]}/> : <p className={styles.mapPending}>Office location is not yet available. Please contact our team.</p>}
     </section>
   </div>;
 }

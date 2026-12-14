@@ -11,7 +11,7 @@ export const metadata: Metadata = {
     google: "siN1TLDZV_Ue_hdYduDTEXBuxHT0Hdmyw4oAL4OX0mo",
   },
   metadataBase: siteOrigin() ?? new URL("http://localhost:3000"),
-  icons: { icon: { url: "/indus-company-favicon.png", type: "image/png" } },
+  icons: { icon: [{ url: "/favicon.ico" }, { url: "/indus-company-favicon.png", sizes: "96x96", type: "image/png" }, { url: "/icon-192.png", sizes: "192x192", type: "image/png" }], apple: [{ url: "/apple-touch-icon.png", sizes: "180x180" }] },
   title: "Indus Trekking & Tour | Explore Pakistan",
   description: "Discover trekking, mountaineering expeditions and cultural journeys across Pakistan with Indus Trekking & Tour.",
 };

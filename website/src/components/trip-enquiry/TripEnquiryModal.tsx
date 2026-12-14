@@ -1,5 +1,6 @@
 "use client";
 
+import { whatsappLink } from "@/lib/whatsapp-link";
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { ArrowUpRight, X } from "lucide-react";
@@ -74,7 +75,7 @@ export default function TripEnquiryModal() {
   const lastTrigger = useRef<HTMLElement | null>(null);
   const [sending,setSending]=useState(false);
   const [enquiryKind,setEnquiryKind]=useState<"trip_plan"|"adventure">("trip_plan");
-  const whatsapp = /^\d{10,15}$/.test((contactConfig.whatsapp || "").replace(/\D/g, "")) ? contactConfig.whatsapp.replace(/\D/g, "") : "";
+  const whatsapp = whatsappLink(contactConfig.whatsapp || "") ? contactConfig.whatsapp : "";
   const set = <K extends keyof TripForm>(key: K, value: TripForm[K]) => setForm(prev => ({ ...prev, [key]: value }));
 
   useEffect(() => {
@@ -176,7 +177,7 @@ export default function TripEnquiryModal() {
               <Input name="Phone / WhatsApp"><input type="tel" autoComplete="tel" value={form.phone} onChange={e=>set("phone",e.target.value)}/></Input>
               <label className={styles.inlineCheck}><input type="checkbox" required checked={form.consent} onChange={e=>set("consent",e.target.checked)}/> I agree to share these details for a response to my trip enquiry. *</label>
               <p className={styles.disclaimer}>An enquiry is not a confirmed booking. Your request is emailed directly to our team.</p>
-              {whatsapp && <a className={styles.secondary} target="_blank" rel="noopener noreferrer" href={`https://wa.me/${whatsapp}?text=${encodeURIComponent(buildEnquiry(form))}`} onClick={e=>{if(!validContact())e.preventDefault();}}>Open WhatsApp</a>}
+              {whatsapp && <a className={styles.secondary} target="_blank" rel="noopener noreferrer" href={whatsappLink(whatsapp, buildEnquiry(form))} onClick={e=>{if(!validContact())e.preventDefault();}}>Open WhatsApp</a>}
               <p className={styles.notice} role="status">{notice}</p>
             </>}
           </div>
@@ -227,7 +228,7 @@ export default function TripEnquiryModal() {
           
           <div className={styles.actions}>
             <button type="submit" className={styles.primary} disabled={sending}>{sending?"Sending…":"Send Your Request"} <ArrowUpRight size={17}/></button>
-            {whatsapp && <a className={styles.secondary} target="_blank" rel="noopener noreferrer" href={`https://wa.me/${whatsapp}?text=${encodeURIComponent(buildEnquiry(form))}`}>Open WhatsApp</a>}
+            {whatsapp && <a className={styles.secondary} target="_blank" rel="noopener noreferrer" href={whatsappLink(whatsapp, buildEnquiry(form))}>Open WhatsApp</a>}
           </div>
           <p className={styles.notice} role="status" style={notice ? undefined : { margin: 0, padding: 0, minHeight: 0 }}>{notice}</p>
         </form>

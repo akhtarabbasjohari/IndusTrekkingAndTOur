@@ -1,4 +1,5 @@
 "use client";
+import { whatsappLink } from "@/lib/whatsapp-link";
 import {destinationLink} from '@/lib/cms/destination-path';
 import { useState, type FormEvent } from "react";
 import { responsiveImageProps } from "@/lib/indus-responsive-images";
@@ -182,7 +183,7 @@ export default function SiteFooter({overrides={},settings={},profiles={},socialV
     {kind:"facebook" as const,href:profiles.facebook??config.social.facebook,label:"Facebook"},
     {kind:"instagram" as const,href:profiles.instagram??config.social.instagram,label:"Instagram"},
     {kind:"youtube" as const,href:profiles.youtube??config.social.youtube,label:"YouTube"},
-    {kind:"whatsapp" as const,href:profiles.whatsapp||(config.whatsapp ? "https://wa.me/"+config.whatsapp.replace(/\D/g,"") : ""),label:"WhatsApp"},
+    {kind:"whatsapp" as const,href:whatsappLink(profiles.whatsapp || config.whatsapp || ""),label:"WhatsApp"},
     ...([{kind:"tiktok",label:"TikTok"},{kind:"linkedin",label:"LinkedIn"},{kind:"twitter",label:"X / Twitter"}] as const).flatMap(s=>profiles[s.kind]?[{...s,href:profiles[s.kind]}]:[]),
   ];
   return <footer className={styles.footer} id="indus-site-footer" aria-label="Indus Trekking and Tour footer">

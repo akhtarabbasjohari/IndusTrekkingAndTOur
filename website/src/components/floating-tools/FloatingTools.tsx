@@ -1,5 +1,6 @@
 'use client';
 
+import { whatsappLink, whatsappPageMessage } from "@/lib/whatsapp-link";
 import {destinationLink} from '@/lib/cms/destination-path';
 import { useEffect, useRef, useState } from 'react';
 import { Languages, Bot, Globe2, MessageCircle, X, Send, ChevronDown, ExternalLink, ArrowUpRight } from 'lucide-react';
@@ -123,8 +124,8 @@ export default function FloatingTools(){
  const [lang,setLang]=useState('en');
  const [translationStatus,setTranslationStatus]=useState('');
  const scrollRef=useRef<HTMLDivElement>(null);
- const whatsapp=String(config.whatsappNumber||'').replace(/\D/g,'');
- const whatsUrl=whatsapp?`https://wa.me/${whatsapp}?text=${encodeURIComponent('Hello Indus Trekking & Tour, I would like information about a trip to Pakistan.')}`:'/contact';
+ const whatsapp=String(config.whatsappNumber||'');
+ const whatsUrl=whatsappLink(whatsapp)||'/contact';
  useEffect(()=>{
    const u = new URL(window.location.href);
    const active = u.hostname.endsWith('.translate.goog')
@@ -184,7 +185,7 @@ export default function FloatingTools(){
       const icon=item.key==='whatsapp'?<svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true" fill="currentColor"><path d="M16.01 2.67A13.18 13.18 0 0 0 4.61 22.48L2.7 29.33l7.03-1.84A13.32 13.32 0 1 0 16.01 2.67Zm0 24.06a10.85 10.85 0 0 1-5.54-1.52l-.4-.24-4.17 1.1 1.11-4.06-.27-.42A10.83 10.83 0 1 1 16 26.73Zm5.95-8.12c-.33-.16-1.94-.96-2.24-1.07-.3-.11-.52-.16-.74.17-.22.32-.85 1.07-1.04 1.29-.2.22-.38.24-.7.08-.33-.16-1.39-.51-2.65-1.64-.98-.87-1.64-1.94-1.84-2.27-.19-.32-.02-.49.15-.65.15-.15.33-.38.49-.57.16-.19.21-.33.33-.55.11-.22.05-.41-.03-.57-.08-.16-.74-1.78-1.02-2.44-.26-.63-.53-.55-.73-.56h-.62c-.22 0-.57.08-.87.41-.3.32-1.14 1.11-1.14 2.71s1.17 3.15 1.33 3.36c.16.22 2.3 3.52 5.58 4.94.78.34 1.38.54 1.85.69.78.25 1.49.21 2.05.13.62-.09 1.94-.79 2.21-1.56.27-.77.27-1.43.19-1.56-.08-.14-.3-.22-.62-.38Z"/></svg>:item.key==='assistant'?<Bot size={27}/>:<Languages size={27} strokeWidth={2.3}/>;
       return <div className={styles.toolRow} key={item.key}>
         <span className={styles.typingLabel} data-indus-tool-label="true" aria-hidden="true">{item.text}</span>
-        {item.key==='whatsapp'?<a className={`${styles.circle} ${styles.whatsapp}`} href={whatsUrl} target={whatsapp?'_blank':undefined} rel={whatsapp?'noopener noreferrer':undefined} aria-label={whatsapp?'Chat with Indus Trekking & Tour on WhatsApp':'Open contact page (WhatsApp number not configured)'} title={whatsapp?'Contact us on WhatsApp':'Contact us'}>{icon}</a>:<button className={`${styles.circle} ${item.key==='assistant'?styles.assistant:styles.language} ${open===item.key?styles.active:''}`} aria-expanded={open===item.key} aria-label={item.text} title={item.text} type="button" onClick={()=>setOpen(open===item.key?null:item.key)}>{icon}</button>}
+        {item.key==='whatsapp'?<a className={`${styles.circle} ${styles.whatsapp}`} href={whatsUrl} onClick={e=>{if(whatsUrl!=='/contact')e.currentTarget.href=whatsappLink(whatsapp,whatsappPageMessage(window.location.pathname,document.querySelector('main h1, h1')?.textContent||undefined));}} target={whatsUrl!=='/contact'?'_blank':undefined} rel={whatsUrl!=='/contact'?'noopener noreferrer':undefined} aria-label={whatsUrl!=='/contact'?'Chat with Indus Trekking & Tour on WhatsApp':'Open contact page (WhatsApp number not configured)'} title={whatsUrl!=='/contact'?'Contact us on WhatsApp':'Contact us'}>{icon}</a>:<button className={`${styles.circle} ${item.key==='assistant'?styles.assistant:styles.language} ${open===item.key?styles.active:''}`} aria-expanded={open===item.key} aria-label={item.text} title={item.text} type="button" onClick={()=>setOpen(open===item.key?null:item.key)}>{icon}</button>}
       </div>
     })}
   </aside>

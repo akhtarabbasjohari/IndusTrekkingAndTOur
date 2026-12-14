@@ -1,4 +1,5 @@
 "use client";
+import { whatsappLink } from "@/lib/whatsapp-link";
 import LocationMap from "@/components/maps/LocationMap";
 
 import { useState, type FormEvent } from "react";
@@ -22,8 +23,8 @@ export default function ContactPageContent({pageCopy={},contactDetails,formSetti
   const email = (contactDetails?.email ?? config.email ?? "").trim();
   const phone = (contactDetails?.phone ?? config.phone ?? "").trim();
   const office = (contactDetails?.address ?? config.address ?? "").trim();
-  const whatsappDigits = (contactDetails?.whatsapp ?? config.whatsapp ?? "").replace(/\D/g, "");
-  const whatsappLink = whatsappDigits ? "https://wa.me/" + whatsappDigits : "";
+  const whatsappNumber = contactDetails?.whatsapp ?? config.whatsapp ?? "";
+  const whatsappHref = whatsappLink(whatsappNumber);
   const update = (key: keyof FormData, value: string | boolean) => setValues(previous => ({ ...previous, [key]: value }));
   function messageText() {
     return [
@@ -60,7 +61,7 @@ export default function ContactPageContent({pageCopy={},contactDetails,formSetti
         <div className={styles.details}>
           <div className={styles.detail}><span className={styles.icon}><Mail size={19}/></span><div><strong>{copy("email")}</strong>{email ? <a href={"mailto:" + email}>{email}</a> : <small>Official email not yet configured</small>}</div></div>
           <div className={styles.detail}><span className={styles.icon}><Phone size={19}/></span><div><strong>{copy("phone")}</strong>{phone ? <a href={"tel:" + phone.replace(/[^+\d]/g, "")}>{phone}</a> : <small>Official phone not yet configured</small>}</div></div>
-          <div className={styles.detail}><span className={styles.icon}><MessageCircle size={19}/></span><div><strong>{copy("whatsApp")}</strong>{whatsappLink ? <a href={whatsappLink} target="_blank" rel="noopener noreferrer">{copy("chatWithOurTeam")} <ArrowUpRight size={14}/></a> : <small>Official WhatsApp not yet configured</small>}</div></div>
+          <div className={styles.detail}><span className={styles.icon}><MessageCircle size={19}/></span><div><strong>{copy("whatsApp")}</strong>{whatsappHref ? <a href={whatsappHref} target="_blank" rel="noopener noreferrer">{copy("chatWithOurTeam")} <ArrowUpRight size={14}/></a> : <small>Official WhatsApp not yet configured</small>}</div></div>
           <div className={styles.detail}><span className={styles.icon}><MapPin size={19}/></span><div><strong>{copy("office")}</strong>{office ? <span>{office}</span> : <small>Office address not yet configured</small>}</div></div>
         </div>
         <div className={styles.smallNote}><Clock3 size={17}/><span>{copy("responseTimesDependOnTeamAvailability")}</span></div>
@@ -91,7 +92,7 @@ export default function ContactPageContent({pageCopy={},contactDetails,formSetti
     <section className={styles.whatsapp} aria-label="WhatsApp contact option">
       <MessageCircle size={25} aria-hidden="true"/>
       <div><h2 data-indus-centered-title="true">{copy("preferAQuickConversation")}</h2><p>{copy("discussYourRouteTravelDatesAnd")}</p></div>
-      {whatsappLink ? <a href={whatsappLink} target="_blank" rel="noopener noreferrer" className={styles.whatsappLink}>{copy("chatOnWhatsApp")} <ArrowUpRight size={17}/></a> : <span className={styles.unavailable}>WhatsApp details coming soon</span>}
+      {whatsappHref ? <a href={whatsappHref} target="_blank" rel="noopener noreferrer" className={styles.whatsappLink}>{copy("chatOnWhatsApp")} <ArrowUpRight size={17}/></a> : <span className={styles.unavailable}>WhatsApp details coming soon</span>}
     </section>
     <section className={styles.mapSection} aria-labelledby="indus-office-location-title" data-indus-clean-section="true">
       <div className={styles.mapHeader} data-indus-centered-header="true"><span className={styles.eyebrow}>{copy("fINDUS")}</span>

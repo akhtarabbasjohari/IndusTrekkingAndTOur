@@ -1,6 +1,6 @@
 'use client';
 import {mergeVisible} from "@/lib/cms/public-contract";
-import RegionMap from './RegionMap';
+import LazyRegionMap from './LazyRegionMap';
 
 import { DeferredDiv } from '@/components/performance/DeferredBackground';
 import { useMemo, useRef, useState } from 'react';
@@ -100,7 +100,7 @@ export default function DestinationsExperience({overrides={},pageCopy={},pageIma
          <p>{copy("chooseARegionToRevealIts")}</p>
          <p className={styles.mapDisclaimer}>Regional landmarks shown on a geographic map; not for trail navigation.</p>
        </div>
-       <div className={styles.mapGraphic}><RegionMap destinations={destinations} active={selected.id} onSelect={setActive}/></div>
+       <div className={styles.mapGraphic}><LazyRegionMap destinations={destinations} active={selected.id} onSelect={setActive}/></div>
        <div className={styles.featuredCard}>
          <DeferredDiv className={styles.featuredImage} data-indus-deferred-bg="true" style={{"--indus-deferred-bg":`linear-gradient(0deg,rgba(3,21,27,.95),rgba(3,21,27,.04) 75%),url("${selected.image}")`} as React.CSSProperties}>
            <span>{copy("sELECTEDDESTINATION")}</span>

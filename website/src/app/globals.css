@@ -519,9 +519,6 @@ body:has(#indus-mobile-navigation.indus-mobileNavOpen) [aria-label="Indus websit
 
 
 /* INDUS PERFORMANCE MASTER V1 */
-.indus-hero .indus-background { --indus-hero-bg: url('/images/indus-hero-photo.jpg'),url('/images/indus-hero-fallback.svg'); }
-@media(max-width:767px){.indus-hero .indus-background{--indus-hero-bg:url('/indus-optimized/images/indus-hero-photo.jpg.w768.webp');}}
-@media(min-width:768px){.indus-hero .indus-background{--indus-hero-bg:url('/indus-optimized/images/indus-hero-photo.jpg.w1440.webp');}}
 [data-indus-deferred-bg][data-indus-bg-ready="true"]{background-image:var(--indus-deferred-bg)!important;}
 html[data-indus-background-tab] [data-indus-tool-label]{animation-play-state:paused!important;}
 
@@ -700,3 +697,6 @@ html[data-indus-background-tab] .indus-glass-shine{animation-play-state:paused!i
     flex-shrink: 0;
   }
 }
+
+/* Suspend decorative CSS animations while the browser tab is in the background. */
+html[data-indus-background-tab] *,html[data-indus-background-tab] *::before,html[data-indus-background-tab] *::after{animation-play-state:paused!important;}

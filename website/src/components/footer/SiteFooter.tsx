@@ -1,6 +1,14 @@
 import SiteFooterClient from './SiteFooterClient';
 import {readPublished} from '@/lib/cms/content';
-import {links,rows,external} from '@/lib/cms/adapters';
+import {links} from '@/lib/cms/adapters';
 import {publishedImage,text} from '@/lib/indus-published';
+import {selectSocial,companyContacts,publicBrand,displayPosition} from '@/lib/cms/public-contract';
 import defaults from './footer.config.json';
-export default async function SiteFooter(){const data=await readPublished('footer');const overrides=Object.fromEntries(Object.entries(data).filter(([k,p])=>k.startsWith('footer/column/')&&p.visible!==false).map(([k,p])=>[k,{...(text(p.title)?{heading:text(p.title)}:{}),...(links(p.items)!==undefined?{links:links(p.items)}:{})}]));const c=data['contact/details'],o=data['contact/office'],social=data['header/social'];const settings:Partial<typeof defaults>={};for(const key of ['email','phone','whatsapp','address'] as const){const value=key==='address'?o?.address??c?.address:c?.[key];if(typeof value==='string'&&!/[\r\n]/.test(value))settings[key]=value;}const logo=publishedImage(data['header/branding']?.image);if(logo)settings.logo=logo;const profiles={...defaults.social};for(const row of rows(social?.items)??[]){if(Array.isArray(row)){const name=String(row[0]??'').toLowerCase(),value=row[1];const url=external(value);if((name==='facebook'||name==='instagram'||name==='youtube')&&url!==undefined)profiles[name]=url;}else if(row&&typeof row==='object'){const p=row as Record<string,unknown>,name=String(p.platform??p.name??'').toLowerCase(),url=external(p.url??p.href??p.link);if((name==='facebook'||name==='instagram'||name==='youtube')&&url!==undefined)profiles[name]=url;}}settings.social=profiles;return <SiteFooterClient overrides={overrides} settings={settings}/>;}
+export default async function SiteFooter(){
+ const [footer,socialRecords,extraColumns]=await Promise.all([readPublished('footer'),readPublished('social'),readPublished('footer-extra')]);const data={...footer,...socialRecords,...extraColumns};
+ const overrides=Object.fromEntries(Object.entries(data).filter(([k,p])=>k.startsWith('footer/column/')||p._workspace_bucket==='Header & Footer/Footer Content').map(([k,p])=>[k,{visible:p.visible!==false,position:displayPosition(p.position),...(text(p.title)?{heading:text(p.title)}:{}),...(links(p.items)!==undefined?{links:links(p.items)}:{})}]));
+ const settings:Partial<typeof defaults>=companyContacts(data);
+ const brand=publicBrand(data),logo=publishedImage(brand.image);if(logo)settings.logo=logo;if(brand.name)settings.companyName=brand.name;
+ const social=selectSocial(data);
+ return <SiteFooterClient overrides={overrides} settings={settings} profiles={social.profiles} socialVisible={social.visible}/>;
+}

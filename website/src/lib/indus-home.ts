@@ -11,15 +11,15 @@ export function image(v:unknown,fallback=''):string {
 export function cards<T>(p:Fields|undefined, fallback:readonly T[], map:(r:Fields)=>T):T[]{
  if(!p || !Object.prototype.hasOwnProperty.call(p,'items'))return [...fallback];
  const raw=p.items; let rows:unknown[];
- if(Array.isArray(raw))rows=raw; else if(typeof raw==='string'){try{rows=raw.trim()?raw.split(/\r?\n/).filter(x=>x.trim()).map(x=>JSON.parse(x)):[];}catch{return [...fallback];}}else return [...fallback];
+ if(Array.isArray(raw))rows=raw; else if(typeof raw==='string'){try{const decoded=JSON.parse(raw);if(!Array.isArray(decoded))throw Error('Expected array');rows=decoded;}catch{try{rows=raw.trim()?raw.split(/\r?\n/).filter(x=>x.trim()).map(x=>JSON.parse(x)):[];}catch{return [...fallback];}}}else return [...fallback];
  if(!rows.every(r=>r && typeof r==='object'&&!Array.isArray(r)))return [...fallback];
- return (rows as Fields[]).slice(0,100).map(map);
+ return (rows as Fields[]).filter(r=>r.visible!==false).slice(0,100).map(map);
 }
 export const keys=['Hero','TrustSection','AdventureTypes','AdventureResults','TeamSection','GallerySection','TravelerExperiences','TravelGuides','GuestReviews'] as const;
 export type HomeKey=typeof keys[number];
 export function order(layout:Fields|undefined, sections:Partial<Record<HomeKey,Fields>>):HomeKey[]{
  const result:HomeKey[]=[];const seen=new Set<HomeKey>();
- if(Array.isArray(layout?.sections))for(const row of layout.sections){const k=row?.key as HomeKey;if(!keys.includes(k)||seen.has(k))continue;seen.add(k);if(row.visible!==false&&sections[k]?.visible!==false)result.push(k);}
+ if(Array.isArray(layout?.sections))for(const row of layout.sections){const k=(row?.key??row?.id) as HomeKey;if(!keys.includes(k)||seen.has(k))continue;seen.add(k);if(row.visible!==false&&sections[k]?.visible!==false)result.push(k);}
  for(const k of keys)if(!seen.has(k)&&sections[k]?.visible!==false)result.push(k);
  return result;
 }

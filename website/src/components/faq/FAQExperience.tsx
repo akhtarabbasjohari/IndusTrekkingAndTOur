@@ -174,8 +174,8 @@ const originalGroups: Section[] = [
 ];
 
 
-export default function FAQExperience({overrides={}}:{overrides?:Record<string,{title?:string;questions?:{q:string;a:string}[]}>}) {
- const groups=useMemo(()=>originalGroups.map(g=>({...g,title:overrides[g.key]?.title??g.title,questions:overrides[g.key]?.questions??g.questions})),[overrides]);
+export default function FAQExperience({overrides={}}:{overrides?:Record<string,{visible?:boolean;title?:string;questions?:{q:string;a:string}[]}>}) {
+ const groups=useMemo(()=>[...originalGroups.filter(g=>overrides[g.key]?.visible!==false).map(g=>({...g,title:overrides[g.key]?.title??g.title,questions:overrides[g.key]?.questions??g.questions})),...Object.entries(overrides).flatMap(([key,p])=>!originalGroups.some(g=>g.key===key)&&p.visible!==false&&p.title&&p.questions?[{key,title:p.title,questions:p.questions}]:[])],[overrides]);
  const total=groups.reduce((sum,g)=>sum+g.questions.length,0);
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("all");

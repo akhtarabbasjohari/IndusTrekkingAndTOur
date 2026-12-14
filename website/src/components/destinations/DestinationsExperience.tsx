@@ -1,4 +1,5 @@
 'use client';
+import {mergeVisible} from "@/lib/cms/public-contract";
 import RegionMap from './RegionMap';
 
 import { DeferredDiv } from '@/components/performance/DeferredBackground';
@@ -23,7 +24,7 @@ const photos = {
 type Destination = {
  id:string; name:string; region:string; short:string; note:string; image:string;
  tags:string[]; styles:string[]; link:string; approximateSeason:string;
- x:number; y:number;
+ x:number; y:number; lat?:number; lng?:number;
 };
 const originalDestinations:Destination[] = [
  {id:'hunza',name:'Hunza Valley',region:'Gilgit-Baltistan',short:'Ancient forts, lakes and remarkable Karakoram landscapes.',note:'Discover villages, scenic viewpoints, lakes and cultural heritage in the Hunza region.',image:photos.hunza,tags:['Valleys','Lakes','Culture'],styles:['Tours','Trekking','Culture'],link:'/journeys/hunza-valley-tour',approximateSeason:'Spring–Autumn',x:32,y:37},
@@ -41,11 +42,11 @@ const categories = [
  {name:'Glaciers',Icon:Snowflake},{name:'Culture',Icon:Landmark},{name:'Wildlife',Icon:Bird}
 ];
 
-export default function DestinationsExperience({overrides={},pageCopy={},pageImage,all}:{all:import("@/content/indus-adventures").Adventure[];pageCopy?:Record<string,string>;pageImage?:string;overrides?:Record<string,{name?:string;region?:string;short?:string;image?:string}>}) {
+export default function DestinationsExperience({overrides={},pageCopy={},pageImage,all}:{all:import("@/content/indus-adventures").Adventure[];pageCopy?:Record<string,string>;pageImage?:string;overrides?:Record<string,Partial<Destination>&{visible?:boolean}>}) {
  const originalCopy:Record<string,string>={"eXPLOREPAKISTAN":"EXPLORE PAKISTAN","discoverYourNext":"Discover Your Next","adventure":"Adventure.","fromLegendaryKarakoramPeaksToBeautiful":"From legendary Karakoram peaks to beautiful valleys, ancient cultures and remarkable mountain landscapes—find the part of Pakistan that calls to you.","exploreTheMap":"Explore the map","allAdventures":"All adventures","01DISCOVERTHENORTH":"01 / DISCOVER THE NORTH","sCROLLTOEXPLORE":"SCROLL TO EXPLORE","adventuresToExplore":"Adventures to explore","adventureStyles":"Adventure styles","featuredRegions":"Featured regions","tHENORTHERNLANDSCAPES":"THE NORTHERN LANDSCAPES","explore":"Explore","byMap":"by Map.","chooseARegionToRevealIts":"Choose a region to reveal its character, experiences and related adventures.","illustrativeRegionalExplorerNotANavigational":"Illustrative regional explorer; not a navigational map or an exact geographic boundary.","n":"N","sELECTEDDESTINATION":"SELECTED DESTINATION","exploreRelatedAdventure":"Explore related adventure","tHECALLOFTHEMOUNTAINS":"THE CALL OF THE MOUNTAINS","everyValleyHolds":"Every valley holds","aDifferentStory":"a different story.","fromRelaxedCulturalExplorationsToSerious":"From relaxed cultural explorations to serious high-altitude objectives, the right adventure begins with understanding the place—and your own ambitions.","discoverTrekking":"Discover trekking","exploreExpeditions":"Explore expeditions","technicalClimbing":"Technical climbing","yOURTRAVELCOMPASS":"YOUR TRAVEL COMPASS","planWithPurpose":"Plan with purpose.","travelWithConfidence":"Travel with confidence.","exploreOurPreparationResourcesBeforeMaking":"Explore our preparation resources before making an enquiry. Visa rules, mountain permits and accessibility depend on nationality, location, season and activity.","travelEssentials":"Travel Essentials","visasPermitsAndPacking":"Visas, permits and packing","frequentlyAskedQuestions":"Frequently Asked Questions","realAnswersBeforeYouBook":"Real answers before you book","theIndusJournal":"The Indus Journal","destinationAndAdventureStories":"Destination and adventure stories","yOURJOURNEYYOURWAY":"YOUR JOURNEY, YOUR WAY","somewhereExtraordinary":"Somewhere extraordinary","isWaitingForYou":"is waiting for you.","tellUsWhatInspiresYouMountains":"Tell us what inspires you—mountains, culture, remote valleys or a journey designed around your own dates.","planYourTrip":"Plan Your Trip"};
  const copy=(key:string)=>pageCopy[key]??originalCopy[key]??"";
 
- const destinations=useMemo(()=>originalDestinations.map(d=>({...d,...overrides[d.id]})),[overrides]);
+ const destinations=useMemo(()=>mergeVisible(Object.fromEntries(originalDestinations.map(d=>[d.id,d])),overrides,(id,p)=>p.name?{id,name:p.name,region:p.region??"",short:p.short??"",note:p.note??p.short??"",image:p.image??photos.hero,tags:p.tags??[],styles:p.styles??[],link:p.link??"/destinations",approximateSeason:p.approximateSeason??"",x:0,y:0,lat:p.lat,lng:p.lng}:undefined),[overrides]);
  const [active,setActive] = useState('hunza');
  const [category,setCategory] = useState('All');
  const [query,setQuery] = useState('');
@@ -53,7 +54,7 @@ export default function DestinationsExperience({overrides={},pageCopy={},pageIma
  const resultsRef = useRef<HTMLElement>(null);
  const mapRef = useRef<HTMLElement>(null);
  const selected = destinations.find(item=>item.id===active) ?? destinations[0];
- const regionalLink = regionalAdventureLink(selected.id,all,selected.link);
+ const regionalLink = selected?regionalAdventureLink(selected.id,all,selected.link):"/destinations";
  const filtered = useMemo(()=>destinations.filter(d=>{
    const text = `${d.name} ${d.region} ${d.short} ${d.tags.join(' ')} ${d.styles.join(' ')}`.toLowerCase();
    return (!query || text.includes(query.trim().toLowerCase())) && (category==='All'||d.tags.includes(category)) && (style==='All experiences'||d.styles.includes(style));
@@ -75,7 +76,7 @@ export default function DestinationsExperience({overrides={},pageCopy={},pageIma
      <div className={styles.heroFacts} aria-label="Destination guide highlights">
        <div><Mountain size={27}/><strong>{all.length}</strong><span>{copy("adventuresToExplore")}</span></div>
        <div><Compass size={27}/><strong>4</strong><span>{copy("adventureStyles")}</span></div>
-       <div><MapPin size={27}/><strong>8</strong><span>{copy("featuredRegions")}</span></div>
+       <div><MapPin size={27}/><strong>{destinations.length}</strong><span>{copy("featuredRegions")}</span></div>
      </div>
      <div className={styles.heroCurve} aria-hidden="true"/>
    </section>
@@ -88,7 +89,7 @@ export default function DestinationsExperience({overrides={},pageCopy={},pageIma
 
    <AdventureDirectory all={all}/>
 
-   <section ref={mapRef} className={styles.mapArea} aria-labelledby="map-heading" data-indus-clean-section="true">
+   {selected&&<section ref={mapRef} className={styles.mapArea} aria-labelledby="map-heading" data-indus-clean-section="true">
      <div className={styles.mapInner}>
        <div className={styles.mapSide}>
          <span className={styles.mapCompass}><Compass size={54} strokeWidth={1}/></span>
@@ -99,7 +100,7 @@ export default function DestinationsExperience({overrides={},pageCopy={},pageIma
          <p>{copy("chooseARegionToRevealIts")}</p>
          <p className={styles.mapDisclaimer}>Regional landmarks shown on a geographic map; not for trail navigation.</p>
        </div>
-       <div className={styles.mapGraphic}><RegionMap destinations={destinations} active={active} onSelect={setActive}/></div>
+       <div className={styles.mapGraphic}><RegionMap destinations={destinations} active={selected.id} onSelect={setActive}/></div>
        <div className={styles.featuredCard}>
          <DeferredDiv className={styles.featuredImage} data-indus-deferred-bg="true" style={{"--indus-deferred-bg":`linear-gradient(0deg,rgba(3,21,27,.95),rgba(3,21,27,.04) 75%),url("${selected.image}")`} as React.CSSProperties}>
            <span>{copy("sELECTEDDESTINATION")}</span>
@@ -113,7 +114,7 @@ export default function DestinationsExperience({overrides={},pageCopy={},pageIma
          </div>
        </div>
      </div>
-   </section>
+   </section>}
 
    
 

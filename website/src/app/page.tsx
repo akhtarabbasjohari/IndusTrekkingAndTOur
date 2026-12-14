@@ -2,6 +2,7 @@ import {siteOrigin} from '@/lib/cms/site-origin';
 import {homepageSchema,schemaEligible} from '@/lib/cms/structured-data';
 import {readPublished} from '@/lib/cms/content';
 import {publishedImage} from '@/lib/indus-published';
+import {publicBrand} from '@/lib/cms/public-contract';
 import JsonLd from '@/components/seo/JsonLd';
 import {getPublishedCatalogue} from "@/lib/cms/adventure-catalog";
 import {cardEntry} from "@/lib/cms/adventure-catalog-model";
@@ -21,7 +22,7 @@ export async function generateMetadata() { return publishedMetadata('seo/page/',
 export default async function Home() {
   const [all,footer,metadata]=await Promise.all([publishedHomepage(),readPublished("footer"),generateMetadata()]);
   const origin=siteOrigin();
-  const schema=origin&&schemaEligible(metadata,"/",origin)?homepageSchema(origin,publishedImage(footer["header/branding"]?.image)??"/images/indus-trekking-logo-header.png"):undefined;
+  const schema=origin&&schemaEligible(metadata,"/",origin)?homepageSchema(origin,publishedImage(publicBrand(footer).image)??"/images/indus-trekking-logo-header.png"):undefined;
   const sections:Partial<Record<HomeKey,Fields>>={Hero:all['homepage/section/hero'],TrustSection:all['homepage/section/trust'],AdventureTypes:all['homepage/section/types'],AdventureResults:all['homepage/section/results'],TeamSection:all['homepage/section/team'],GallerySection:all['homepage/section/gallery'],TravelerExperiences:all['homepage/section/stories'],TravelGuides:all['homepage/section/guides']};
   const p=sections.Hero;
   const reviews=Object.entries(all).filter(([k,r])=>!k.startsWith('homepage/')&&r._workspace_bucket==='Guest Reviews'&&r.home===true&&r.visible!==false).map(([,r])=>r).sort((a,b)=>Number(a.homeOrder??0)-Number(b.homeOrder??0));

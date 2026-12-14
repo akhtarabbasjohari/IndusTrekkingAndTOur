@@ -2,7 +2,6 @@ import {createHash,randomBytes} from 'node:crypto';
 import {isAllowedOrigin} from '../../../lib/request-origin';
 import {deliver,unseal,validEmail} from '../../../lib/email-provider';
 import {siteOrigin} from '../../../lib/cms/site-origin';
-export const runtime='nodejs';
 const hash=(s:string)=>createHash('sha256').update(s).digest('hex');
 const headers={'Cache-Control':'no-store','Referrer-Policy':'no-referrer'};
 const reply=(data:object,status=200)=>Response.json(data,{status,headers});

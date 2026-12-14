@@ -1,7 +1,6 @@
 import {createHash,randomBytes,timingSafeEqual} from 'node:crypto';
 import {deliver,unseal,validate} from '../../../lib/email-provider';
 import {approvedOrigin} from '../../../lib/cms/indexing-policy';
-export const runtime='nodejs';
 const reply=(data:object,status=200)=>Response.json(data,{status,headers:{'Cache-Control':'no-store'}});
 export async function POST(req:Request){
  const secret=process.env.INDUS_EMAIL_SERVICE_TOKEN||'';const supplied=req.headers.get('authorization')||'';

@@ -634,3 +634,69 @@ html[data-indus-background-tab] .indus-glass-shine{animation-play-state:paused!i
 @media (max-width: 767px) {
   :root { --indus-content-gutter: 14px; }
 }
+
+/* INDUS compact desktop header */
+@media (min-width: 1024px) {
+  .indus-header > .indus-inner {
+    gap: 12px;
+  }
+
+  .indus-header nav[aria-label="Main navigation"] {
+    flex: 0 1 auto;
+    gap: 3px;
+  }
+
+  .indus-header nav[aria-label="Main navigation"] > div {
+    flex-shrink: 0;
+  }
+
+  .indus-header .indus-navLink {
+    font-size: 11px;
+    padding-inline: 5px;
+    gap: 3px;
+    white-space: nowrap;
+  }
+}
+
+@media (min-width: 1024px) and (max-width: 1399px) {
+  .indus-header > .indus-inner {
+    gap: 8px;
+    min-height: 78px;
+    padding-block: 10px;
+  }
+
+  .indus-header .indus-brand {
+    gap: 8px;
+  }
+
+  .indus-header .indus-brandCircle {
+    width: 56px;
+    height: 56px;
+    min-width: 56px;
+    padding: 7px;
+  }
+
+  .indus-header .indus-brand > div > span:first-child {
+    font-size: 12px;
+  }
+
+  .indus-header .indus-brand > div > span:last-child {
+    font-size: 6px;
+    letter-spacing: 0.5px;
+    margin-top: 5px;
+  }
+
+  .indus-header nav[aria-label="Main navigation"] {
+    gap: 2px;
+  }
+
+  .indus-header .indus-navLink {
+    padding-inline: 4px;
+  }
+
+  .indus-header .indus-inner > a[href="/journeys/custom"] {
+    padding-inline: 9px;
+    gap: 5px;
+    flex-shrink: 0;
+  }
+}

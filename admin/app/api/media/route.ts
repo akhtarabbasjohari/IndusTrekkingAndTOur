@@ -4,7 +4,7 @@ import { serverSupabase } from '../../../lib/supabase-server';
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
 const bucket = 'indus-media';
-const max = 1024 * 1024;
+const max = 200_000;
 const headers = {'Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff'};
 function fail(message:string,status:number){return Response.json({error:message},{status,headers});}
 async function authorized(){
@@ -21,11 +21,11 @@ export async function POST(request:Request){
     if(!client) return fail('Admin access required',403);
     if(request.headers.get('content-type') !== 'image/webp') return fail('Expected optimized WebP image',415);
     const length = Number(request.headers.get('content-length'));
-    if(length > max) return fail('Image too large',413);
+    if(length > max) return fail('Optimized WebP must not exceed 200 KB',413);
     const reader = request.body?.getReader();
     if(!reader) return fail('Image missing',400);
     const chunks:Uint8Array[]=[]; let size=0;
-    for(;;){const {done,value}=await reader.read();if(done) break; size+=value.byteLength;if(size>max){await reader.cancel();return fail('Image too large',413);}chunks.push(value);}
+    for(;;){const {done,value}=await reader.read();if(done) break; size+=value.byteLength;if(size>max){await reader.cancel();return fail('Optimized WebP must not exceed 200 KB',413);}chunks.push(value);}
     const bytes=Buffer.concat(chunks);
     if(bytes.length<16 || bytes.toString('ascii',0,4)!=='RIFF' || bytes.toString('ascii',8,12)!=='WEBP' || bytes.readUInt32LE(4)+8!==bytes.length) return fail('Invalid WebP image',400);
     const path=randomUUID()+'.webp';

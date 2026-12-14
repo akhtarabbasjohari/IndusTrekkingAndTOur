@@ -57,3 +57,40 @@
   transition:none;
  }
 }
+
+/* Destinations: text-only shine, with normal navigation spacing. */
+.desktop:global(.indus-navLink).destination,
+.mobile:global(.indus-mobileLink).mobileDestination {
+ color:#eef5f7;
+ background:transparent;
+ box-shadow:none;
+}
+.desktop:global(.indus-navLink).destination::after { display:none; }
+.mobile:global(.indus-mobileLink).mobileDestination.mobileActive { padding-left:4px; }
+.destinationText { color:#eef5f7; }
+@supports ((background-clip:text) or (-webkit-background-clip:text)) {
+ .destinationText {
+  background-image:linear-gradient(105deg,#eef5f7 35%,#2dd4bf 50%,#eef5f7 65%);
+  background-size:250% 100%;
+  background-position:100% 0;
+  background-clip:text;
+  -webkit-background-clip:text;
+  color:transparent;
+  animation:destinationShine 4s ease-in-out infinite;
+ }
+}
+@keyframes destinationShine {
+ 0%,20% { background-position:100% 0; }
+ 70%,100% { background-position:0% 0; }
+}
+.desktop:global(.indus-navLink).destination:hover .destinationText,
+.mobile:global(.indus-mobileLink).mobileDestination:hover .destinationText,
+.destination:focus-visible .destinationText,
+.mobileDestination:focus-visible .destinationText { color:#65e9da; animation:none; }
+.destination:focus-visible,.mobileDestination:focus-visible { outline:2px solid #2dd4bf; outline-offset:2px; }
+@media(prefers-reduced-motion:reduce) {
+ .destinationText { animation:none; background:none; color:#eef5f7; }
+}
+@media(forced-colors:active) {
+ .destinationText { animation:none; background:none; color:LinkText; }
+}

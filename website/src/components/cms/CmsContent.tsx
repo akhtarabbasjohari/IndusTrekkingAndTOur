@@ -1,0 +1,10 @@
+import type { ReactNode } from 'react';
+import { responsiveImageProps } from '@/lib/indus-responsive-images';
+import { cmsImage } from '@/lib/cms/cms-content-model.js';
+import './CmsContent.css';
+export function CmsSection({title,accent,children}:{title:string;accent?:string;children:ReactNode}){return <section className="indus-cms-content indus-cms-section" aria-label={[title,accent].filter(Boolean).join(' ')} data-indus-cms-content="true"><div className="indus-cms-inner"><h2 className="indus-cms-title">{title}{accent&&<> <span>{accent}</span></>}</h2>{children}</div></section>;}
+export function CmsFacts({facts}:{facts:string[][]}){return facts.length?<dl className="indus-cms-facts">{facts.map(([label,value])=><div className="indus-cms-fact" key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>:null;}
+export function CmsLists({lists}:{lists:{title:string;kind:string;items:string[]}[]}){return lists.length?<div className="indus-cms-lists">{lists.map(({title,kind,items})=><div className="indus-cms-list-panel" data-kind={kind} key={kind}><h3 className="indus-cms-subtitle">{title}</h3><ul className="indus-cms-list">{items.map((item,i)=><li key={i}><span aria-hidden="true" className="indus-cms-mark">{kind==='included'?'✓':kind==='excluded'?'×':'•'}</span><span>{item}</span></li>)}</ul></div>)}</div>:null;}
+export function CmsGallery({images,title='Adventure gallery'}:{images:string[];title?:string}){const valid=[...new Set(images.map(cmsImage).filter(src=>src&&!src.startsWith('/api/media?')) )];return valid.length?<><h3 className="indus-cms-subtitle">{title}</h3><div className="indus-cms-gallery">{valid.map((src,i)=><figure key={src}><img src={src} {...responsiveImageProps(src,'(max-width:600px) 50vw, (max-width:900px) 33vw, 300px')} alt={`Adventure gallery photograph ${i+1}`} loading="lazy" decoding="async"/></figure>)}</div></>:null;}
+export function CmsProse({children}:{children:ReactNode}){return <div className="indus-cms-prose">{children}</div>;}
+export function CmsTable({children}:{children:ReactNode}){return <div className="indus-cms-table-scroll">{children}</div>;}

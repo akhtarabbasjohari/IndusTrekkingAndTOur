@@ -27,7 +27,7 @@ function ReviewCard({review}:{review:GuestReview}) {
   </article>;
 }
 
-export default function GuestReviews({reviews}:{reviews:GuestReview[]}) {
+export default function GuestReviews({reviews,showActions=false}:{reviews:GuestReview[];showActions?:boolean}) {
   const section=useRef<HTMLElement>(null);
   const viewport=useRef<HTMLDivElement>(null);
   const group=useRef<HTMLDivElement>(null);
@@ -80,15 +80,19 @@ export default function GuestReviews({reviews}:{reviews:GuestReview[]}) {
     return ()=>{stop();observer.disconnect();resize.disconnect();el.removeEventListener('mouseenter',enter);el.removeEventListener('mouseleave',leave);el.removeEventListener('focusin',focus);el.removeEventListener('focusout',blur);document.removeEventListener('visibilitychange',sync);};
   },[overflow,canAnimate,reviews.length]);
 
-  if(!reviews.length)return null;
+  if(!reviews.length&&!showActions)return null;
   const loop=overflow&&canAnimate;
   return <section ref={section} className={styles.section} aria-labelledby="indus-guest-reviews-heading">
     <h2 id="indus-guest-reviews-heading" className={styles.heading}>Guest <span>Reviews</span></h2>
-    <div ref={viewport} className={`${styles.viewport} ${overflow?styles.overflow:styles.centered}`} tabIndex={overflow?0:undefined} aria-label="Published guest reviews">
+    {reviews.length>0&&<div ref={viewport} className={`${styles.viewport} ${overflow?styles.overflow:styles.centered}`} tabIndex={overflow?0:undefined} aria-label="Published guest reviews">
       <div className={styles.track}>
         <div ref={group} className={styles.group}>{reviews.map(review=><ReviewCard key={review.id} review={review}/>)}</div>
         {loop&&<div className={styles.group} aria-hidden="true" inert>{reviews.map(review=><ReviewCard key={review.id} review={review}/>)}</div>}
       </div>
-    </div>
+    </div>}
+    {showActions&&<div className={styles.reviewActions}>
+      <a className={styles.reviewSecondary} href="/guest-reviews">View All Reviews</a>
+      <a className={styles.reviewPrimary} href="/guest-reviews#share-review">Share Your Experience</a>
+    </div>}
   </section>;
 }

@@ -1,3 +1,4 @@
+import {tripContent,validateTripContent} from "./cms-content-model.js";
 import {socialPlatforms,socialEditorValues,normalizeSocial,hydratePublishedAliases,normalizePublishedAliases,normalizeHomepageLayout,protectedFallbackKey,buildWorkspaceChanges,journalSlug,validateArticlePublish,isGuestReviewPhoto} from "./cms-editor-contract.js";
 import { mountNotificationCenter, mountNotificationEmailHistory, notificationTargets, observeNotification, signalNotificationRefresh } from "./notification-center.js";
 import { mountExecutiveDashboard } from "./executive-dashboard.js";
@@ -658,6 +659,13 @@ renderMain=function(){
   const box=document.createElement('div');$('#main').append(box);notificationCenter.drawSection(box,page==='Integrations'?'integrations':'backup');
  }
 };
+
+// INDUS CMS CONTENT PREVIEW — scoped to the supported adventure contract.
+const cmsContentPriorPreview=preview;
+preview=function(r,k){const original=cmsContentPriorPreview(r,k);if(k!=='adventure'||tab==='SEO'||tab==='History')return original;const c=tripContent(r,r.gallery);if(!c.hasContent)return original;const facts=c.facts.length?'<dl class="indus-cms-facts">'+c.facts.map(([label,value])=>`<div class="indus-cms-fact"><dt>${esc(label)}</dt><dd>${esc(value)}</dd></div>`).join('')+'</dl>':'';const lists=c.lists.length?'<div class="indus-cms-lists">'+c.lists.map(({title,kind,items})=>`<div class="indus-cms-list-panel" data-kind="${esc(kind)}"><h3 class="indus-cms-subtitle">${esc(title)}</h3><ul class="indus-cms-list">${items.map(item=>`<li><span aria-hidden="true" class="indus-cms-mark">${kind==='included'?'✓':kind==='excluded'?'×':'•'}</span><span>${esc(item)}</span></li>`).join('')}</ul></div>`).join('')+'</div>':'';const gallery=c.gallery.map(src=>safeImage(src)).filter(Boolean);return original+`<section class="indus-cms-content indus-cms-section" aria-label="Trip content preview"><div class="indus-cms-inner"><h2 class="indus-cms-title">Trip <span>information</span></h2>${facts}${lists}${gallery.length?'<h3 class="indus-cms-subtitle">Adventure gallery</h3><div class="indus-cms-gallery">'+gallery.map((src,i)=>`<figure><img src="${src}" alt="Adventure gallery photograph ${i+1}" loading="lazy"></figure>`).join('')+'</div>':''}<p class="indus-cms-note">Confirm prices, availability and services in a written quotation before booking.</p></div></section>`;};
+const cmsContentPriorPersist=persist;
+persist=async function(stage){if(stage==='Published'&&bucket()==='Adventures/All Adventures'&&editor){const error=validateTripContent(editor);if(error){toast(error);return;}}return cmsContentPriorPersist(stage);};
+
 boot();
 
 return () => { notificationCenter.dispose();disposeNotificationPage();disposeExecutive();disposeBusiness(); alive=false; bootController?.abort(); window.removeEventListener('beforeunload',beforeUnload); clearTimeout(toast.timer); document.body.classList.remove('mobile-open','collapsed'); };

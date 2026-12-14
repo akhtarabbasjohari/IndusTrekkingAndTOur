@@ -116,31 +116,45 @@ function photoSizeNotice(url){
  return `<small role="status" data-photo-size="${entry.id}" style="display:block;color:#087b69;font-size:12px;line-height:1.4;margin:4px 0;overflow-wrap:anywhere">${esc(entry.text)}</small>`;
 }
 async function optimizePhoto(file,profile=PHOTO_PROFILES.cover){
- const maxBytes=profile.bytes,maxDimension=profile.dimension;
+ // Percentage optimization v1: prefer 70%, then 60%, then category cap.
+ const maxBytes=Math.min(PHOTO_MAX_BYTES,profile.bytes),maxDimension=profile.dimension;
  if(!['image/jpeg','image/png','image/webp','image/avif'].includes(file.type)||!file.size||file.size>10*1024*1024)throw Error('Choose JPG, PNG, WebP or AVIF under 10 MB.');
  const url=URL.createObjectURL(file);
  try{
   const img=new Image();img.src=url;await img.decode();
   if(!img.naturalWidth||!img.naturalHeight)throw Error('Invalid image dimensions.');
-  if(file.type==='image/webp'&&file.size<=maxBytes&&Math.max(img.naturalWidth,img.naturalHeight)<=maxDimension)return file;
+  const longest=Math.max(img.naturalWidth,img.naturalHeight);
+  const initialScale=Math.min(1,maxDimension/longest);
+  const eligibleOriginal=file.type==='image/webp'&&file.size<=maxBytes&&longest<=maxDimension;
+  if(eligibleOriginal&&file.size<=40000)return file;
   const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');
   if(!ctx)throw Error('Image optimization is unavailable in this browser.');
-  let scale=Math.min(1,maxDimension/Math.max(img.naturalWidth,img.naturalHeight));
   const encode=quality=>new Promise((resolve,reject)=>canvas.toBlob(blob=>{if(!blob||blob.type!=='image/webp')reject(Error('Your browser cannot encode WebP.'));else resolve(blob)},'image/webp',quality));
-  // Prefer retaining resolution and high encoder quality; resize only when needed.
-  for(let attempt=0;attempt<12;attempt++){
-   canvas.width=Math.max(1,Math.round(img.naturalWidth*scale));canvas.height=Math.max(1,Math.round(img.naturalHeight*scale));
-   ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.drawImage(img,0,0,canvas.width,canvas.height);
-   const high=await encode(.94);if(high.size<=maxBytes)return high;
-   const low=await encode(.76);
-   if(low.size<=maxBytes){
-    let best=low,l=.76,h=.94;
-    for(let step=0;step<6;step++){const q=(l+h)/2,blob=await encode(q);if(blob.size<=maxBytes){best=blob;l=q}else h=q;}
-    return best;
+  async function fit(budget,minScale){
+   let scale=initialScale;
+   for(let attempt=0;attempt<12;attempt++){
+    canvas.width=Math.max(1,Math.round(img.naturalWidth*scale));canvas.height=Math.max(1,Math.round(img.naturalHeight*scale));
+    ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.drawImage(img,0,0,canvas.width,canvas.height);
+    const high=await encode(.94);if(high.size<=budget)return high;
+    const low=await encode(.76);
+    if(low.size<=budget){let best=low,l=.76,h=.94;for(let step=0;step<6;step++){const q=(l+h)/2,blob=await encode(q);if(blob.size<=budget){best=blob;l=q}else h=q;}return best;}
+    if(scale<=minScale+1e-8)break;
+    scale=Math.max(minScale,scale*Math.max(.55,Math.min(.88,Math.sqrt(budget/low.size)*.94)));
    }
-   scale*=Math.max(.55,Math.min(.88,Math.sqrt(maxBytes/low.size)*.94));
+   return null;
   }
-  throw Error(`Unable to optimize this image within ${maxBytes/1000} KB. Choose another image.`);
+  // Do not force a percentage reduction at the expense of excessive downscaling.
+  const softFloor=initialScale*.75;
+  const targets=[...new Set([Math.min(maxBytes,Math.max(10000,Math.floor(file.size*.30))),Math.min(maxBytes,Math.max(10000,Math.floor(file.size*.40)))])];
+  for(const target of targets){
+   const result=await fit(target,softFloor);
+   if(result&&(!eligibleOriginal||result.size<file.size))return result;
+  }
+  // Already compliant WebP can retain its original quality when percentage targets fail.
+  if(eligibleOriginal)return file;
+  const result=await fit(maxBytes,0);
+  if(result)return result;
+  throw Error('Unable to optimize this image within '+maxBytes/1000+' KB. Choose another image.');
  }finally{URL.revokeObjectURL(url)}
 }
 async function preparePhoto(file,path=[]){

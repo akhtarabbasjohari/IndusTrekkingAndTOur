@@ -1,0 +1,27 @@
+.section { background:#f7f8f6; color:#103448; padding:clamp(30px,4vw,48px) 20px; text-align:center; }
+.heading { margin:0 0 22px; font-size:clamp(28px,3vw,36px); line-height:1.2; font-weight:750; color:#103448; }
+.heading span { color:#118f84; }
+.viewport { max-width:1120px; margin:0 auto; padding:4px; overflow-x:auto; overflow-y:hidden; scrollbar-width:thin; scrollbar-color:#a6c5bf transparent; text-align:left; }
+.viewport:focus-visible { outline:2px solid #118f84; outline-offset:3px; }
+.track,.group { display:flex; align-items:stretch; gap:18px; width:max-content; }
+.centered .track { margin-inline:auto; }
+.card { box-sizing:border-box; flex:0 0 auto; width:min(340px, calc(100vw - 64px)); display:flex; flex-direction:column; gap:8px; padding:22px; background:#fff; color:#344454; border:1px solid #e1e8e5; border-radius:14px; box-shadow:0 2px 5px #1034480d; overflow-wrap:anywhere; transition:box-shadow .2s ease,border-color .2s ease; }
+.card:hover { border-color:#a6c5bf; box-shadow:0 3px 9px #10344815; }
+.name { margin:0; color:#103448; font-size:18px; font-weight:750; line-height:1.35; }
+.rating { margin:0; color:#986b20; font-size:19px; letter-spacing:1px; line-height:1.2; }
+.emptyStars { color:#986b20; }
+.description { margin:2px 0 0; color:#344454; font-size:15px; line-height:1.65; white-space:pre-line; }
+.country { margin:auto 0 0; padding-top:8px; color:#526575; font-size:13px; line-height:1.5; }
+@media (prefers-reduced-motion: reduce) { .card { transition:none; } }
+@media (hover:none), (pointer:coarse) { .overflow { scroll-snap-type:x proximity; } .card { scroll-snap-align:start; } }
+@keyframes guestReviewEnter { from { transform:translateY(10px); } to { transform:translateY(0); } }
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion:no-preference) {
+    .centered .group { animation:guestReviewEnter linear both; animation-timeline:view(); animation-range:entry 0% entry 100%; }
+  }
+}
+
+.identity { display:flex; align-items:center; gap:12px; min-width:0; }
+.avatar { flex:0 0 52px; width:52px; height:52px; border-radius:50%; overflow:hidden; display:grid; place-items:center; background:#e6f2ef; color:#103448; font-size:17px; font-weight:750; border:1px solid #cbded9; }
+.avatar img { display:block; width:100%; height:100%; object-fit:cover; }
+.identity .name { min-width:0; }

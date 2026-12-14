@@ -3,8 +3,8 @@
 export const socialPlatforms=['facebook','instagram','youtube','tiktok','linkedin','whatsapp','twitter'];
 export function socialEditorValues(record){
  const out={};let items=record?.items;if(typeof items==='string'){try{items=JSON.parse(items);}catch{try{items=items.split(/\r?\n/).filter(x=>x.trim()).map(x=>JSON.parse(x));}catch{items=[];}}}
- if(Array.isArray(items))for(const item of items){const key=String(Array.isArray(item)?item[0]:item?.platform??item?.name??item?.label??'').trim().toLowerCase();const value=Array.isArray(item)?item[1]:item?.url??item?.href??item?.link??item?.value;if(socialPlatforms.includes(key)&&typeof value==='string')out[key]=value;}
- if(record?.social&&typeof record.social==='object')for(const key of socialPlatforms)if(typeof record.social[key]==='string')out[key]=record.social[key];
+ if(Array.isArray(items))for(const item of items){const raw=String(Array.isArray(item)?item[0]:item?.platform??item?.name??item?.label??'').trim().toLowerCase();const key=['x','x / twitter','x/twitter','twitter / x'].includes(raw)?'twitter':raw==='linked in'?'linkedin':raw;const value=Array.isArray(item)?item[1]:item?.url??item?.href??item?.link??item?.value;if(socialPlatforms.includes(key)&&typeof value==='string')out[key]=value;}
+ if(record?.social&&typeof record.social==='object'){for(const key of socialPlatforms)if(typeof record.social[key]==='string')out[key]=record.social[key];if(typeof record.social.x==='string'&&typeof record.social.twitter!=='string')out.twitter=record.social.x;}
  return out;
 }
 export function normalizeSocial(record){const profiles=socialEditorValues(record);const social=Object.fromEntries(socialPlatforms.map(key=>[key,String(profiles[key]||'').trim()]));for(const value of Object.values(social)){if(!value)continue;try{const u=new URL(value);if(u.protocol!=='https:'||u.username||u.password)throw Error();}catch{throw Error('Use a valid HTTPS social profile URL.');}}const pairs=Object.entries(social);return {...record,social,items:Array.isArray(record.items)?pairs:pairs.map(x=>JSON.stringify(x)).join('\n')};}
@@ -40,3 +40,6 @@ export function validateArticlePublish(record,existing=[]){
  let sections=record.sections;if(typeof sections==='string'){try{sections=JSON.parse(sections);}catch{try{sections=sections.split(/\r?\n/).filter(x=>x.trim()).map(x=>JSON.parse(x));}catch{sections=[];}}}
  if(!Array.isArray(sections)||!sections.some(x=>x&&typeof x.heading==='string'&&Array.isArray(x.paragraphs)&&x.paragraphs.every(v=>typeof v==='string')&&x.paragraphs.some(v=>v.trim().length>100)))return 'Add reviewed article content before publishing. Save incomplete articles as drafts.';
 }
+
+// Guest review photos must be uploaded, never arbitrary URLs or data URIs.
+export function isGuestReviewPhoto(value){return typeof value==='string'&&/^(?:\/api\/media\?path=[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.webp|\/api\/guest-review-photo\?id=[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/.test(value);}

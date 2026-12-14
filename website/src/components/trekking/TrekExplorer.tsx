@@ -2,7 +2,7 @@
 
 import {destinationLink} from '@/lib/cms/destination-path';
 import type {CardEntry} from "@/lib/cms/adventure-catalog-model";
-import { DeferredDiv } from '@/components/performance/DeferredBackground';
+import AdventureCard, { CardGrid } from "@/components/cards/AdventureCard";
 import CompactMobileSearch from "@/components/mobile/CompactMobileSearch";
 
 import VoiceSearchButton from '@/components/mobile/VoiceSearchButton';
@@ -53,7 +53,7 @@ export default function TrekExplorer({catalog}:{catalog:CardEntry[]}){
     </div>
     <div className={styles.resultsHead} data-indus-centered-results="true"><div><p className={styles.eyebrow}>DISCOVER YOUR PATH</p>
 <h3>Featured <span>Trekking Routes</span></h3></div><p>Route ideas; not confirmed departures</p></div>
-    <div className={styles.cards}>{filtered.map(t=><article key={t.title} className={styles.trekCard}><DeferredDiv className={styles.cardImage} data-indus-deferred-bg="true" style={{"--indus-deferred-bg":"url('"+t.image+"')"} as React.CSSProperties}><span>{t.difficulty}</span><Link prefetch={false} href={t.link} aria-label={'Explore '+t.title} data-indus-image-click="true" style={{position:'absolute',inset:0,zIndex:3,cursor:'pointer',display:'block'}} /></DeferredDiv><div className={styles.cardBody}><div className={styles.cardMeta}><span><MapPin size={14}/>{t.region}</span><span><CalendarDays size={14}/>{t.season}</span></div><h4>{t.title}</h4><p>{t.description}</p><div className={styles.tagRow}>{t.highlights.map(h=><span key={h}>{h}</span>)}</div><div className={styles.duration}><Footprints size={15}/> Suggested planning band: {(durations[t.duration]??"Confirm duration")}</div><div className={styles.cardBottom}><span>Quotation on request</span><Link href={t.link}>Explore Trek<ArrowUpRight size={17}/></Link></div></div></article>)}</div>
+    <CardGrid>{filtered.map(t=><AdventureCard key={t.link} title={t.title} category="Trekking" location={t.region} summary={t.description} image={t.image} href={t.link} duration={durations[t.duration]??t.duration} difficulty={t.difficulty} action="Explore Trek"/>)}</CardGrid>
     {filtered.length===0&&<div className={styles.empty}><Compass size={27}/><h4>No trek ideas match these filters</h4><p>Try broader criteria or ask us about a custom route.</p><button type="button" onClick={reset}>Show All Treks</button></div>}
     <p style={{fontSize:12,lineHeight:1.5,margin:"8px 0 0",color:"#526773",textAlign:"center"}}>Indicative routes, seasons and difficulty. Confirm trip details, safety requirements and pricing in writing before booking.</p>
   </>;

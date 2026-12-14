@@ -42,3 +42,9 @@ export function publishedHeroImage(value: unknown): string | undefined {
 export const publishedHomepage=()=>readPublished("homepage");
 
 export function publishedImage(value:unknown):string|undefined {return process.env.INDUS_CMS_PUBLIC_MEDIA==='1'?publishedHeroImage(value):localImage(value);}
+
+// Visitor profile photos are served only by the published-review authorization endpoint.
+export function publishedGuestReviewImage(value:unknown):string|undefined {
+ if(typeof value==='string'&&/^\/api\/guest-review-photo\?id=[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(value))return value;
+ return publishedHeroImage(value);
+}

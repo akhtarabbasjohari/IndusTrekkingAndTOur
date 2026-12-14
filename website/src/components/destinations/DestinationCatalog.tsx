@@ -1,5 +1,6 @@
 
 'use client';
+import { CardGrid } from "@/components/cards/AdventureCard";
 import CompactMobileSearch from "@/components/mobile/CompactMobileSearch";
 import {DesktopChoice} from "@/components/mobile/IndusDesktopDropdown";
 
@@ -253,7 +254,7 @@ export default function DestinationCatalog(
     </div>
    </div>
 
-   {results.length?<div className={styles.grid}>
+   {results.length?<CardGrid>
     {results.slice(0,visibleCount).map(trip=>
      <UniversalDestinationCard
        key={trip.slug}
@@ -267,7 +268,7 @@ export default function DestinationCatalog(
        }
       />
     )}
-   </div>:<div className={styles.empty}>
+   </CardGrid>:<div className={styles.empty}>
     <Compass size={36}/>
     <h3>No matching adventures</h3>
     <p>Try different search terms or reset your filters.</p>

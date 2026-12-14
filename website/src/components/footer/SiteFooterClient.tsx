@@ -194,7 +194,7 @@ export default function SiteFooter({overrides={},settings={},profiles={},socialV
             {config.address ? <p><MapPin size={16}/>{config.address}</p> : null}
           </div>
           {socialVisible&&<div className={styles.socials} aria-label="Social media">
-            {socials.map(s=>s.href ? <a className={(styles[s.kind]??"")} href={s.href} target="_blank" rel="noopener noreferrer" key={s.kind} aria-label={config.companyName+" on "+s.label}><SocialIcon kind={s.kind}/></a> : <span className={styles[s.kind]+" "+styles.socialUnavailable} key={s.kind} title={"Official "+s.label+" link not configured"} aria-label={s.label+" not yet connected"}><SocialIcon kind={s.kind}/></span>)}
+            {socials.filter(s=>s.href).map(s=><a className={(styles[s.kind]??"")} href={s.href} target="_blank" rel="noopener noreferrer" key={s.kind} aria-label={config.companyName+" on "+s.label}><SocialIcon kind={s.kind}/></a>)}
           </div>}
         </div>
         <div className={styles.columns}>{columns.map(group=><nav data-mobile-open={!!mobileOpen[group.heading]} className={styles.column} key={group.heading} aria-label={group.heading}><h3>{group.heading}</h3><button type="button" className={styles.mobileToggle} aria-expanded={!!mobileOpen[group.heading]} onClick={()=>setMobileOpen(old=>({...old,[group.heading]:!old[group.heading]}))}>{group.heading}<span aria-hidden="true">{mobileOpen[group.heading]?"−":"+"}</span></button><span className={styles.line} aria-hidden="true"/>{group.links.map(x=><SafeLink key={x.href} {...x}/>)}{group.heading === "Company & Help" ? <><SafeLink label="Privacy Policy" href="/privacy-policy" ready={true}/><SafeLink label="Terms & Conditions" href="/terms-and-conditions" ready={true}/></> : null}</nav>)}</div>

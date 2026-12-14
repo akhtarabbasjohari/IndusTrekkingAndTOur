@@ -62,10 +62,10 @@ export default function TravelerExperiences({content}: {content?:Fields} = {}) {
     <section className={styles.section} id="indus-traveler-experiences" aria-labelledby="indus-traveler-experiences-title" data-indus-clean-section="true">
       <div className={styles.inner}>
         <header className={styles.header} data-indus-clean-header="true" data-indus-centered-header="true">
-          
+
           <p className={styles.eyebrow}>{str(content?.eyebrow,"REAL JOURNEYS. REAL STORIES.")}</p>
 <h2 id="indus-traveler-experiences-title" data-indus-clean-heading="true" data-indus-centered-title="true">{str(content?.title,"Destination")} <span>{str(content?.highlight,"Stories")}</span></h2>
-          
+
         </header>
         <div className={styles.grid}>
           {stories.map((story) => (
@@ -83,8 +83,8 @@ export default function TravelerExperiences({content}: {content?:Fields} = {}) {
           ))}
         </div>
         <div className={styles.footer}>
-          
-          <Link href={link(content?.link,"/contact")} className={styles.cta} data-indus-section-cta="true">{str(content?.button,"Share Your Experience")} <ArrowUpRight size={17} aria-hidden="true" /></Link>
+
+          <Link href={link(content?.link,"/guest-reviews#share-review")==="/contact"?"/guest-reviews#share-review":link(content?.link,"/guest-reviews#share-review")} className={styles.cta} data-indus-section-cta="true">{str(content?.button,"Share Your Experience")} <ArrowUpRight size={17} aria-hidden="true" /></Link>
         </div>
       </div>
     </section>

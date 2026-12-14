@@ -1,0 +1,9 @@
+'use client';
+import {useEffect,useState} from 'react';
+type Row={kind:string;subject:string;body:string};
+export default function Templates(){const [rows,setRows]=useState<Row[]>([]),[message,setMessage]=useState(''),[busy,setBusy]=useState(false);
+ async function request(row?:Row){setBusy(true);setMessage('');try{const r=await fetch('/api/acceptance-services',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({service:'templates',action:row?'save':'list',...row})});const data=await r.json();if(!r.ok)throw Error(data.error);setRows(data);if(row)setMessage('Template saved.');}catch(e){setMessage(e instanceof Error?e.message:'Unable to load templates.');}finally{setBusy(false);}}
+ useEffect(()=>{void request();},[]);
+ const change=(kind:string,key:'subject'|'body',value:string)=>setRows(prev=>prev.map(r=>r.kind===kind?{...r,[key]:value}:r));
+ return <main style={{maxWidth:900,margin:'32px auto',padding:24}}><a href="/">Back to admin</a><h1>Email Templates</h1><p>Edit email subjects and introductory messages. Enquiry details and mandatory newsletter links are added automatically.</p><p role="status">{message}</p><button disabled={busy} onClick={()=>request()}>Refresh</button>{rows.map(r=><form key={r.kind} onSubmit={e=>{e.preventDefault();void request(r);}} style={{display:'grid',gap:10,border:'1px solid #d9e9e7',borderRadius:12,padding:20,margin:'16px 0'}}><h2>{r.kind.replaceAll('_',' ')}</h2><label>Subject<input style={{display:'block',width:'100%'}} value={r.subject} maxLength={180} required onChange={e=>change(r.kind,'subject',e.target.value)}/></label><label>Message<textarea style={{display:'block',width:'100%',minHeight:100}} value={r.body} maxLength={2000} required onChange={e=>change(r.kind,'body',e.target.value)}/></label><button disabled={busy}>Save template</button></form>)}</main>;
+}

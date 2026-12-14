@@ -6,6 +6,7 @@ import CompactMobileSearch from "@/components/mobile/CompactMobileSearch";
 
 import VoiceSearchButton from '@/components/mobile/VoiceSearchButton';
 
+import { CardGrid } from "@/components/cards/AdventureCard";
 import AdventureResultCard from "../adventure-results/AdventureResultCard";
 import { Fragment, useEffect, useId, useMemo, useRef, useState } from "react";
 import Link from "next/link";
@@ -234,9 +235,9 @@ export default function Hero({ slots, content, sectionOrder, results, catalog }:
           <div><p className={"indus-resultsEyebrow [display:flex] [gap:7px] [align-items:center] [color:#09968b] [font-size:11px] [letter-spacing:.12em] [font-weight:800]"}><ListFilter size={16}/> {str(results?.eyebrow,"EXPLORE YOUR OPTIONS")}</p><h2 id="indus-results-title">{hasFilters ? <>Adventures matching your <span style={{ color: "#118f84" }}>search</span></> : <>{str(results?.title,"Discover your next")} <span style={{ color: "#118f84" }}>{str(results?.highlight,"adventure")}</span></>}</h2></div>
           {hasFilters && <button type="button" className={"indus-clear [background:#fff] [border:1px_solid_#cedfdb] [border-radius:8px] [padding:11px_14px] [display:inline-flex] [align-items:center] [gap:8px] [color:#194552] [font-weight:700] [cursor:pointer] [&:hover]:[border-color:#17a99a] [&:hover]:[color:#078e81]"} onClick={() => { setFilters(defaults); setApplied(defaults); setMobileQuery(""); }}>Clear filters <ArrowRight size={15}/></button>}
         </div>
-        <div className={"indus-cards [display:grid] [grid-template-columns:repeat(4,minmax(0,1fr))] [gap:16px] [margin-top:22px] [@media(max-width:1100px)]:[grid-template-columns:repeat(2,minmax(0,1fr))] [@media(max-width:700px)]:[grid-template-columns:1fr]"} aria-live="polite">
+        <div style={{marginTop:22}}><CardGrid live>
           {matches.length ? matches.map(item => <AdventureResultCard key={item.href} item={item} selectedLevel={applied.level} />) : <div className={"indus-empty [grid-column:1/-1] [background:#fff] [padding:40px_25px] [text-align:center] [border-radius:14px] [&_svg]:[color:#149f93] [&_h3]:[font-size:23px] [&_h3]:[margin:10px_0] [&_p]:[color:#607682] [&_button]:[background:#149f93] [&_button]:[color:#fff] [&_button]:[border:0] [&_button]:[border-radius:7px] [&_button]:[padding:11px_18px] [&_button]:[cursor:pointer]"}><Compass size={26}/><h3>No exact matches in this sample</h3><p>Try a broader duration or experience level. You can also ask for a custom plan.</p><button type="button" onClick={() => { setFilters(defaults); setApplied(defaults); setMobileQuery(""); }}>Show all ideas</button></div>}
-        </div>
+        </CardGrid></div>
 
       </section>)};
   return <>{(sectionOrder??["Hero","TrustSection","AdventureTypes","AdventureResults","TeamSection","GallerySection","TravelerExperiences","TravelGuides"]).map(k=><Fragment key={k}>{nodes[k]}</Fragment>)}</>;

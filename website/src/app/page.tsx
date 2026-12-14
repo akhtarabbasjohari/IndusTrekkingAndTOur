@@ -6,7 +6,7 @@ import {publicBrand} from '@/lib/cms/public-contract';
 import JsonLd from '@/components/seo/JsonLd';
 import {getPublishedCatalogue} from "@/lib/cms/adventure-catalog";
 import {cardEntry} from "@/lib/cms/adventure-catalog-model";
-import {publishedHomepage, publishedMetadata, publishedHeroImage, localLink, text} from "@/lib/indus-published";
+import {publishedHomepage, publishedMetadata, publishedHeroImage, publishedGuestReviewImage, localLink, text} from "@/lib/indus-published";
 import {order, type HomeKey, type Fields, str} from "@/lib/indus-home";
 import TrustSection from "@/components/trust/TrustSection";
 import AdventureTypes from "@/components/adventure-types/AdventureTypes";
@@ -33,7 +33,7 @@ export default async function Home() {
       <Header />
       <JsonLd data={schema}/>
       <main id="main-content" className="block w-full min-w-0 m-0 p-0 text-left overflow-x-clip indus-home-sections">
-        <Hero catalog={(await getPublishedCatalogue()).map(cardEntry)} content={hero} sectionOrder={order(all['homepage/layout'],sections)} results={sections.AdventureResults} slots={{ TrustSection: <TrustSection content={sections.TrustSection}/>, AdventureTypes: <AdventureTypes content={sections.AdventureTypes}/>, TeamSection: <TeamSection content={sections.TeamSection}/>, GallerySection: <GallerySection content={sections.GallerySection}/>, TravelerExperiences: <TravelerExperiences content={sections.TravelerExperiences}/>, TravelGuides: <TravelGuides content={sections.TravelGuides}/>, GuestReviews: <GuestReviews reviews={reviews.map(([key,r])=>({id:key,name:str(r.title),description:str(r.description),country:str(r.country),image:publishedHeroImage(r.image),rating:Math.max(0,Math.min(5,Math.floor(Number(r.rating)||0)))}))}/> }} />
+        <Hero catalog={(await getPublishedCatalogue()).map(cardEntry)} content={hero} sectionOrder={order(all['homepage/layout'],sections)} results={sections.AdventureResults} slots={{ TrustSection: <TrustSection content={sections.TrustSection}/>, AdventureTypes: <AdventureTypes content={sections.AdventureTypes}/>, TeamSection: <TeamSection content={sections.TeamSection}/>, GallerySection: <GallerySection content={sections.GallerySection}/>, TravelerExperiences: <TravelerExperiences content={sections.TravelerExperiences}/>, TravelGuides: <TravelGuides content={sections.TravelGuides}/>, GuestReviews: <GuestReviews reviews={reviews.map(([key,r])=>({id:key,name:str(r.title),description:str(r.description),country:str(r.country),image:publishedGuestReviewImage(r.image),rating:Math.max(0,Math.min(5,Math.floor(Number(r.rating)||0)))}))}/> }} />
 </main>
       <SiteFooter />
     </>

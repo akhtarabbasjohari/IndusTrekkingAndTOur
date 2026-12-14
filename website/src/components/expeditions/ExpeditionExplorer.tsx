@@ -2,7 +2,7 @@
 
 import {destinationLink} from '@/lib/cms/destination-path';
 import type {CardEntry} from "@/lib/cms/adventure-catalog-model";
-import { DeferredDiv } from '@/components/performance/DeferredBackground';
+import AdventureCard, { CardGrid } from "@/components/cards/AdventureCard";
 import CompactMobileSearch from "@/components/mobile/CompactMobileSearch";
 
 import VoiceSearchButton from '@/components/mobile/VoiceSearchButton';
@@ -53,11 +53,7 @@ export default function ExpeditionExplorer({catalog}:{catalog:CardEntry[]}){
     </div>
     <div className={styles.resultsHeading} data-indus-centered-results="true"><div><p className={styles.eyebrow}>EXPLORE YOUR OBJECTIVE</p>
 <h3>Featured <span>Expeditions</span></h3></div><p>Indicative mountain information, not confirmed departures</p></div>
-    <div className={styles.cards}>{filtered.map(p=><article className={styles.peakCard} key={p.name}>
-      <DeferredDiv className={styles.peakImage} data-indus-deferred-bg="true" style={{"--indus-deferred-bg":"url('"+p.image+"')"} as React.CSSProperties}><span>{p.meters?heightClass(p.meters)+" CLASS":"Elevation on enquiry"}</span><Link prefetch={false} href={p.href} aria-label={'Explore '+p.name} data-indus-image-click="true" style={{position:'absolute',inset:0,zIndex:3,cursor:'pointer',display:'block'}} /></DeferredDiv>
-      <div className={styles.cardContent}><p className={styles.cardLocation}><MapPin size={14}/>{p.region}</p><div className={styles.cardTitle}><h4>{p.route}</h4><strong>{p.meters?p.meters.toLocaleString("en-US")+"m":"Confirm elevation"}</strong></div><p>{p.desc}</p><div className={styles.cardTags}><span><Mountain size={14}/>{p.focus}</span></div>
-      <div className={styles.cardActions}><Link href={p.href}>Explore Expedition<ArrowUpRight size={16}/></Link></div>
-      </div></article>)}</div>
+    <CardGrid>{filtered.map(p=><AdventureCard key={p.href} title={p.route} category="Expedition" location={p.region} summary={p.desc} image={p.image} href={p.href} duration={catalog.find(x=>destinationLink(x.href)===p.href)?.durationText} difficulty={p.focus} action="Explore Expedition"/>)}</CardGrid>
     {filtered.length===0&&<div className={styles.empty}><CompassNotice/><h4>No expeditions match your filters.</h4><p>Reset the filters to explore all eight mountain objectives.</p><button type="button" onClick={reset}>Show all expeditions</button></div>}
   </>;
 }

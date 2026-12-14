@@ -2,7 +2,7 @@
 
 import {destinationLink} from '@/lib/cms/destination-path';
 import type {CardEntry} from "@/lib/cms/adventure-catalog-model";
-import { DeferredDiv } from '@/components/performance/DeferredBackground';
+import AdventureCard, { CardGrid } from "@/components/cards/AdventureCard";
 import CompactMobileSearch from "@/components/mobile/CompactMobileSearch";
 
 import VoiceSearchButton from '@/components/mobile/VoiceSearchButton';
@@ -40,10 +40,7 @@ export default function ClimbingExplorer({catalog}:{catalog:CardEntry[]}){
   </div>
   <div className={styles.resultsHeading} data-indus-centered-results="true"><div><p className={styles.eyebrow}>THE KARAKORAM VERTICAL</p>
 <h3>Featured <span>Climbing Objectives</span></h3></div><p>Concepts for enquiries, not confirmed guided packages</p></div>
-  <div className={styles.cards}>{filtered.map(c=><article key={c.name} className={styles.peakCard}><DeferredDiv className={styles.peakImage} data-indus-deferred-bg="true" style={{"--indus-deferred-bg":"url('"+c.image+"')"} as React.CSSProperties}><span>{c.style.toUpperCase()}</span><Link prefetch={false} href={c.href} aria-label={'Explore '+c.name} data-indus-image-click="true" style={{position:'absolute',inset:0,zIndex:3,cursor:'pointer',display:'block'}} /></DeferredDiv><div className={styles.cardContent}>
-   <p className={styles.cardLocation}><MapPin size={14}/>{c.area}</p><div className={styles.cardTitle}><h4>{c.name}</h4></div><p>{c.summary}</p><div className={styles.cardTags}><span><Mountain size={14}/>{c.level}</span></div>
-   <div className={styles.cardActions}><Link href={c.href}>Explore Climb<ArrowUpRight size={16}/></Link></div>
-  </div></article>)}</div>
+  <CardGrid>{filtered.map(c=><AdventureCard key={c.href} title={c.name} category="Climbing" location={c.area} summary={c.summary} image={c.image} href={c.href} duration={catalog.find(x=>destinationLink(x.href)===c.href)?.durationText} difficulty={c.level} action="Explore Climb"/>)}</CardGrid>
   {!filtered.length&&<div className={styles.empty}><Info size={25}/><h4>No climbing objectives found.</h4><p>Try a different area or style.</p><button type="button" onClick={reset}>Show all climbs</button></div>}
   
  </>;

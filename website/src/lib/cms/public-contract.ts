@@ -6,7 +6,7 @@ type Fields=Record<string,unknown>;
 export function asObject(value:unknown):Fields|undefined{return value!==null&&typeof value==='object'&&!Array.isArray(value)?value as Fields:undefined;}
 export function asRows(value:unknown):unknown[]|undefined{if(Array.isArray(value))return value;if(typeof value!=='string')return;if(!value.trim())return [];try{const parsed=JSON.parse(value);if(Array.isArray(parsed))return parsed;}catch{}try{return value.split(/\r?\n/).filter(x=>x.trim()).map(x=>JSON.parse(x));}catch{return;}}
 export function socialUrl(value:unknown):string|undefined{if(typeof value!=='string')return;const s=value.trim();if(!s)return '';try{const url=new URL(s);if(url.protocol==='https:'&&!url.username&&!url.password)return url.href;}catch{}}
-export function parseSocial(record:Fields|undefined):SocialProfiles{const result:SocialProfiles={};if(!record)return result;const set=(name:unknown,value:unknown)=>{const key=String(name??'').trim().toLowerCase() as SocialPlatform;if(!socialPlatforms.includes(key))return;const url=socialUrl(value);if(url!==undefined)result[key]=url;};for(const item of asRows(record.items)??[]){if(Array.isArray(item))set(item[0],item[1]);else{const row=asObject(item);if(row)set(row.platform??row.name??row.label,row.url??row.href??row.link??row.value);}}for(const [key,value] of Object.entries(asObject(record.social)??{}))set(key,value);return result;}
+export function parseSocial(record:Fields|undefined):SocialProfiles{const result:SocialProfiles={};if(!record)return result;const set=(name:unknown,value:unknown)=>{const raw=String(name??'').trim().toLowerCase();const key=(['x','x / twitter','x/twitter','twitter / x'].includes(raw)?'twitter':raw==='linked in'?'linkedin':raw) as SocialPlatform;if(!socialPlatforms.includes(key))return;const url=socialUrl(value);if(url!==undefined)result[key]=url;};for(const item of asRows(record.items)??[]){if(Array.isArray(item))set(item[0],item[1]);else{const row=asObject(item);if(row)set(row.platform??row.name??row.label,row.url??row.href??row.link??row.value);}}for(const [key,value] of Object.entries(asObject(record.social)??{}))set(key,value);return result;}
 export function selectSocial(records:Record<string,Fields>):{visible:boolean;profiles:SocialProfiles}{
  const canonical=records['header/social'];const legacy=Object.entries(records).filter(([k,p])=>k!=='header/social'&&p._workspace_bucket==='Header & Footer/Social Media Links').sort(([a],[b])=>a.localeCompare(b));
  const canonicalProfiles=parseSocial(canonical);
@@ -16,7 +16,20 @@ export function selectSocial(records:Record<string,Fields>):{visible:boolean;pro
  if(!canonical&&!candidate&&legacy.length)return {visible:legacy[0][1].visible!==false,profiles:parseSocial(legacy[0][1])};
  return candidate?{visible:true,profiles:parseSocial(candidate[1])}:{visible:canonical?.visible!==false,profiles:canonicalProfiles};
 }
-export function companyContacts(records:Record<string,Fields>):Record<string,string>{const out:Record<string,string>={};const c=records['contact/details'],o=records['contact/office'],company=records['site/footer-config'];for(const key of ['email','phone','whatsapp','address'] as const){const primary=key==='address'?o?.address??c?.address:c?.[key];const alternate=company?.visible!==false?company?.[key]:undefined;const chosen=typeof primary==='string'&&primary.trim()?primary:alternate??primary;if(typeof chosen==='string'&&!/[\r\n]/.test(chosen))out[key]=chosen;}return out;}
+export function companyContacts(records:Record<string,Fields>):Record<string,string>{
+ const out:Record<string,string>={};const company=records['site/footer-config'];
+ const candidates=(bucket:string)=>Object.entries(records).filter(([,r])=>r._workspace_bucket===bucket&&r.visible!==false).sort(([a],[b])=>a.localeCompare(b)).map(([,r])=>r);
+ const details=records['contact/details'],office=records['contact/office'];
+ const valid=(v:unknown,key:string)=>typeof v==='string'&&v.trim()&&(key==='address'||!/[\r\n]/.test(v))?v.trim():undefined;
+ for(const key of ['email','phone','whatsapp','address'] as const){
+  const primary=key==='address'?[office,details]:[details];
+  if(primary[0]?.visible===false){out[key]='';continue;}
+  const fallback=key==='address'?[...candidates('Contact Us/Office Address'),...candidates('Contact Us/Contact Details')]:candidates('Contact Us/Contact Details');
+  const rows=[...primary,...fallback,company].filter(r=>r&&r.visible!==false);
+  for(const r of rows){const chosen=valid(r?.[key],key);if(chosen){out[key]=chosen;break;}}
+ }
+ return out;
+}
 export function mergeVisible<T extends object>(defaults:Record<string,T>,overrides:Record<string,Partial<T>&{visible?:boolean}>,create?:(key:string,record:Partial<T>&{visible?:boolean})=>T|undefined):T[]{const output:T[]=[];for(const [key,base] of Object.entries(defaults)){const patch=overrides[key];if(patch?.visible!==false)output.push({...base,...patch});}if(create)for(const [key,patch] of Object.entries(overrides).sort(([a],[b])=>a.localeCompare(b,undefined,{numeric:true}))){if(Object.hasOwn(defaults,key)||patch.visible===false)continue;const item=create(key,patch);if(item)output.push(item);}return output;}
 
 export function publicBrand(records:Record<string,Fields>):{name?:string;image?:unknown}{const brand=records['header/branding'],company=records['site/footer-config'];const valid=(v:unknown)=>typeof v==='string'&&v.trim()?v:undefined;const title=valid(brand?.companyName)??(brand?.title==='Logo & Branding'?undefined:valid(brand?.title));return {name:(brand?.visible!==false?title:undefined)??(company?.visible!==false?valid(company?.companyName)??valid(company?.title):undefined),image:(brand?.visible!==false?(valid(brand?.image)??valid(brand?.logo)):undefined)??(company?.visible!==false?valid(company?.logo):undefined)};}

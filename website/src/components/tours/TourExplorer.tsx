@@ -2,7 +2,7 @@
 
 import {destinationLink} from '@/lib/cms/destination-path';
 import type {CardEntry} from "@/lib/cms/adventure-catalog-model";
-import { DeferredDiv } from '@/components/performance/DeferredBackground';
+import AdventureCard, { CardGrid } from "@/components/cards/AdventureCard";
 import CompactMobileSearch from "@/components/mobile/CompactMobileSearch";
 
 import VoiceSearchButton from '@/components/mobile/VoiceSearchButton';
@@ -37,7 +37,7 @@ export default function TourExplorer({catalog}:{catalog:CardEntry[]}){
  </div></CompactMobileSearch><div className={styles.filterBottom} data-indus-old-search="true"><div className={styles.search} data-indus-old-search="true">Search tour ideas<span className="indus-mobile-tour-search"><span className="indus-mobile-tour-icon" aria-hidden="true">⌕</span><input aria-label="Search tour ideas" value={search} onChange={e=>setSearch(e.target.value)} placeholder="e.g. lakes, culture, photography"/><VoiceSearchButton onText={setSearch}/></span></div><button type="button" className={styles.reset} onClick={clear}><RotateCcw size={16}/> Reset filters</button></div></div>
  <div className={styles.resultHeading} data-indus-centered-results="true"><div><p className={styles.gold}>THE POSSIBILITIES</p>
 <h3>Tour <span>Ideas & Inspiration</span></h3></div><p role="status" aria-live="polite">{filtered.length} of {tours.length} suggested journeys</p></div>
- <div className={styles.cards}>{filtered.map(t=><article key={t.id} className={styles.card}><DeferredDiv className={styles.cardPhoto} data-indus-deferred-bg="true" style={{"--indus-deferred-bg":"url('"+t.image+"')"} as React.CSSProperties}><span className={styles.cardBadge}>{t.style} tour</span><Link prefetch={false} href={t.href} aria-label={'Explore '+t.title} data-indus-image-click="true" style={{position:'absolute',inset:0,zIndex:3,cursor:'pointer',display:'block'}} /></DeferredDiv><div className={styles.cardBody}><p className={styles.meta}><MapPin size={14}/> {t.destination} <span>·</span> <CalendarDays size={14}/> {t.season}</p><h4>{t.title}</h4><p className={styles.cardDescription}>{t.description}</p><div className={styles.highlights}>{t.highlights.map(h=><span key={h}>{h}</span>)}</div><p className={styles.suggestion}><Clock3 size={15}/> Suggested planning length: {(durationLabels[t.duration]??"Confirm duration")}</p><div className={styles.cardFooter}><span>Price & dates on enquiry</span><Link href={t.href} aria-label={'Explore '+t.title}>Explore Tour<ArrowUpRight size={17}/></Link></div></div></article>)}</div>
+ <CardGrid>{filtered.map(t=><AdventureCard key={t.id} title={t.title} category="Tour" location={t.destination} summary={t.description} image={t.image} href={t.href} duration={durationLabels[t.duration]??t.duration} difficulty={t.style} action="Explore Tour"/>)}</CardGrid>
  {filtered.length===0&&<div className={styles.empty}><Compass size={27}/><h4>No matching example tours</h4><p>Try different filters or tell us about your ideal trip.</p><button onClick={clear}>Show All Tour Ideas</button><Link href="/journeys/custom">Request a custom tour <ArrowUpRight size={16}/></Link></div>}
  <p style={{fontSize:12,lineHeight:1.5,margin:"8px 0 0",color:"#526773",textAlign:"center"}}>Illustrative itineraries. Confirm departures, inclusions and pricing in writing before booking.</p>
  </>;

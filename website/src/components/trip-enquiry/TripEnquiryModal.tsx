@@ -97,6 +97,9 @@ export default function TripEnquiryModal() {
       for (const [kind, names] of Object.entries(destinations)) {
         if (names.some(name => name.toLowerCase() === trip.toLowerCase())) { activity = kind; break; }
       }
+      const kind = url.searchParams.get("kind");
+      const mapped: Record<string,string> = {trekking:"Trekking", expeditions:"Expeditions", climbing:"Climbing", journeys:"Tours"};
+      if (trip && kind && Object.hasOwn(mapped,kind)) activity=mapped[kind];
       setForm({ ...empty, activity, destination: trip });
       setNotice("");
       setStep(0);
@@ -133,7 +136,7 @@ export default function TripEnquiryModal() {
   };
 
   if (!mounted || !open) return null;
-  const options = destinations[form.activity] || [];
+  const options = [...new Set([...(destinations[form.activity] || []), ...(form.destination ? [form.destination] : [])])];
   const advance = () => { if (mobileForm.current?.reportValidity()) setStep(n => Math.min(3,n+1)); };
   const validContact = () => mobileForm.current?.reportValidity() === true;
   const stepNames = ["Choose your adventure", "Where and when?", "Travel preferences", "Review and contact"];

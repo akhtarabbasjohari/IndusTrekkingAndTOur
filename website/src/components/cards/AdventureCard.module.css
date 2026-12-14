@@ -1,0 +1,43 @@
+/* The sole layout contract for adventure listing cards. */
+.grid{--card-gap:24px;--card-columns:4;display:flex;flex-wrap:wrap;justify-content:center;align-items:stretch;gap:var(--card-gap);width:100%;min-width:0;}
+.grid>article{flex:0 0 calc((100% - (var(--card-columns) - 1)*var(--card-gap))/var(--card-columns));width:calc((100% - (var(--card-columns) - 1)*var(--card-gap))/var(--card-columns));min-width:0;box-sizing:border-box;}
+.card{position:relative;isolation:isolate;display:flex;flex-direction:column;overflow:hidden;border:1px solid #dce8e5;border-radius:14px;background:#fff;box-shadow:0 4px 14px rgba(8,31,45,.07);color:#12384b;cursor:pointer;transition:transform .25s,box-shadow .25s;}
+.photo{position:relative;aspect-ratio:16/9;overflow:hidden;background:#dce8e5;flex:none;}
+.photo img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .3s;}
+.category{position:absolute;top:10px;left:10px;max-width:calc(100% - 20px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border-radius:6px;padding:5px 8px;background:#102e3a;color:#fff;font-size:11px;font-weight:700;line-height:1.3;}
+.body{display:flex;flex-direction:column;flex:1;min-width:0;padding:16px;gap:8px;}
+.location{display:flex;align-items:center;gap:4px;font-size:12px;line-height:18px;height:18px;color:#087f76;min-width:0;}
+.location svg,.metrics svg,.action svg,.compare svg{flex-shrink:0;color:#087f76;}
+.location span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.title,.summary,.metrics strong{display:-webkit-box;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;}
+.title{font-size:18px;line-height:23px;height:46px;flex:none;-webkit-line-clamp:2;margin:0;color:#12384b;font-weight:700;}
+.summary{font-size:13px;line-height:19px;height:57px;flex:none;-webkit-line-clamp:3;margin:0;color:#526773;}
+.metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;border-block:1px solid #e4eeec;padding:10px 0;min-width:0;}
+.metrics>div{display:flex;gap:4px;align-items:flex-start;min-width:0;}
+.metrics>div>span{min-width:0;flex:1;}
+.metrics small{display:block;font-size:10px;line-height:13px;height:26px;overflow:hidden;color:#526773;}
+.metrics strong{font-size:12px;line-height:15px;height:30px;-webkit-line-clamp:2;color:#12384b;font-weight:650;}
+.action{display:flex;justify-content:space-between;align-items:center;gap:4px;margin-top:auto;height:40px;flex:none;color:#087f76;font-size:13px;line-height:16px;font-weight:700;text-decoration:none;}
+.action::after{content:"";position:absolute;inset:0;z-index:1;}
+.action:focus-visible{outline:none;}
+.card:has(.action:focus-visible){outline:3px solid #108b83;outline-offset:3px;}
+.compare{position:relative;z-index:2;display:flex;align-items:center;justify-content:center;gap:4px;border:1px solid #108b83;border-radius:7px;height:44px;flex:none;padding:5px;background:#edf7f5;color:#087f76;font-size:12px;line-height:15px;font-weight:650;cursor:pointer;}
+.compare[aria-pressed=true]{background:#087f76;color:white;}.compare[aria-pressed=true] svg{color:white;}.compare:disabled{opacity:.5;cursor:not-allowed;}.compare:focus-visible{outline:2px solid #108b83;outline-offset:2px;}
+@media(hover:hover){.card:hover{transform:translateY(-3px);box-shadow:0 8px 22px rgba(8,31,45,.12);}.card:hover .photo img{transform:scale(1.04);}}
+@media(max-width:1100px){.grid{--card-columns:3;--card-gap:16px;}.body{padding:14px;}}
+@media(max-width:767px){.grid{--card-columns:2;--card-gap:12px;}.card{border-radius:12px;}.body{padding:10px;gap:6px;}.category{top:6px;left:6px;font-size:10px;padding:4px 6px;}.location{font-size:11px;}.title{font-size:15px;line-height:19px;height:38px;}.summary{font-size:12px;line-height:17px;height:34px;-webkit-line-clamp:2;}.metrics{grid-template-columns:minmax(0,1fr);gap:4px;padding:7px 0;}.metrics>div{align-items:center;}.metrics>div>span{display:flex;align-items:center;gap:4px;}.metrics small{display:none;}.metrics strong{font-size:11px;line-height:14px;height:28px;display:-webkit-box;align-content:center;}.action{font-size:12px;height:44px;}.compare{font-size:11px;}.action svg{width:14px;}.compare svg{width:14px;}}
+@media(prefers-reduced-motion:reduce){.card,.photo img{transition:none;}.card:hover,.card:hover .photo img{transform:none;}}
+
+.grid>:not(article){flex:0 0 100%;min-width:0;}
+.action>span,.compare>span{min-width:0;overflow-wrap:anywhere;}
+
+/* Universal card cursor */
+.card,
+.card * {
+    cursor: pointer;
+}
+
+.card button:disabled,
+.card button:disabled * {
+    cursor: not-allowed;
+}

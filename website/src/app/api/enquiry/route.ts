@@ -51,8 +51,10 @@ export async function POST(req: Request) {
       const user = process.env.INDUS_SMTP_USER, pass = process.env.INDUS_SMTP_PASSWORD;
       const provider = claim.provider_cipher ? unseal(claim.provider_cipher) : { provider: 'gmail', sender: user || '', user: user || '', secret: pass || '', name: 'Indus Trekking & Tour' };
       const label = form.kind === 'contact' ? 'Contact enquiry' : form.kind === 'adventure' ? 'Adventure enquiry' : 'Trip plan request';
-      const branded = renderEnquiryEmail(form);
-      await deliver(provider, claim.recipients, 'Indus website — ' + label, branded.text, form.email, { html: branded.html, logoBase64, logoCid });
+      let template:{subject?:string;body?:string}|null=null;
+      try{template=await rpc(url,key,'indus_message_template_read',{p_token:token,p_kind:form.kind});}catch{/* Keep the established default email available. */}
+      const branded = renderEnquiryEmail(form,new Date(),typeof template?.body==='string'?template.body:undefined);
+      await deliver(provider, claim.recipients, (typeof template?.subject==='string'?template.subject:'Indus website — ' + label), branded.text, form.email, { html: branded.html, logoBase64, logoCid });
       state = 'accepted';
     } catch { console.warn('[INDUS enquiry] Stored; email provider acceptance not confirmed'); }
     try { await rpc(url, key, 'indus_business_email_result', { p_token: token, p_event: claim.event_id, p_status: state }); }

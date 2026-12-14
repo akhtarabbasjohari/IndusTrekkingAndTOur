@@ -5,7 +5,7 @@ import {siteOrigin} from '../../../lib/cms/site-origin';
 const hash=(s:string)=>createHash('sha256').update(s).digest('hex');
 const headers={'Cache-Control':'no-store','Referrer-Policy':'no-referrer'};
 const reply=(data:object,status=200)=>Response.json(data,{status,headers});
-async function rpc(name:string,body:object){const url=process.env.INDUS_SUPABASE_URL,key=process.env.INDUS_SUPABASE_PUBLISHABLE_KEY;if(!url||!key)throw Error('Unavailable');const r=await fetch(new URL('/rest/v1/rpc/'+name,url),{method:'POST',headers:{apikey:key,'Content-Type':'application/json'},body:JSON.stringify(body),cache:'no-store',signal:AbortSignal.timeout(5000)});if(!r.ok)throw Error('Unavailable');return r.json();}
+async function rpc(name:string,body:object){const url=process.env.INDUS_SUPABASE_URL,key=process.env.INDUS_SUPABASE_PUBLISHABLE_KEY;if(!url||!key)throw Error('Unavailable');const auth:Record<string,string>={apikey:key,'Content-Type':'application/json'};if(key.split('.').length===3)auth.Authorization='Bearer '+key;const r=await fetch(new URL('/rest/v1/rpc/'+name,url),{method:'POST',headers:auth,body:JSON.stringify(body),cache:'no-store',redirect:'error',signal:AbortSignal.timeout(5000)});if(!r.ok)throw Error('Unavailable');return r.json();}
 export async function POST(req:Request){
  if(!isAllowedOrigin(req))return reply({error:'Invalid origin'},403);
  try{
@@ -15,6 +15,7 @@ export async function POST(req:Request){
  if(typeof p.token!=='string'||! /^[a-f0-9]{64}$/.test(p.token))return reply({error:'Invalid link'},400);
  const ok=await rpc('indus_newsletter_choice',{p_hash:hash(p.token),p_action:p.action});return ok===true?reply({ok:true}):reply({error:'Invalid or expired link. Please subscribe again.'},400);
  }
+ if(p?.action!==undefined&&p.action!=='subscribe')return reply({error:'Invalid action'},400);
  const email=typeof p?.email==='string'?p.email.trim().toLowerCase():'';if(!validEmail(email)||p?.consent!==true)return reply({error:'Enter a valid email and agree to receive newsletters.'},400);
  const origin=siteOrigin(process.env.INDUS_SITE_URL)|| (process.env.NODE_ENV!=='production'?new URL(req.url):undefined);const secret=process.env.INDUS_EMAIL_SERVICE_TOKEN;if(!origin||!secret)return reply({error:'Subscription temporarily unavailable.'},503);
  const token=randomBytes(32).toString('hex');const claim=await rpc('indus_newsletter_request',{p_token:secret,p_email:email,p_hash:hash(token)});

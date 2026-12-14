@@ -12,7 +12,7 @@ type FormData = { name: string; email: string; phone: string; country: string; c
 const blank: FormData = { name: "", email: "", phone: "", country: "", category: "General question", message: "", consent: false };
 const categories = ["General question", "Expeditions", "Trekking", "Climbing", "Tours", "Custom adventure", "Existing booking enquiry"];
 
-export default function ContactPageContent({pageCopy={},contactDetails}:{pageCopy?:Record<string,string>;contactDetails?:{email?:string;phone?:string;address?:string;whatsapp?:string}}={}) {
+export default function ContactPageContent({pageCopy={},contactDetails,formSettings}:{pageCopy?:Record<string,string>;contactDetails?:{email?:string;phone?:string;address?:string;whatsapp?:string};formSettings?:{visible:boolean;title?:string;description?:string}}={}) {
  const originalCopy:Record<string,string>={"lETSTALK":"LET'S TALK","weReHereFor":"We're here for","yourJourney":"your journey.","needAdviceOnAnAdventureDestination":"Need advice on an adventure, destination or itinerary? Choose the contact option that works best for you.","email":"Email","phone":"Phone","whatsApp":"WhatsApp","chatWithOurTeam":"Chat with our team","office":"Office","responseTimesDependOnTeamAvailability":"Response times depend on team availability. We'll confirm details when you get in touch.","planACustomAdventure":"Plan a Custom Adventure","sENDANENQUIRY":"SEND AN ENQUIRY","sendUsA":"Send Us a","message":"Message","fullName":"Full name *","emailAddress":"Email address *","phoneWhatsApp":"Phone / WhatsApp","country":"Country","iMInterestedIn":"I'm interested in","yourMessage":"Your message *","preferAQuickConversation":"Prefer a quick conversation?","discussYourRouteTravelDatesAnd":"Discuss your route, travel dates and requirements with the team through an official contact channel.","chatOnWhatsApp":"Chat on WhatsApp","fINDUS":"FIND US","our":"Our","location":"Location","seeOurOfficeLocationWhenThe":"See our office location when the verified address is available.","openLocationInGoogleMaps":"Open location in Google Maps","officeMapWillAppearHere":"Office map will appear here","addTheVerifiedAddressTo":"Add the verified address to","srcComponentsFooterFooterConfigJson":"src/components/footer/footer.config.json","toActivateTheLocationMap":"to activate the location map."};
  const copy=(key:string)=>pageCopy[key]??originalCopy[key]??"";
 
@@ -66,11 +66,11 @@ export default function ContactPageContent({pageCopy={},contactDetails}:{pageCop
         <div className={styles.smallNote}><Clock3 size={17}/><span>{copy("responseTimesDependOnTeamAvailability")}</span></div>
         <Link className={styles.outlineLink} href="/journeys/custom">{copy("planACustomAdventure")} <ArrowUpRight size={17}/></Link>
       </aside>
-      <section className={styles.formCard} aria-labelledby="indus-contact-form-title" data-indus-clean-section="true">
+      {formSettings?.visible!==false&&<section className={styles.formCard} aria-labelledby="indus-contact-form-title" data-indus-clean-section="true">
         
         <span className={styles.eyebrow}>{copy("sENDANENQUIRY")}</span>
-<h2 id="indus-contact-form-title" data-indus-clean-heading="true" data-indus-centered-title="true">{copy("sendUsA")} <span>{copy("message")}</span></h2>
-        <p className={styles.muted}>Tell us what you have in mind. Required fields are marked with *.</p>
+<h2 id="indus-contact-form-title" data-indus-clean-heading="true" data-indus-centered-title="true">{formSettings?.title??<>{copy("sendUsA")} <span>{copy("message")}</span></>}</h2>
+        <p className={styles.muted}>{formSettings?.description||"Tell us what you have in mind. Required fields are marked with *."}</p>
         <form onSubmit={submit} className={styles.form}>
           <div className={styles.formGrid}>
             <label>{copy("fullName")}<input required autoComplete="name" maxLength={120} value={values.name} placeholder="Your full name" onChange={event => update("name", event.target.value)}/></label>
@@ -86,7 +86,7 @@ export default function ContactPageContent({pageCopy={},contactDetails}:{pageCop
           {notice && <p role="status" className={styles.notice}>{notice}</p>}
           <p className={styles.deliveryNote}>Your enquiry will be emailed directly to our team.</p>
         </form>
-      </section>
+      </section>}
     </div>
     <section className={styles.whatsapp} aria-label="WhatsApp contact option">
       <MessageCircle size={25} aria-hidden="true"/>

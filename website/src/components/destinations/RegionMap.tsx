@@ -1,14 +1,15 @@
  'use client';
-import {useEffect,useRef,useState} from 'react';
+import {useEffect,useMemo,useRef,useState} from 'react';
 import type {PointerEvent as ReactPointerEvent} from 'react';
 import {MapPin} from 'lucide-react';
 import styles from './RegionMap.module.css';
 import destinationStyles from './destinations.module.css';
 import locations from './region-locations.json';
 type XY=[number,number];
-type Destination={id:string;name:string};
-const coords:Record<string,{lat:number;lng:number;landmark:string;source:string}>=locations;
-const points:XY[]=Object.values(coords).map(c=>[c.lng,c.lat]);
+import {geographicCoordinates} from '@/lib/cms/public-contract';
+type Destination={id:string;name:string;lat?:number;lng?:number};
+const defaultCoords:Record<string,{lat:number;lng:number;landmark:string;source:string}>=locations;
+
 const TILE=256,MAX_Z=15,MIN_Z=4;
 const OUTLINE:XY[]=[[60, 167], [101, 132], [141, 146], [176, 102], [216, 121], [248, 64], [297, 91], [336, 41], [381, 78], [413, 51], [451, 92], [494, 110], [550, 174], [534, 222], [588, 252], [549, 306], [503, 303], [472, 348], [419, 325], [386, 378], [326, 345], [274, 369], [236, 325], [184, 336], [155, 290], [99, 279], [72, 234], [36, 211]];
 function insideShape(x:number,y:number,w:number,h:number){const px=x*640/w,py=y*440/h;let inside=false;for(let i=0,j=OUTLINE.length-1;i<OUTLINE.length;j=i++){const [a,b]=OUTLINE[i],[c,d]=OUTLINE[j];if((b>py)!==(d>py)&&px<(c-a)*(py-b)/(d-b)+a)inside=!inside;}return inside;}
@@ -24,6 +25,8 @@ function fit(points:XY[],width:number,height:number):View{
  return {center:[(minX+maxX)/2,(minY+maxY)/2],zoom:clamp(z,MIN_Z,points.length===1?12:MAX_Z)};
 }
 export default function RegionMap({destinations,active,onSelect}:{destinations:Destination[];active:string;onSelect:(id:string)=>void}){
+ const coords=useMemo(()=>Object.fromEntries(destinations.flatMap(d=>{const custom=geographicCoordinates(d.lat,d.lng);const c=custom?{...custom,landmark:d.name}:defaultCoords[d.id];return c?[[d.id,c] as const]:[];})),[destinations]);
+ const points=useMemo<XY[]>(()=>Object.values(coords).map(c=>[c.lng,c.lat]),[coords]);
  const [ready,setReady]=useState(false),[size,setSize]=useState({w:640,h:440}),[view,setView]=useState<View>(()=>fit(points,640,440)),[tileFailed,setTileFailed]=useState(false);
  const wrapper=useRef<HTMLDivElement>(null),viewport=useRef<HTMLDivElement>(null);
  const pointers=useRef(new Map<number,XY>());

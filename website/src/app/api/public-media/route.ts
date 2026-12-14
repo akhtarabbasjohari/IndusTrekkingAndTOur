@@ -17,7 +17,7 @@ export async function GET(request: Request) {
     const chunks:Uint8Array[]=[];let size=0;for(;;){const {done,value}=await reader.read();if(done)break;size+=value.byteLength;if(size>1024*1024){await reader.cancel();return new Response(null,{status:502,headers});}chunks.push(value);}const bytes=new ArrayBuffer(size);const view=new Uint8Array(bytes);let offset=0;for(const chunk of chunks){view.set(chunk,offset);offset+=chunk.byteLength;}
     if (bytes.byteLength < 16 || bytes.byteLength > 1024*1024) return new Response(null,{status:502,headers});
     const b = new Uint8Array(bytes);
-    if (String.fromCharCode(...b.slice(0,4)) !== 'RIFF' || String.fromCharCode(...b.slice(8,12)) !== 'WEBP') return new Response(null,{status:502,headers});
+    if (String.fromCharCode(...b.slice(0,4)) !== 'RIFF' || String.fromCharCode(...b.slice(8,12)) !== 'WEBP' || new DataView(bytes).getUint32(4,true)+8!==bytes.byteLength) return new Response(null,{status:502,headers});
     return new Response(bytes,{headers:{...headers,'Content-Type':'image/webp'}});
   } catch {return new Response(null,{status:502,headers});}
 }

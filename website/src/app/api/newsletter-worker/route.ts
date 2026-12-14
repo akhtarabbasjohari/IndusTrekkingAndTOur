@@ -10,7 +10,7 @@ export async function POST(req:Request){
  // Never send subscribers links pointing to localhost or a temporary development origin.
  if(!origin)return reply({error:'Approved public site URL required'},503);
  const url=process.env.INDUS_SUPABASE_URL,key=process.env.INDUS_SUPABASE_PUBLISHABLE_KEY;if(!url||!key)return reply({error:'Missing database configuration'},503);
- async function rpc(action:string,data:object){const r=await fetch(new URL('/rest/v1/rpc/indus_campaign_worker',url),{method:'POST',headers:{apikey:key!,'Content-Type':'application/json'},body:JSON.stringify({p_token:secret,p_action:action,p_data:data}),cache:'no-store',signal:AbortSignal.timeout(10000),redirect:'error'});if(!r.ok)throw Error('Database unavailable');return r.json();}
+ async function rpc(action:string,data:object){const auth:Record<string,string>={apikey:key!,'Content-Type':'application/json'};if(key!.split('.').length===3)auth.Authorization='Bearer '+key;const r=await fetch(new URL('/rest/v1/rpc/indus_campaign_worker',url),{method:'POST',headers:auth,body:JSON.stringify({p_token:secret,p_action:action,p_data:data}),cache:'no-store',signal:AbortSignal.timeout(10000),redirect:'error'});if(!r.ok)throw Error('Database unavailable');return r.json();}
  try{
  const token=randomBytes(32).toString('hex');const d=await rpc('claim',{hash:createHash('sha256').update(token).digest('hex')});
  if(!d.id)return reply({state:d.limited?'daily_limit':d.busy?'busy':'idle'});

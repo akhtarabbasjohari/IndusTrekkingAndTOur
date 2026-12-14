@@ -1,3 +1,5 @@
+import {readPublished} from "@/lib/cms/content";
+import {asRows,asObject,socialUrl} from "@/lib/cms/public-contract";
 import { editablePage } from "@/lib/cms/editable-page";
 import {publishedMetadata} from "@/lib/indus-published";
 import type { Metadata } from 'next';
@@ -52,19 +54,19 @@ const preparation = [
  {title:copy("travelToNorthernPakistan"),desc:copy("someJourneysInvolveDomesticFlightsOr")},
  {title:copy("meetYourTravelTeam"),desc:copy("askForTheVerifiedMeetingPoint")},
 ];
-const seasons = [
+const defaultSeasons = [
  {title:copy("spring"),time:copy("marchMay"),text:copy("blossomViewingCulturalTripsAndSelected")},
  {title:copy("summer"),time:copy("juneAugust"),text:copy("aCommonPlanningWindowForMany")},
  {title:copy("autumn"),time:copy("septemberNovember"),text:copy("valleyPhotographyAndSomeLowerAltitude")},
  {title:copy("winter"),time:copy("decemberFebruary"),text:copy("selectedWinterTravelOnlyColdSnow")},
 ];
-const practical = [
+const defaultPractical = [
  {icon:Wallet,title:copy("moneyPayments"),text:copy("theLocalCurrencyIsThePakistani")},
  {icon:Wifi,title:copy("mobileInternet"),text:copy("coverageChargingAndConnectivityMayBe")},
  {icon:Users,title:copy("localCustomsLanguage"),text:copy("respectLocalTraditionsAndAskBefore")},
  {icon:Compass,title:copy("responsibleTravel"),text:copy("minimizeWasteRespectProtectedAreasFollow")},
 ];
-const resources = [
+const defaultResources = [
  {name:copy("pakistanOnlineVisaSystem"),url:'https://visa.nadra.gov.pk/',tag:copy("officialVisaPortal2"),desc:copy("checkApplicationProcessesAndTheVisa")},
  {name:copy("pakistanImmigrationPassports"),url:'https://www.dgip.gov.pk/',tag:copy("governmentSource"),desc:copy("officialImmigrationAndPassportInformationVerify")},
  {name:copy("gilgitBaltistanTourismRegulations"),url:'https://dtsgb.gog.pk/regulations',tag:copy("regionalAuthority"),desc:copy("reviewTourismActivityAndPermissionRequirements")},
@@ -72,7 +74,7 @@ const resources = [
  {name:copy("cdcAltitudeAltitudeIllness"),url:'https://www.cdc.gov/yellow-book/hcp/environmental-hazards-risks/high-altitude-travel-and-altitude-illness.html',tag:copy("medicalGuidance"),desc:copy("evidenceBasedInformationAboutAcclimatizationAltitude")},
  {name:copy("ukForeignTravelAdvicePakistan"),url:'https://www.gov.uk/foreign-travel-advice/pakistan',tag:copy("travelAdvisoryExample"),desc:copy("checkUpToDateRiskAnd")},
 ];
-const faqs = [
+const defaultFaqs = [
  [copy("willMyTouristVisaCoverA"),copy("doNotAssumeThatAGeneral")],
  [copy("howEarlyShouldIOrganizeVisas"),copy("startPlanningWellBeforeDepartureProcessing")],
  [copy("canFitnessPreventAltitudeIllness"),copy("noVeryFitPeopleCanExperience")],
@@ -81,6 +83,14 @@ const faqs = [
  [copy("areAirportPickupHotelAccommodationAnd"),copy("itDependsOnTheSpecificTrip")],
 ];
 
+const travel=await readPublished('travel');
+const getRows=(key:string)=>travel[key]?.visible===false?[]:asRows(travel[key]?.items);
+const stringField=(p:Record<string,unknown>|undefined,k:string)=>typeof p?.[k]==='string'&&String(p[k]).trim()?String(p[k]):undefined;
+const seasons=getRows('travel/seasons')?.flatMap(item=>{const p=asObject(item),title=stringField(p,'title'),time=stringField(p,'time'),text=stringField(p,'text');return title&&time&&text?[{title,time,text}]:[];})??defaultSeasons;
+const icons={Wallet,Wifi,Users,Compass};
+const practical=getRows('travel/practical')?.flatMap(item=>{const p=asObject(item),title=stringField(p,'title'),text=stringField(p,'text'),icon=stringField(p,'icon') as keyof typeof icons|undefined;return title&&text?[{title,text,icon:icon&&Object.hasOwn(icons,icon)?icons[icon]:Compass}]:[];})??defaultPractical;
+const resources=getRows('travel/resources')?.flatMap(item=>{const p=asObject(item),name=stringField(p,'name'),url=socialUrl(p?.url),tag=stringField(p,'tag'),desc=stringField(p,'desc');return name&&url&&tag&&desc?[{name,url,tag,desc}]:[];})??defaultResources;
+const faqs=getRows('travel/faqs')?.flatMap(item=>{const p=asObject(item),q=Array.isArray(item)?item[0]:p?.q,a=Array.isArray(item)?item[1]:p?.a;return typeof q==='string'&&q.trim()&&typeof a==='string'&&a.trim()?[[q,a]]:[];})??defaultFaqs;
 return <>
  <Header />
  <main id="main-content" className={styles.page}>
@@ -112,11 +122,11 @@ return <>
   </div></div></section>
   <section id="insurance" className={styles.sectionAlt}><div className={styles.wrap}><div className={styles.heading} data-indus-centered-header="true"><p className={styles.eyebrow}>{copy("05ImportantCoverage")}</p><h2 data-indus-centered-title="true">{copy("travelInsurance")} <span>{copy("emergencyPlanning")}</span></h2><p>{copy("donTAssumeEveryPolicyCovers")}</p></div><div className={styles.insuranceGrid}>{insurance.map((x,i)=><div className={styles.insuranceItem} key={x}><span>{String(i+1).padStart(2,'0')}</span><p>{x}</p><CheckCircle2 size={20}/></div>)}</div><div className={styles.notice}><AlertTriangle size={21}/><p><strong>{copy("emergencyServicesAreNotGuaranteed")}</strong> {copy("rescueAndHelicopterEvacuationMayBe")}</p></div></div></section>
   <section id="arrival" className={styles.section}><div className={styles.wrap}><div className={styles.heading} data-indus-centered-header="true"><p className={styles.eyebrow}>{copy("06TravelLogistics")}</p><h2 data-indus-centered-title="true">{copy("gettingToPakistan")} <span>{copy("beyond")}</span></h2><p>{copy("fromInternationalFlightsToRemoteMountain")}</p></div><div className={styles.threeGrid}>{preparation.map((p,i)=><article className={styles.infoCard} key={p.title}><div className={styles.iconDisc}>{i===0?<Plane/>:i===1?<MapPin/>:<Users/>}</div><span className={styles.micro}>{copy("step")} {i+1}</span><h3>{p.title}</h3><p>{p.desc}</p></article>)}</div></div></section>
-  <section id="seasons" className={styles.sectionAlt}><div className={styles.wrap}><div className={styles.heading} data-indus-centered-header="true"><p className={styles.eyebrow}>{copy("07SeasonalPlanning")}</p><h2 data-indus-centered-title="true">{copy("chooseTheRight")} <span>{copy("travelSeason")}</span></h2><p>{copy("generalSeasonalGuidanceNotAPromise")}</p></div><div className={styles.fourGrid}>{seasons.map((s,i)=><article className={styles.seasonCard} key={s.title}><div className={styles.seasonPhoto} style={{backgroundImage:`linear-gradient(0deg,rgba(4,27,40,.8),rgba(4,27,40,0)),url('${i%2===0?'/images/adventure-types/indus-expeditions.jpg':'/images/adventure-types/indus-trekking.jpg'}')`}}><span>{s.time}</span></div><div className={styles.seasonCopy}><h3>{s.title}</h3><p>{s.text}</p></div></article>)}</div></div></section>
-  <section id="practical" className={styles.section}><div className={styles.wrap}><div className={styles.heading} data-indus-centered-header="true"><p className={styles.eyebrow}>{copy("08OnTheGround")}</p><h2 data-indus-centered-title="true">{copy("practicalTipsFor")} <span>{copy("travelingInPakistan")}</span></h2></div><div className={styles.twoGrid}>{practical.map(x=><article className={styles.infoCard} key={x.title}><div className={styles.iconDisc}><x.icon/></div><h3>{x.title}</h3><p>{x.text}</p></article>)}</div></div></section>
+  {travel["travel/seasons"]?.visible!==false&&<section id="seasons" className={styles.sectionAlt}><div className={styles.wrap}><div className={styles.heading} data-indus-centered-header="true"><p className={styles.eyebrow}>{copy("07SeasonalPlanning")}</p><h2 data-indus-centered-title="true">{copy("chooseTheRight")} <span>{copy("travelSeason")}</span></h2><p>{copy("generalSeasonalGuidanceNotAPromise")}</p></div><div className={styles.fourGrid}>{seasons.map((s,i)=><article className={styles.seasonCard} key={s.title}><div className={styles.seasonPhoto} style={{backgroundImage:`linear-gradient(0deg,rgba(4,27,40,.8),rgba(4,27,40,0)),url('${i%2===0?'/images/adventure-types/indus-expeditions.jpg':'/images/adventure-types/indus-trekking.jpg'}')`}}><span>{s.time}</span></div><div className={styles.seasonCopy}><h3>{s.title}</h3><p>{s.text}</p></div></article>)}</div></div></section>}
+  {travel["travel/practical"]?.visible!==false&&<section id="practical" className={styles.section}><div className={styles.wrap}><div className={styles.heading} data-indus-centered-header="true"><p className={styles.eyebrow}>{copy("08OnTheGround")}</p><h2 data-indus-centered-title="true">{copy("practicalTipsFor")} <span>{copy("travelingInPakistan")}</span></h2></div><div className={styles.twoGrid}>{practical.map(x=><article className={styles.infoCard} key={x.title}><div className={styles.iconDisc}><x.icon/></div><h3>{x.title}</h3><p>{x.text}</p></article>)}</div></div></section>}
   <section id="planning-checklist" className={styles.sectionAlt}><div className={styles.wrap}><div className={styles.heading} data-indus-centered-header="true"><p className={styles.eyebrow}>{copy("09PersonalPreparation")}</p><h2 data-indus-centered-title="true">{copy("yourPrivate")} <span>{copy("travelChecklist")}</span></h2><p>{copy("trackTheEssentialsWithoutUploadingDocuments")}</p></div><TravelTools preparationOnly/></div></section>
-  <section id="official-resources" className={styles.section}><div className={styles.wrap}><div className={styles.heading} data-indus-centered-header="true"><p className={styles.eyebrow}>{copy("10TrustworthyInformation")}</p><h2 data-indus-centered-title="true">{copy("officialSources")} <span>{copy("furtherReading")}</span></h2><p>{copy("rulesAndAdvisoriesChangeOpenThese")}</p></div><div className={styles.resources}>{resources.map(x=><a href={x.url} key={x.url} target="_blank" rel="noopener noreferrer" className={styles.resourceCard}><span className={styles.resourceTag}>{x.tag}</span><h3>{x.name} <ExternalLink size={15}/></h3><p>{x.desc}</p></a>)}</div><p className={styles.sourceNote}><Clock3 size={16}/> {copy("theseLinksAreProvidedForIndependent")}</p></div></section>
-  <section id="essentials-faq" className={styles.sectionAlt} data-indus-clean-section="true"><div className={styles.wrap}><div className={styles.heading} data-indus-clean-header="true" data-indus-centered-header="true"><p className={styles.eyebrow}>{copy("11CommonQuestions")}</p><h2 data-indus-clean-heading="true" data-indus-centered-title="true">{copy("travelEssentials2")} <span>{copy("faqs")}</span></h2></div><div className={styles.faqList}>{faqs.map(x=><details key={x[0]} className={styles.faq}><summary>{x[0]}<span aria-hidden="true">+</span></summary><p>{x[1]}</p></details>)}</div><div className={styles.centerLink}><Link href={copy("faq")} className={styles.textLink}>{copy("exploreAllFrequentlyAskedQuestions")} <ArrowUpRight size={16}/></Link></div></div></section>
+  {travel["travel/resources"]?.visible!==false&&<section id="official-resources" className={styles.section}><div className={styles.wrap}><div className={styles.heading} data-indus-centered-header="true"><p className={styles.eyebrow}>{copy("10TrustworthyInformation")}</p><h2 data-indus-centered-title="true">{copy("officialSources")} <span>{copy("furtherReading")}</span></h2><p>{copy("rulesAndAdvisoriesChangeOpenThese")}</p></div><div className={styles.resources}>{resources.map(x=><a href={x.url} key={x.url} target="_blank" rel="noopener noreferrer" className={styles.resourceCard}><span className={styles.resourceTag}>{x.tag}</span><h3>{x.name} <ExternalLink size={15}/></h3><p>{x.desc}</p></a>)}</div><p className={styles.sourceNote}><Clock3 size={16}/> {copy("theseLinksAreProvidedForIndependent")}</p></div></section>}
+  {travel["travel/faqs"]?.visible!==false&&<section id="essentials-faq" className={styles.sectionAlt} data-indus-clean-section="true"><div className={styles.wrap}><div className={styles.heading} data-indus-clean-header="true" data-indus-centered-header="true"><p className={styles.eyebrow}>{copy("11CommonQuestions")}</p><h2 data-indus-clean-heading="true" data-indus-centered-title="true">{copy("travelEssentials2")} <span>{copy("faqs")}</span></h2></div><div className={styles.faqList}>{faqs.map(x=><details key={x[0]} className={styles.faq}><summary>{x[0]}<span aria-hidden="true">+</span></summary><p>{x[1]}</p></details>)}</div><div className={styles.centerLink}><Link href={copy("faq")} className={styles.textLink}>{copy("exploreAllFrequentlyAskedQuestions")} <ArrowUpRight size={16}/></Link></div></div></section>}
   <section className={styles.finalSection} data-indus-clean-section="true"><div className={styles.wrap}><div className={styles.finalCta}><p className={styles.gold}>{copy("yourJourneyStartsWithPreparation")}</p>
 <h2 data-indus-clean-heading="true" data-indus-centered-title="true">{copy("readyToExplore")} <span>{copy("pakistan")}</span></h2><p>{copy("tellUsYourInterestsDatesGroup")}</p><div className={styles.heroActions} data-indus-section-actions="true"><Link href={copy("journeysCustom2")} className={styles.primary} data-indus-section-cta="true">{copy("planYourAdventure")} <ArrowUpRight size={17}/></Link><Link href={copy("contact")} className={styles.ghost} data-indus-section-cta="true">{copy("contactOurTeam")} <ArrowUpRight size={17}/></Link></div></div></div></section>
  </main>

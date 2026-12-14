@@ -18,6 +18,9 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
+  verification: {
+    google: "siN1TLDZV_Ue_hdYduDTEXBuxHT0Hdmyw4oAL4OX0mo",
+  },
   metadataBase: siteOrigin() ?? new URL("http://localhost:3000"),
   icons: { icon: { url: "/indus-company-favicon.png", type: "image/png" } },
   title: "Indus Trekking & Tour | Explore Pakistan",

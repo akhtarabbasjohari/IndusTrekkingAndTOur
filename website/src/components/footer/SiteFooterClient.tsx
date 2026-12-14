@@ -55,7 +55,7 @@ const originalColumns = [
       },
       {
         "label": "Snow Lake - Hispar La",
-        "href": "/trekking/snow-lake-hispar-la-trek",
+        "href": "/destinations/trekking/snow-lake-hispar-la-trek",
         "ready": true
       },
       {

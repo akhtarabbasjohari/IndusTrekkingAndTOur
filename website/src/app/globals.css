@@ -634,3 +634,107 @@ html[data-indus-background-tab] .indus-glass-shine{animation-play-state:paused!i
 @media (max-width: 767px) {
   :root { --indus-content-gutter: 14px; }
 }
+
+/* INDUS compact desktop header */
+@media (min-width:1024px) {
+  .indus-header > .indus-inner {
+    gap:12px;
+  }
+
+  .indus-header nav[aria-label="Main navigation"] {
+    flex:0 1 auto;
+    gap:3px;
+  }
+
+  .indus-header nav[aria-label="Main navigation"] > div {
+    flex-shrink:0;
+  }
+
+  .desktop.indus-navLink {
+    font-size:11px;
+    padding-inline:5px;
+    gap:3px;
+    white-space:nowrap;
+  }
+}
+
+@media (min-width:1024px) and (max-width:1399px) {
+  .indus-header > .indus-inner {
+    gap:8px;
+    min-height:78px;
+    padding-block:10px;
+  }
+
+  .indus-header .indus-brand {
+    gap:8px;
+  }
+
+  .indus-header .indus-brandCircle {
+    width:56px;
+    height:56px;
+    min-width:56px;
+    padding:7px;
+  }
+
+  .indus-header .indus-brand > div > span:first-child {
+    font-size:12px;
+  }
+
+  .indus-header .indus-brand > div > span:last-child {
+    font-size:6px;
+    letter-spacing:.5px;
+    margin-top:5px;
+  }
+
+  .indus-header nav[aria-label="Main navigation"] {
+    gap:2px;
+  }
+
+  .desktop.indus-navLink {
+    padding-inline:4px;
+  }
+
+
+  .indus-header .indus-inner > a[href="/journeys/custom"] {
+    padding-inline:9px;
+    gap:5px;
+    flex-shrink:0;
+  }
+}
+
+/* Destinations: text-only shine, with normal navigation spacing. */
+.desktop.indus-navLink.destination,
+.mobile.indus-mobileLink.mobileDestination {
+ color:#eef5f7;
+ background:transparent;
+ box-shadow:none;
+}
+.desktop.indus-navLink.destination::after { display:none; }
+.mobile.indus-mobileLink.mobileDestination.mobileActive { padding-left:4px; }
+.destinationText { color:#eef5f7; }
+@supports ((background-clip:text) or (-webkit-background-clip:text)) {
+ .destinationText {
+  background-image:linear-gradient(105deg,#eef5f7 35%,#2dd4bf 50%,#eef5f7 65%);
+  background-size:250% 100%;
+  background-position:100% 0;
+  background-clip:text;
+  -webkit-background-clip:text;
+  color:transparent;
+  animation:destinationShine 4s ease-in-out infinite;
+ }
+}
+@keyframes destinationShine {
+ 0%,20% { background-position:100% 0; }
+ 70%,100% { background-position:0% 0; }
+}
+.desktop.indus-navLink.destination:hover .destinationText,
+.mobile.indus-mobileLink.mobileDestination:hover .destinationText,
+.destination:focus-visible .destinationText,
+.mobileDestination:focus-visible .destinationText { color:#65e9da; animation:none; }
+.destination:focus-visible,.mobileDestination:focus-visible { outline:2px solid #2dd4bf; outline-offset:2px; }
+@media(prefers-reduced-motion:reduce) {
+ .destinationText { animation:none; background:none; color:#eef5f7; }
+}
+@media(forced-colors:active) {
+ .destinationText { animation:none; background:none; color:LinkText; }
+}

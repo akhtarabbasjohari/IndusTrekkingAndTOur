@@ -21,7 +21,7 @@ import GuestReviews from "@/components/guest-reviews/GuestReviews";
 
 export async function generateMetadata() { return publishedMetadata('seo/page/', {}); }
 export default async function Home() {
-  const [all,footer,metadata]=await Promise.all([publishedHomepage(),readPublished("footer"),generateMetadata()]);
+  const [all,footer,metadata,catalogue]=await Promise.all([publishedHomepage(),readPublished("footer"),generateMetadata(),getPublishedCatalogue()]);
   const origin=siteOrigin();
   const schema=origin&&schemaEligible(metadata,"/",origin)?homepageSchema(origin,publishedImage(publicBrand(footer).image)??"/images/indus-trekking-logo-header.png"):undefined;
   const sections:Partial<Record<HomeKey,Fields>>={Hero:all['homepage/section/hero'],TrustSection:all['homepage/section/trust'],AdventureTypes:all['homepage/section/types'],AdventureResults:all['homepage/section/results'],TeamSection:all['homepage/section/team'],GallerySection:all['homepage/section/gallery'],TravelerExperiences:all['homepage/section/stories'],TravelGuides:all['homepage/section/guides']};
@@ -33,7 +33,7 @@ export default async function Home() {
       <Header />
       <JsonLd data={schema}/>
       <main id="main-content" className="block w-full min-w-0 m-0 p-0 text-left overflow-x-clip indus-home-sections">
-        <Hero catalog={(await getPublishedCatalogue()).map(cardEntry)} content={hero} sectionOrder={order(all['homepage/layout'],sections)} results={sections.AdventureResults} slots={{ TrustSection: <TrustSection content={sections.TrustSection}/>, AdventureTypes: <AdventureTypes content={sections.AdventureTypes}/>, TeamSection: <TeamSection content={sections.TeamSection}/>, GallerySection: <GallerySection content={sections.GallerySection}/>, TravelerExperiences: <TravelerExperiences content={sections.TravelerExperiences}/>, TravelGuides: <TravelGuides content={sections.TravelGuides}/>, GuestReviews: <GuestReviews reviews={reviews.map(([key,r])=>({id:key,name:str(r.title),description:str(r.description),country:str(r.country),image:publishedGuestReviewImage(r.image),rating:Math.max(0,Math.min(5,Math.floor(Number(r.rating)||0)))}))}/> }} />
+        <Hero catalog={catalogue.map(cardEntry)} content={hero} sectionOrder={order(all['homepage/layout'],sections)} results={sections.AdventureResults} slots={{ TrustSection: <TrustSection content={sections.TrustSection}/>, AdventureTypes: <AdventureTypes content={sections.AdventureTypes}/>, TeamSection: <TeamSection content={sections.TeamSection}/>, GallerySection: <GallerySection content={sections.GallerySection}/>, TravelerExperiences: <TravelerExperiences content={sections.TravelerExperiences}/>, TravelGuides: <TravelGuides content={sections.TravelGuides}/>, GuestReviews: <GuestReviews reviews={reviews.map(([key,r])=>({id:key,name:str(r.title),description:str(r.description),country:str(r.country),image:publishedGuestReviewImage(r.image),rating:Math.max(0,Math.min(5,Math.floor(Number(r.rating)||0)))}))}/> }} />
 </main>
       <SiteFooter />
     </>

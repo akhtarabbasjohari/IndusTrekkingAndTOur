@@ -2,6 +2,7 @@
 import Link from 'next/link';
 import {useEffect,useRef,useState,type CSSProperties,type ComponentPropsWithoutRef} from 'react';
 import imageManifest from '@/content/indus-image-manifest.json';
+import {observeNearViewport} from './near-viewport';
 type DeferredProps = {'data-indus-deferred-bg'?: string; style?: CSSProperties};
 type BackgroundStyle = CSSProperties & {'--indus-deferred-bg'?: string};
 const manifest=imageManifest as unknown as Record<string,{variants:{url:string;width:number}[]}>;
@@ -13,9 +14,7 @@ function useDeferred<T extends HTMLElement>(props:DeferredProps){
  useEffect(()=>{
   const el=ref.current;if(!el||!enabled)return;
   const activate=()=>{if(!el.getClientRects().length)return;setCssValue(getComputedStyle(el).getPropertyValue('--indus-deferred-bg'));setWidth(Math.max(1,el.getBoundingClientRect().width)*Math.min(window.devicePixelRatio||1,2));};
-  if(typeof IntersectionObserver==='undefined'){activate();return;}
-  const observer=new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting)&&el.getClientRects().length){activate();observer.disconnect();}},{rootMargin:'250px 0px'});
-  observer.observe(el);return()=>observer.disconnect();
+  return observeNearViewport(el,activate);
  },[enabled]);
  const ready=enabled&&width>0;
  const value=(props.style as BackgroundStyle|undefined)?.['--indus-deferred-bg']||cssValue;

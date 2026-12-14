@@ -80,9 +80,9 @@ export default function DestinationCatalog(
   [fixedKind,all]
  );
 
- const regions=Array.from(new Set(pool.map(t=>t.region))).sort();
- const levels=Array.from(new Set(pool.map(t=>t.level))).sort();
- const seasons=Array.from(new Set(pool.map(t=>t.season))).sort();
+ const regions=useMemo(()=>Array.from(new Set(pool.map(t=>t.region))).sort(),[pool]);
+ const levels=useMemo(()=>Array.from(new Set(pool.map(t=>t.level))).sort(),[pool]);
+ const seasons=useMemo(()=>Array.from(new Set(pool.map(t=>t.season))).sort(),[pool]);
 
  const results=useMemo(()=>{
   const filtered=pool.filter(trip=>{

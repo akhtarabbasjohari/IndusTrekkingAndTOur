@@ -2,11 +2,13 @@
 import Link from "next/link";
 import { ArrowUpRight, CalendarDays, Gauge, MapPin, Scale, CheckCircle2 } from "lucide-react";
 import { responsiveImageProps } from "@/lib/indus-responsive-images";
+import { useNearImage } from "@/components/performance/useNearImage";
 import styles from "./AdventureCard.module.css";
-import type { ReactNode } from "react";
+import { Children, createContext, useContext, type ReactNode } from "react";
+const EarlyCardImage = createContext(false);
 
 export function CardGrid({children,live=false}:{children:ReactNode;live?:boolean}) {
- return <div className={styles.grid} data-indus-shared-grid aria-live={live?"polite":undefined}>{children}</div>;
+ return <div className={styles.grid} data-indus-shared-grid aria-live={live?"polite":undefined}>{Children.map(children,(child,index)=><EarlyCardImage.Provider value={live&&index<4}>{child}</EarlyCardImage.Provider>)}</div>;
 }
 export type AdventureCardProps = {
  title:string; category:string; location:string; summary:string; image?:string; href:string;
@@ -23,11 +25,13 @@ function compactLevel(value:string) {
  return value || "On enquiry";
 }
 export default function AdventureCard({title,category,location,summary,image,href,duration,difficulty,durationNote,action="View Trip Details",selected=false,onCompare,compareDisabled=false}:AdventureCardProps) {
+ const early=useContext(EarlyCardImage);
+ const imageLoading=useNearImage(early);
  const photo=image||fallback;
  const level=compactLevel(difficulty||"");
  return <article className={styles.card} data-indus-shared-card>
   <div className={styles.photo}>
-   <img src={photo} {...responsiveImageProps(photo)} alt="" loading="lazy" decoding="async" onError={e=>{const img=e.currentTarget;img.removeAttribute("srcset");if(!img.src.endsWith(fallback))img.src=fallback;}}/>
+   <img src={photo} {...responsiveImageProps(photo, "(max-width: 767px) 46vw, (max-width: 1100px) 31vw, (max-width: 1600px) 23vw, 440px")} alt="" {...imageLoading} decoding="async" onError={e=>{const img=e.currentTarget;img.removeAttribute("srcset");if(!img.src.endsWith(fallback))img.src=fallback;}}/>
    <span className={styles.category}>{category}</span>
   </div>
   <div className={styles.body}>

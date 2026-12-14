@@ -132,7 +132,7 @@ export default function FloatingTools(){
      : 'en';
    setLang(langs.some(([c])=>c===active)?active:'en');
  },[]);
- useEffect(()=>{scrollRef.current?.scrollTo({top:scrollRef.current.scrollHeight,behavior:'smooth'})},[messages,open]);
+ useEffect(()=>{if(open==='assistant'&&!document.hidden){const el=scrollRef.current;el?.scrollTo({top:el.scrollHeight,behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});}},[messages,open]);
  useEffect(()=>{const close=(e:KeyboardEvent)=>{if(e.key==='Escape')setOpen(null)};window.addEventListener('keydown',close);return ()=>window.removeEventListener('keydown',close)},[]);
  const [searching,setSearching]=useState(false);
  const [chatSettings,setChatSettings]=useState({name:'Indus Website Guide',welcome:initialMessage.text,mode:'normal'});

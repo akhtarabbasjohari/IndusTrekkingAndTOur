@@ -1,3 +1,4 @@
+import { memo } from "react";
 import AdventureCard from "@/components/cards/AdventureCard";
 
 type AdventureCardItem = {
@@ -29,10 +30,12 @@ const levelLabels: Record<string, string> = {
   expert: "Technical climber",
 };
 
-export default function AdventureResultCard({ item, selectedLevel }: { item: AdventureCardItem; selectedLevel: string }) {
+function AdventureResultCard({ item, selectedLevel }: { item: AdventureCardItem; selectedLevel: string }) {
   const category = item.experiences[0] ?? "tours";
   const matchedLevel = selectedLevel !== "all" && item.levels.includes(selectedLevel) ? selectedLevel : (item.levels[0] ?? "active");
   const displayedLevel = selectedLevel!=="all"&&item.levels.includes(selectedLevel)?levelLabels[matchedLevel]??item.level:item.level||"Check requirements";
   const image = item.image ?? categoryPhotos[category] ?? "/images/indus-hero-photo.jpg";
   return <AdventureCard title={item.title} category={item.type} location={item.region} summary={item.description} image={image} href={item.href} duration={item.length} difficulty={displayedLevel}/>;
 }
+
+export default memo(AdventureResultCard);

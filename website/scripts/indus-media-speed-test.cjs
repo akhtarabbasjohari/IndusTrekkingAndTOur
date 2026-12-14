@@ -1,0 +1,33 @@
+// Local, isolated API tests: no live Supabase calls or production data.
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),ts=require('typescript'),Module=require('node:module');
+const sharp=require('sharp');
+const originalLoad=Module._load;
+Module._load=function(name,...args){if(name==='next/cache')return {revalidateTag(){},revalidatePath(){}};return originalLoad.call(this,name,...args);};
+require.extensions['.ts']=(mod,file)=>mod._compile(ts.transpileModule(fs.readFileSync(file,'utf8'),{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.CommonJS,esModuleInterop:true}}).outputText,file);
+const {GET}=require('../src/app/api/public-media/route.ts');
+const {POST}=require('../src/app/api/revalidate-home/route.ts');
+const {clearPublishedMediaMemory}=require('../src/lib/indus-media-memory.ts');
+const originalFetch=global.fetch;
+const envKeys=['INDUS_SUPABASE_URL','INDUS_SUPABASE_PUBLISHABLE_KEY','INDUS_PUBLIC_MEDIA_CACHE_SECONDS','INDUS_HOME_REVALIDATION_SECRET'];
+const originalEnv=Object.fromEntries(envKeys.map(k=>[k,process.env[k]]));
+const origin='https://fixture.invalid',object='12345678-1234-1234-1234-123456789abc.webp';
+const request=(suffix='')=>new Request(origin+'/api/public-media?path='+object+suffix);
+const check=async()=>{
+ const fixture=await sharp(path.join(__dirname,'../public/images/indus-hero-photo.jpg')).resize({width:1000}).webp({quality:85}).toBuffer();
+ const secret='fixture-only-secret-'.repeat(4);
+ Object.assign(process.env,{INDUS_SUPABASE_URL:origin,INDUS_SUPABASE_PUBLISHABLE_KEY:'fixture.legacy.jwt',INDUS_PUBLIC_MEDIA_CACHE_SECONDS:'0',INDUS_HOME_REVALIDATION_SECRET:secret});
+ let calls=0,allowed=true,truncated=false;
+ global.fetch=async(url,options)=>{calls++;assert.equal(String(url),origin+'/storage/v1/object/authenticated/indus-media/'+object);assert.equal(options.cache,'no-store');assert.equal(options.headers.Authorization,'Bearer fixture.legacy.jwt');await new Promise(resolve=>setTimeout(resolve,15));return allowed?new Response(truncated?fixture.subarray(0,32):fixture):new Response(null,{status:403});};
+ assert.equal((await GET(request('&w=9999'))).status,400);assert.equal(calls,0);console.log('PASS arbitrary widths blocked');
+ assert.equal((await GET(new Request(origin+'/api/public-media?path=../private.webp'))).status,400);assert.equal(calls,0);console.log('PASS invalid object paths blocked');
+ const [a,b]=await Promise.all([GET(request('&w=480')),GET(request('&w=480'))]);assert.equal(a.status,200);assert.equal(b.status,200);assert.equal(calls,1);const aBytes=Buffer.from(await a.arrayBuffer());assert.deepEqual(aBytes,Buffer.from(await b.arrayBuffer()));assert.equal((await sharp(aBytes).metadata()).width,480);assert(aBytes.length<fixture.length);assert.equal(a.headers.get('cache-control'),'no-store');console.log('PASS concurrent requests share authorized download; real WebP resized',fixture.length,'->',aBytes.length);
+ allowed=false;assert.equal((await GET(request('&w=480'))).status,404);assert.equal(calls,2);console.log('PASS strict default rechecks RLS before using cached variants');
+ allowed=true;truncated=true;assert.equal((await GET(request())).status,502);truncated=false;console.log('PASS truncated storage response rejected');
+ const original=await GET(request());assert.equal(original.status,200);assert.deepEqual(Buffer.from(await original.arrayBuffer()),fixture);console.log('PASS original URL still returns unchanged bytes');
+ process.env.INDUS_PUBLIC_MEDIA_CACHE_SECONDS='15';clearPublishedMediaMemory();let before=calls;assert.equal((await GET(request())).status,200);assert.equal((await GET(request())).status,200);assert.equal(calls,before+1);console.log('PASS explicitly enabled bounded server cache reuses one successful download');
+ const unauthorized=await POST(new Request(origin+'/api/revalidate-home',{method:'POST'}));assert.equal(unauthorized.status,403);allowed=false;assert.equal((await GET(request())).status,200);const refresh=await POST(new Request(origin+'/api/revalidate-home',{method:'POST',headers:{Authorization:'Bearer '+secret}}));assert.equal(refresh.status,200);assert.equal((await GET(request())).status,404);console.log('PASS authenticated publication refresh invalidates cache; unpublish then denied');
+ const afterDenied=calls;assert.equal((await GET(request())).status,404);assert.equal(calls,afterDenied+1);console.log('PASS denial is never cached');
+ allowed=true;clearPublishedMediaMemory();process.env.INDUS_PUBLIC_MEDIA_CACHE_SECONDS='0.01';assert.equal((await GET(request())).status,200);await new Promise(resolve=>setTimeout(resolve,30));allowed=false;assert.equal((await GET(request())).status,404);console.log('PASS optional cache expires and rechecks storage authorization');
+ console.log('10/10 MEDIA PERFORMANCE AND ACCESS TESTS PASSED');
+};
+check().catch(e=>{console.error(e);process.exitCode=1;}).finally(()=>{global.fetch=originalFetch;Module._load=originalLoad;clearPublishedMediaMemory();for(const k of envKeys){if(originalEnv[k]===undefined)delete process.env[k];else process.env[k]=originalEnv[k];}});

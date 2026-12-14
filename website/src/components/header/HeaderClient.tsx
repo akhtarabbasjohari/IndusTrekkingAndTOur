@@ -39,7 +39,7 @@ const originalMenus: Menu[] = [
     items: [
       { label: "K2 Base Camp Trek", href: "/trekking/k2-base-camp-trek" },
       { label: "K2 & Gondogoro La Trek", href: "/trekking/k2-gondogoro-la-trek" },
-      { label: "Snow Lake – Hispar La Trek", href: "/trekking/snow-lake-hispar-la-trek" },
+      { label: "Snow Lake – Hispar La Trek", href: "/destinations/trekking/snow-lake-hispar-la-trek" },
       { label: "Fairy Meadows Trek", href: "/trekking/fairy-meadows-trek" },
       { label: "Nanga Parbat Base Camp Trek", href: "/trekking/nanga-parbat-base-camp-trek" },
       { label: "Rakaposhi Base Camp Trek", href: "/trekking/rakaposhi-base-camp-trek" },

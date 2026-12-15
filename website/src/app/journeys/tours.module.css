@@ -507,3 +507,13 @@
 .page .resultHeading.resultHeading.resultHeading h3 {display:block!important;width:100%!important;max-width:100%!important;text-align:center!important;margin-inline:auto!important;}
 .page .resultHeading.resultHeading.resultHeading h3 span {display:inline!important;}
 .page .resultHeading.resultHeading.resultHeading > p {text-align:center!important;margin-inline:auto!important;}
+
+/* INDUS_FOUR_CARD_CONSISTENCY_V1: scoped responsive card columns, retain existing card styling. */
+.destinationGrid.destinationGrid.destinationGrid.destinationGrid,
+.stylesGrid.stylesGrid.stylesGrid.stylesGrid{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;}
+.destinationGrid.destinationGrid.destinationGrid.destinationGrid>*,
+.stylesGrid.stylesGrid.stylesGrid.stylesGrid>*{grid-column:auto!important;min-width:0!important;}
+@media(max-width:1100px){.destinationGrid.destinationGrid.destinationGrid.destinationGrid,
+.stylesGrid.stylesGrid.stylesGrid.stylesGrid{grid-template-columns:repeat(3,minmax(0,1fr))!important;}}
+@media(max-width:767px){.destinationGrid.destinationGrid.destinationGrid.destinationGrid,
+.stylesGrid.stylesGrid.stylesGrid.stylesGrid{grid-template-columns:repeat(2,minmax(0,1fr))!important;}}

@@ -222,7 +222,9 @@ const structLabel=k=>({q:'Question',a:'Answer',img:'Image',src:'Image',href:'Des
 function parseCardLines(v){if(Array.isArray(v))return clone(v);if(typeof v!=='string'||!v.trim())return [];try{const parsed=JSON.parse(v);if(Array.isArray(parsed))return parsed;}catch{}return v.split(/\r?\n/).filter(s=>s.trim()).map(s=>{try{return JSON.parse(s)}catch{return s}})}
 function cardLines(v){return v.map(x=>JSON.stringify(x)).join('\n')}
 function structDefault(key){if(['tags','styles','sections','sourceItems','highlights','route','preparation'].includes(key))return [];if(key==='social')return {facebook:'',instagram:'',youtube:''};if(key==='sourceDetails')return {itineraryDays:[],faq:[],disclaimer:'Planning examples only; confirm commercial details separately.'};return ''}
-function structRead(key){if(key==='items')return parseCardLines(editor?.items);if(!structOwn(editor,key))return structDefault(key);return editor[key]}
+// INDUS_EDITORIAL_CARD_LINK_V1: existing structured editor, item-local link.
+function editorialLinkItems(items){if(!['Destination Stories','Travel Guides'].includes(page))return items;return items.map(item=>item&&typeof item==='object'&&!Array.isArray(item)?{...item,link:typeof item.link==='string'?item.link:typeof item.href==='string'?item.href:''}:item)}
+function structRead(key){if(key==='items')return editorialLinkItems(parseCardLines(editor?.items));if(!structOwn(editor,key))return structDefault(key);return editor[key]}
 function structAt(rootValue,parts){let v=rootValue;for(const k of parts){if(!structSafe(k)||!structOwn(v,k))return undefined;v=v[k]}return v}
 function structGet(path){return structAt(structRead(path[0]),path.slice(1))}
 const summaryDays=a=>a.map((d,i)=>`Day ${i+1}: ${d.title||''}\n${d.mode||''}\n${d.time||''}\n${d.overnight||''}\n${d.details||''}`).join('\n\n');
@@ -265,7 +267,7 @@ function structNode(path,value,label,depth=0){const attr=structPath(path),key=pa
  return long?`<label class="wide">${esc(label)}<textarea data-struct-input="${attr}">${esc(value??'')}</textarea></label>`:`<label>${esc(label)}<input type="${typeof value==='number'?'number':'text'}" ${typeof value==='number'?'step="any"':''} data-struct-input="${attr}" value="${esc(value??'')}"></label>`;
 }
 const baseField=field;
-field=function(f,r){const [key,label,type]=f;let v=key==='items'?parseCardLines(r[key]):r[key];if(type==='structured'||key==='items'||type!=='gallery'&&v!=null&&typeof v==='object')return structNode([key],v??structDefault(key),label);return baseField(f,r)};
+field=function(f,r){const [key,label,type]=f;let v=key==='items'?editorialLinkItems(parseCardLines(r[key])):r[key];if(type==='structured'||key==='items'||type!=='gallery'&&v!=null&&typeof v==='object')return structNode([key],v??structDefault(key),label);return baseField(f,r)};
 const baseKind=kind,baseBucket=bucket;
 function sharedAdventureView(){return group==='Adventures'&&['Pricing & Packages','Departure Dates'].includes(page)||group==='Destinations'&&['Adventure Research','Itineraries'].includes(page)}
 function linkedSeoView(){return group==='SEO Manager'&&['Adventure SEO','Destination SEO','Blog SEO'].includes(page)}

@@ -22,6 +22,6 @@ export async function CommercialAdventureContent({kind,params}:{kind:AdventureKi
  if(!entry){const target=await getHistoricalAdventurePath(kind,slug);if(target)permanentRedirect(target);notFound();}
  const trip=commercialTrip(entry);
  const plan=commercialPlan(entry.fields);
- const related=(await getPublishedCatalogue()).filter(x=>x.trip.kind===kind&&x.trip.slug!==slug).slice(0,3).map(commercialTrip);
+ const related=(await getPublishedCatalogue()).filter(x=>x.trip.kind===kind&&x.trip.slug!==slug).slice(0,4).map(commercialTrip);
  return <><Header/><AdventureExperience trip={trip} related={related} plan={plan} commercial/><PublishedTripFacts plan={plan}/><SiteFooter/></>;
 }

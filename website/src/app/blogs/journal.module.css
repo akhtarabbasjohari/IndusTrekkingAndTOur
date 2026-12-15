@@ -108,3 +108,9 @@
 
 }
 /* INDUS_SECTION_CENTER_FINAL_END */
+
+/* INDUS_FOUR_CARD_CONSISTENCY_V1: scoped responsive card columns, retain existing card styling. */
+.storiesGrid.storiesGrid.storiesGrid.storiesGrid{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;}
+.storiesGrid.storiesGrid.storiesGrid.storiesGrid>*{grid-column:auto!important;min-width:0!important;}
+@media(max-width:1100px){.storiesGrid.storiesGrid.storiesGrid.storiesGrid{grid-template-columns:repeat(3,minmax(0,1fr))!important;}}
+@media(max-width:767px){.storiesGrid.storiesGrid.storiesGrid.storiesGrid{grid-template-columns:repeat(2,minmax(0,1fr))!important;}}

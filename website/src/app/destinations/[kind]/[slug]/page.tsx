@@ -54,7 +54,7 @@ async function DestinationDetailsContent({params}:Props){
 
  if(!entry||!trip){const target=await getHistoricalAdventurePath(kind,slug);if(target)permanentRedirect("/destinations"+target);notFound();}
  const seo=await getDestinationSeo(entry);
- const plan=destinationPlan(entry.fields);const itinerary=itineraryContent(entry);const related=(await getPublishedCatalogue()).filter(x=>x.trip.kind===trip.kind&&x.trip.slug!==slug).sort((a,b)=>Number(b.trip.region===trip.region)-Number(a.trip.region===trip.region)||Number(b.trip.level===trip.level)-Number(a.trip.level===trip.level)).slice(0,3).map(x=>x.trip);
+ const plan=destinationPlan(entry.fields);const itinerary=itineraryContent(entry);const related=(await getPublishedCatalogue()).filter(x=>x.trip.kind===trip.kind&&x.trip.slug!==slug).sort((a,b)=>Number(b.trip.region===trip.region)-Number(a.trip.region===trip.region)||Number(b.trip.level===trip.level)-Number(a.trip.level===trip.level)).slice(0,4).map(x=>x.trip);
 
  return <>
   <Header/>

@@ -1,10 +1,11 @@
 import {cards, str, image, link, type Fields} from "@/lib/indus-home";
 import { DeferredDiv } from '@/components/performance/DeferredBackground';
 import Link from "next/link";
+import {editorialResolver} from "@/lib/cms/editorial-links";
 import { ArrowUpRight, BookOpen, CalendarDays, MountainSnow } from "lucide-react";
 import styles from "./TravelGuides.module.css";
 
-type Guide = { title: string; category: string; description: string; img: string | null; fallback: string };
+type Guide = { title: string; category: string; description: string; img: string | null; fallback: string; link?:unknown };
 const originalGuides: Guide[] = [
   {
     "title": "K2 Base Camp Trek",
@@ -63,10 +64,11 @@ const originalGuides: Guide[] = [
     "fallback": "mountains"
   }
 ];
-const articlesPage: string | null = null;
+const articlesPage = "/blogs";
 
-export default function TravelGuides({content}: {content?:Fields} = {}) {
-  const guides = cards<Guide>(content, originalGuides, r=>({title:str(r.title),category:str(r.category),description:str(r.description),img:image(r.img??r.image)||null,fallback:str(r.fallback,'mountains')}));
+export default async function TravelGuides({content}: {content?:Fields} = {}) {
+  const resolveLink = await editorialResolver("guide");
+  const guides = cards<Guide>(content, originalGuides, r=>({title:str(r.title),category:str(r.category),description:str(r.description),img:image(r.img??r.image)||null,fallback:str(r.fallback,'mountains'),link:r.link??r.href}));
   return (
     <section className={styles.section} aria-labelledby="indus-guides-heading" id="indus-travel-guides" data-indus-clean-section="true">
       <div className={styles.inner}>
@@ -76,23 +78,23 @@ export default function TravelGuides({content}: {content?:Fields} = {}) {
           
         </header>
         <div className={styles.grid}>
-          {guides.map((guide, i) => (
-            <article key={guide.title} className={styles.card}>
+          {guides.map((guide) => { const href=resolveLink(guide.title,guide.link); return (
+            <article key={guide.title} className={styles.card} data-indus-editorial-card="guide">
               <DeferredDiv className={styles.photo} data-indus-deferred-bg={guide.img ? "true" : undefined} style={guide.img ? { "--indus-deferred-bg": `linear-gradient(180deg,transparent 48%,rgba(8,31,45,.30)),url("${guide.img}")` } as React.CSSProperties : undefined} role="img" aria-label={guide.img ? `Illustrative destination image for ${guide.title}` : `Mountain-themed panel for ${guide.title}`}>
                 {!guide.img && <MountainSnow className={styles.fallbackIcon} size={42} aria-hidden="true" />}
                 <span className={styles.photoBadge}>{guide.category}</span>
               </DeferredDiv>
               <div className={styles.copy}>
                 <p className={styles.category}><BookOpen size={14} aria-hidden="true" /> {guide.category}</p>
-                <h3>{guide.title}</h3>
+                <h3><Link href={href} prefetch={false} className={styles.cardLink}>{guide.title}</Link></h3>
                 <p className={styles.description}>{guide.description}</p>
                 <div className={styles.footer}>
-                  <span className={styles.planned}><CalendarDays size={14} aria-hidden="true" /> Guide planned</span>
+                  <span className={styles.planned}><CalendarDays size={14} aria-hidden="true" /> {href.startsWith("/blogs/")?"Read guide":"Explore resource"}</span>
                   <span aria-hidden="true" className={styles.arrow}><ArrowUpRight size={19}/></span>
                 </div>
               </div>
             </article>
-          ))}
+          );})}
         </div>
         
         {articlesPage ? <div className={styles.actions} data-indus-section-actions="true"><Link href={articlesPage} className={styles.cta}>View All Articles <ArrowUpRight size={17}/></Link></div> : null}

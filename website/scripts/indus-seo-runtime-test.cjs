@@ -34,11 +34,11 @@ async function publicSnowLake(){
  if(![301,308].includes(results.find(r=>r.path==='/about')?.status))console.log('CHECK: expected permanent About redirect.');
  await publicSnowLake().catch(()=>console.log('Snow Lake CMS diagnostic could not be completed; check the existing admin panel.'));
  const childUrls=urls.filter(u=>new URL(u).hash||new URL(u).pathname.endsWith('/itinerary'));
- const anchorFailures=results.filter(r=>r.status===200&&/^\/(destinations\/)?(trekking|climbing|expeditions|journeys)\/[^/]+$/.test(r.path)&&!r.itineraryAnchor);
+ const anchorFailures=results.filter(r=>r.status===200&&/^\/destinations\/(trekking|climbing|expeditions|journeys)\/[^/]+$/.test(r.path)&&!r.itineraryAnchor);
  const redirectFailures=results.filter(r=>r.path.endsWith('/itinerary')&&sitemapPaths.has('/destinations'+r.path.slice(0,-10))&&(r.status!==308||new URL(r.location||'/',base).pathname!=='/destinations'+r.path.slice(0,-10)||!r.location.endsWith('#itinerary')));
  console.log('Unwanted sitemap fragments/itinerary URLs:',childUrls.length,'Missing itinerary anchors:',anchorFailures.length,'Bad itinerary redirects:',redirectFailures.length);
- const legacyFailures=results.filter(r=>/^\/(trekking|climbing|expeditions|journeys)\/[^/]+$/.test(r.path)&&sitemapPaths.has('/destinations'+r.path)&&(r.status!==308||new URL(r.location||'/',base).pathname!=='/destinations'+r.path));
- console.log('Bad legacy adventure redirects:',legacyFailures.length);for(const r of legacyFailures)console.log('CHECK:',r.path);
- const legacyUrls=urls.filter(u=>/^\/(trekking|climbing|expeditions|journeys)\/[^/]+$/.test(new URL(u).pathname));console.log('Legacy adventure URLs in sitemap:',legacyUrls.length);
+ const legacyFailures=results.filter(r=>/^\/(trekking|climbing|expeditions|journeys)\/[^/]+$/.test(r.path)&&sitemapPaths.has('/destinations'+r.path)&&(r.status!==200||r.itineraryAnchor||!/noindex/i.test(r.robots)||new URL(r.canonical||'/',base).pathname!==r.path));
+ console.log('Bad commercial adventure pages:',legacyFailures.length);for(const r of legacyFailures)console.log('CHECK:',r.path);
+ const legacyUrls=urls.filter(u=>/^\/(trekking|climbing|expeditions|journeys)\/[^/]+$/.test(new URL(u).pathname));console.log('Commercial URLs unexpectedly in sitemap:',legacyUrls.length);
  if(listedFailures.length||childUrls.length||anchorFailures.length||redirectFailures.length||legacyUrls.length||legacyFailures.length)process.exitCode=1;
 })().catch(e=>{console.error('SEO runtime audit:',e.message);process.exitCode=1;});

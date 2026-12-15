@@ -1,6 +1,6 @@
 "use client";
 
-import {destinationLink} from '@/lib/cms/destination-path';
+import {adventureOfferingLink} from '@/lib/cms/destination-path';
 import type {CardEntry} from "@/lib/cms/adventure-catalog-model";
 import AdventureCard, { CardGrid } from "@/components/cards/AdventureCard";
 import CompactMobileSearch from "@/components/mobile/CompactMobileSearch";
@@ -24,7 +24,7 @@ const originalCards:Tour[]=[
 ];
 const durationLabels:Record<string,string>={"1–5":"1–5 days","6–10":"6–10 days","11–15":"11–15 days","16+":"16+ days"};
 export default function TourExplorer({catalog}:{catalog:CardEntry[]}){
- const tours=useMemo<Tour[]>(()=>catalog.map(c=>{const b=originalCards.find(x=>x.href===c.href),o=c.overrides;return {id:c.slug,title:o.title??b?.title??c.title,destination:o.region??b?.destination??c.region,style:o.focus??b?.style??c.focus,season:o.season??b?.season??c.season,duration:o.duration??b?.duration??c.duration??'Unknown',description:o.description??b?.description??c.description,highlights:b?.highlights??c.highlights,image:o.image??b?.image??c.image,href:destinationLink(c.href)};}),[catalog]);
+ const tours=useMemo<Tour[]>(()=>catalog.map(c=>{const b=originalCards.find(x=>x.href===c.href),o=c.overrides;return {id:c.slug,title:o.title??b?.title??c.title,destination:o.region??b?.destination??c.region,style:o.focus??b?.style??c.focus,season:o.season??b?.season??c.season,duration:o.duration??b?.duration??c.duration??'Unknown',description:o.description??b?.description??c.description,highlights:b?.highlights??c.highlights,image:o.image??b?.image??c.image,href:adventureOfferingLink(c.href)};}),[catalog]);
  const [destination,setDestination]=useState("all"),[style,setStyle]=useState("all"),[duration,setDuration]=useState("all"),[season,setSeason]=useState("all"),[search,setSearch]=useState("");
  useEffect(()=>{const handler=(e:MouseEvent)=>{const target=e.target;if(!(target instanceof Element))return;const card=target.closest<HTMLElement>('[data-tour-destination]');if(!card)return;const name=card.dataset.tourDestination;if(name){setDestination(name);setStyle("all");setDuration("all");setSeason("all");setSearch("");}};document.addEventListener('click',handler);return()=>document.removeEventListener('click',handler)},[]);
  const filtered=useMemo(()=>tours.filter(t=>(destination==="all"||t.destination===destination)&&(style==="all"||t.style===style)&&(duration==="all"||t.duration===duration)&&(season==="all"||t.season===season)&&(!search||[t.title,t.description,t.destination,...t.highlights].join(' ').toLowerCase().includes(search.toLowerCase()))),[destination,style,duration,season,search,tours]);

@@ -1,6 +1,6 @@
 "use client";
 
-import {destinationLink} from '@/lib/cms/destination-path';
+import {adventureOfferingLink} from '@/lib/cms/destination-path';
 import type {CardEntry} from "@/lib/cms/adventure-catalog-model";
 import AdventureCard, { CardGrid } from "@/components/cards/AdventureCard";
 import CompactMobileSearch from "@/components/mobile/CompactMobileSearch";
@@ -25,7 +25,7 @@ const originalCards: Peak[] = [
 const heightClass=(meters:number)=>meters===0?"Unknown":meters>=8000?"8,000m":meters>=7000?"7,000m":"6,000m";
 const focusOptions=["High-altitude mountaineering","Technical high altitude","Extreme high altitude"];
 export default function ExpeditionExplorer({catalog}:{catalog:CardEntry[]}){
- const peaks=useMemo<Peak[]>(()=>catalog.map(c=>{const b=originalCards.find(x=>x.href===c.href),o=c.overrides;return {name:o.title??b?.name??c.title,route:o.title??b?.route??c.title,meters:o.meters??b?.meters??c.meters??0,region:o.region??b?.region??c.region,focus:o.focus??b?.focus??c.focus,desc:o.description??b?.desc??c.description,image:o.image??b?.image??c.image,href:destinationLink(c.href)};}),[catalog]);
+ const peaks=useMemo<Peak[]>(()=>catalog.map(c=>{const b=originalCards.find(x=>x.href===c.href),o=c.overrides;return {name:o.title??b?.name??c.title,route:o.title??b?.route??c.title,meters:o.meters??b?.meters??c.meters??0,region:o.region??b?.region??c.region,focus:o.focus??b?.focus??c.focus,desc:o.description??b?.desc??c.description,image:o.image??b?.image??c.image,href:adventureOfferingLink(c.href)};}),[catalog]);
   const [query,setQuery]=useState("");
   const [height,setHeight]=useState("all");
   const [region,setRegion]=useState("all");
@@ -53,7 +53,7 @@ export default function ExpeditionExplorer({catalog}:{catalog:CardEntry[]}){
     </div>
     <div className={styles.resultsHeading} data-indus-centered-results="true"><div><p className={styles.eyebrow}>EXPLORE YOUR OBJECTIVE</p>
 <h3>Featured <span>Expeditions</span></h3></div><p>Indicative mountain information, not confirmed departures</p></div>
-    <CardGrid>{filtered.map(p=><AdventureCard key={p.href} title={p.route} category="Expedition" location={p.region} summary={p.desc} image={p.image} href={p.href} duration={catalog.find(x=>destinationLink(x.href)===p.href)?.durationText} difficulty={p.focus} action="Explore Expedition"/>)}</CardGrid>
+    <CardGrid>{filtered.map(p=><AdventureCard key={p.href} title={p.route} category="Expedition" location={p.region} summary={p.desc} image={p.image} href={p.href} duration={catalog.find(x=>adventureOfferingLink(x.href)===p.href)?.durationText} difficulty={p.focus} action="Explore Expedition"/>)}</CardGrid>
     {filtered.length===0&&<div className={styles.empty}><CompassNotice/><h4>No expeditions match your filters.</h4><p>Reset the filters to explore all eight mountain objectives.</p><button type="button" onClick={reset}>Show all expeditions</button></div>}
   </>;
 }

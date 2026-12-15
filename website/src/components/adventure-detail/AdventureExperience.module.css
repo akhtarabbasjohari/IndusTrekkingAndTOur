@@ -275,3 +275,15 @@
 .itineraryReferences h3{font-size:16px;color:var(--ink);font-weight:800;margin:8px 0}
 .itineraryReferences a{color:var(--teal);text-decoration:underline}
 .itineraryReferences ul{padding-left:20px}
+
+/* INDUS_COMPACT_DESTINATION_CTA_V1: commercial destination link only. */
+.page .destinationResearch{padding:clamp(24px,4vw,48px) 0 0;min-height:0;margin:0}
+.page .destinationResearchInner{display:flex;flex-direction:column;align-items:center;text-align:center;gap:12px;background:#f0f8f7;border:1px solid #dceae6;border-radius:12px;padding:clamp(20px,3vw,32px);min-width:0}
+.page .destinationResearchInner h2{margin:0;font-size:clamp(25px,3vw,38px);line-height:1.15;letter-spacing:-.035em;font-weight:800;color:#0b3042;text-wrap:balance}
+.page .destinationResearchInner h2 em{color:#118f84;font-style:normal}
+.page .destinationResearchInner p{margin:0;max-width:660px;font-size:15px;line-height:1.55;color:#526773}
+.page .destinationResearchButton{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:44px;padding:11px 20px;border-radius:8px;background:#087b78;color:#fff;text-decoration:none;font-size:14px;font-weight:750;max-width:100%;white-space:normal;text-align:center}
+.page .destinationResearchButton svg{flex:none}
+.page .destinationResearchButton:hover{background:#066965;color:#fff}
+.page .destinationResearch + .planningSection{padding-top:clamp(32px,5vw,64px)}
+@media(max-width:480px){.page .destinationResearchInner{gap:10px;padding:20px 16px}.page .destinationResearchButton{width:100%}}

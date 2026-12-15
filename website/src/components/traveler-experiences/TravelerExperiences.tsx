@@ -1,6 +1,7 @@
 import {cards, str, image, link, type Fields} from "@/lib/indus-home";
 import { responsiveImageProps } from "@/lib/indus-responsive-images";
 import Link from "next/link";
+import {editorialResolver} from "@/lib/cms/editorial-links";
 import { ArrowUpRight, Camera, MapPin } from "lucide-react";
 import styles from "./TravelerExperiences.module.css";
 
@@ -56,8 +57,9 @@ const originalStories = [
   }
 ];
 
-export default function TravelerExperiences({content}: {content?:Fields} = {}) {
-  const stories = cards<{title:string;kind:string;description:string;image:string|null}>(content, originalStories, r=>({title:str(r.title),kind:str(r.kind),description:str(r.description),image:image(r.image)||null}));
+export default async function TravelerExperiences({content}: {content?:Fields} = {}) {
+  const resolveLink = await editorialResolver("story");
+  const stories = cards<{title:string;kind:string;description:string;image:string|null;link?:unknown}>(content, originalStories, r=>({title:str(r.title),kind:str(r.kind),description:str(r.description),image:image(r.image)||null,link:r.link??r.href}));
   return (
     <section className={styles.section} id="indus-traveler-experiences" aria-labelledby="indus-traveler-experiences-title" data-indus-clean-section="true">
       <div className={styles.inner}>
@@ -69,14 +71,14 @@ export default function TravelerExperiences({content}: {content?:Fields} = {}) {
         </header>
         <div className={styles.grid}>
           {stories.map((story) => (
-            <article key={story.title} className={styles.card}>
+            <article key={story.title} className={styles.card} data-indus-editorial-card="story">
               <div className={styles.media}>
                 {story.image ? <img src={story.image} {...responsiveImageProps(story.image)} alt={story.title + " scenery, illustrative destination image"} loading="lazy" decoding="async" /> : <span className={styles.fallback}><Camera size={36} aria-hidden="true" /></span>}
                 <span className={styles.category}><MapPin size={13} aria-hidden="true" />{story.title}</span>
               </div>
               <div className={styles.body}>
                 <p className={styles.kicker}>{story.kind}</p>
-                <h3>{story.title}</h3>
+                <h3><Link href={resolveLink(story.title,story.link)} prefetch={false} className={styles.cardLink}>{story.title}</Link></h3>
                 <p className={styles.description}>{story.description}</p>
               </div>
             </article>

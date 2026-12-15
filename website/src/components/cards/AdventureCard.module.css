@@ -41,3 +41,8 @@
 .card button:disabled * {
     cursor: not-allowed;
 }
+
+
+.enquiry{font-size:12px;line-height:1.4;color:#526773;margin-top:auto;padding-top:8px;border-top:1px solid #e4eeec;}
+.card[data-indus-card-kind="adventure"] .action{margin-top:0;}
+@media(max-width:767px){.enquiry{font-size:10px;}.card[data-indus-card-kind="adventure"] .summary{height:51px;-webkit-line-clamp:3;}}

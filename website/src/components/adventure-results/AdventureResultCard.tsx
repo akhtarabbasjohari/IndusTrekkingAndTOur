@@ -35,7 +35,7 @@ function AdventureResultCard({ item, selectedLevel }: { item: AdventureCardItem;
   const matchedLevel = selectedLevel !== "all" && item.levels.includes(selectedLevel) ? selectedLevel : (item.levels[0] ?? "active");
   const displayedLevel = selectedLevel!=="all"&&item.levels.includes(selectedLevel)?levelLabels[matchedLevel]??item.level:item.level||"Check requirements";
   const image = item.image ?? categoryPhotos[category] ?? "/images/indus-hero-photo.jpg";
-  return <AdventureCard title={item.title} category={item.type} location={item.region} summary={item.description} image={image} href={item.href} duration={item.length} difficulty={displayedLevel}/>;
+  return <AdventureCard title={item.title} category={item.type} location={item.region} summary={item.description} image={image} href={item.href} duration={item.length} difficulty={displayedLevel} action="View Adventure"/>;
 }
 
 export default memo(AdventureResultCard);

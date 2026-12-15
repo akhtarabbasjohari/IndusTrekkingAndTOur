@@ -1,6 +1,6 @@
 "use client";
 
-import {destinationLink} from '@/lib/cms/destination-path';
+import {adventureOfferingLink} from '@/lib/cms/destination-path';
 import type {CardEntry} from "@/lib/cms/adventure-catalog-model";
 import AdventureCard, { CardGrid } from "@/components/cards/AdventureCard";
 import CompactMobileSearch from "@/components/mobile/CompactMobileSearch";
@@ -23,7 +23,7 @@ const originalCards:Climb[]=[
  {name:"Uli Biaho Tower",area:"Baltoro / Trango",style:"Rock / multi-pitch",level:"Expert / technical",summary:"A striking granite tower in the Baltoro area with serious technical rock objectives.",image:"/images/adventure-types/indus-expeditions.jpg",href:"/climbing/uli-biaho-tower"},
 ];
 export default function ClimbingExplorer({catalog}:{catalog:CardEntry[]}){
- const climbs=useMemo<Climb[]>(()=>catalog.map(c=>{const b=originalCards.find(x=>x.href===c.href),o=c.overrides;return {name:o.title??b?.name??c.title,area:o.region??b?.area??c.region,style:o.focus??b?.style??c.focus,level:o.level??b?.level??c.level,summary:o.description??b?.summary??c.description,image:o.image??b?.image??c.image,href:destinationLink(c.href)};}),[catalog]);
+ const climbs=useMemo<Climb[]>(()=>catalog.map(c=>{const b=originalCards.find(x=>x.href===c.href),o=c.overrides;return {name:o.title??b?.name??c.title,area:o.region??b?.area??c.region,style:o.focus??b?.style??c.focus,level:o.level??b?.level??c.level,summary:o.description??b?.summary??c.description,image:o.image??b?.image??c.image,href:adventureOfferingLink(c.href)};}),[catalog]);
  const [query,setQuery]=useState("");const [area,setArea]=useState("all");const [style,setStyle]=useState("all");const [level,setLevel]=useState("all");const [compare,setCompare]=useState<string[]>([]);
  const filtered=useMemo(()=>{const q=query.trim().toLocaleLowerCase();return climbs.filter(c=>(!q||[c.name,c.area,c.style,c.level,c.summary].join(" ").toLocaleLowerCase().includes(q))&&(area==="all"||c.area===area)&&(style==="all"||c.style===style)&&(level==="all"||c.level===level));},[query,area,style,level,climbs]);
  const chosen=climbs.filter(c=>compare.includes(c.name));const reset=()=>{setQuery("");setArea("all");setStyle("all");setLevel("all");};
@@ -40,7 +40,7 @@ export default function ClimbingExplorer({catalog}:{catalog:CardEntry[]}){
   </div>
   <div className={styles.resultsHeading} data-indus-centered-results="true"><div><p className={styles.eyebrow}>THE KARAKORAM VERTICAL</p>
 <h3>Featured <span>Climbing Objectives</span></h3></div><p>Concepts for enquiries, not confirmed guided packages</p></div>
-  <CardGrid>{filtered.map(c=><AdventureCard key={c.href} title={c.name} category="Climbing" location={c.area} summary={c.summary} image={c.image} href={c.href} duration={catalog.find(x=>destinationLink(x.href)===c.href)?.durationText} difficulty={c.level} action="Explore Climb"/>)}</CardGrid>
+  <CardGrid>{filtered.map(c=><AdventureCard key={c.href} title={c.name} category="Climbing" location={c.area} summary={c.summary} image={c.image} href={c.href} duration={catalog.find(x=>adventureOfferingLink(x.href)===c.href)?.durationText} difficulty={c.level} action="Explore Climb"/>)}</CardGrid>
   {!filtered.length&&<div className={styles.empty}><Info size={25}/><h4>No climbing objectives found.</h4><p>Try a different area or style.</p><button type="button" onClick={reset}>Show all climbs</button></div>}
   
  </>;

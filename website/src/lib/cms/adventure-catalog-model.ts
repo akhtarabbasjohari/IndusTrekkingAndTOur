@@ -1,6 +1,8 @@
 import type {Adventure,AdventureKind} from '@/content/indus-adventures-original';
 import type {PublishedFields} from './content';
-export type PublicTrip=Adventure&{cmsDuration?:string;cmsGallery?:string[];cmsCoverAlt?:string};
+import {commercialCopy,commercialText} from './commercial-content';
+import {resolveCardMedia,type CardMedia} from './card-media';
+export type PublicTrip=Adventure&CardMedia&{cmsDuration?:string;cmsGallery?:string[];cmsCoverAlt?:string};
 export type CatalogEntry={key:string;trip:PublicTrip;fields:PublishedFields;legacy:boolean};
 export const categories=['trekking','expeditions','climbing','journeys'] as const;
 export const slugPattern=/^[a-z0-9]+(?:-[a-z0-9]+)*$/;
@@ -22,7 +24,7 @@ export function buildCatalogue(records:Record<string,PublishedFields>,originals:
   const title=textValue(p.title)??base?.title;if(!title)continue;
   const description=textValue(p.description);const cover=image(p.image)??base?.image??categoryImages[kind];const gallery=Array.isArray(p.gallery)?p.gallery.map(image).filter((x):x is string=>!!x):[];
   const list=(v:unknown,fallback:string[])=>strings(v).length?strings(v):fallback;
-  const trip:PublicTrip={kind,slug,title,cmsDuration:textValue(p.duration),cmsCoverAlt:(textValue(p.coverAlt)??textValue(p.alt))?.slice(0,300),cmsGallery:gallery.length?gallery:undefined,eyebrow:base?.eyebrow??kind.toUpperCase()+' · PAKISTAN',subtitle:textValue(p.subtitle)??description??base?.subtitle??'',intro:description??base?.intro??'',region:textValue(p.location)??base?.region??'Pakistan',level:textValue(p.difficulty)??base?.level??'Confirm with organizer',focus:textValue(p.focus)??base?.focus??'Adventure planning',season:textValue(p.season)??base?.season??'Confirm with organizer',altitude:textValue(p.altitude)??base?.altitude,image:cover,secondImage:gallery[0]??base?.secondImage??cover,thirdImage:gallery[1]??base?.thirdImage??cover,highlights:list(p.highlights,base?.highlights??[]),route:base?.route??[],preparation:list(p.fitness,base?.preparation??[])};
+  const trip:PublicTrip={...resolveCardMedia(p,image),kind,slug,title,cmsDuration:textValue(p.duration),cmsCoverAlt:(textValue(p.coverAlt)??textValue(p.alt))?.slice(0,300),cmsGallery:gallery.length?gallery:undefined,eyebrow:base?.eyebrow??kind.toUpperCase()+' · PAKISTAN',subtitle:textValue(p.subtitle)??description??base?.subtitle??'',intro:description??base?.intro??'',region:textValue(p.location)??base?.region??'Pakistan',level:textValue(p.difficulty)??base?.level??'Confirm with organizer',focus:textValue(p.focus)??base?.focus??'Adventure planning',season:textValue(p.season)??base?.season??'Confirm with organizer',altitude:textValue(p.altitude)??base?.altitude,image:cover,secondImage:gallery[0]??base?.secondImage??cover,thirdImage:gallery[1]??base?.thirdImage??cover,highlights:list(p.highlights,base?.highlights??[]),route:base?.route??[],preparation:list(p.fitness,base?.preparation??[])};
   result.set(path,{key,trip,fields:p,legacy:!!base});
  }
  // Consolidate only when both published records exist; never revive a hidden record.
@@ -37,7 +39,7 @@ export function buildCatalogue(records:Record<string,PublishedFields>,originals:
 }
 // Only the minimal card data crosses the client boundary, never the whole database payload.
 export type CardEntry={slug:string;href:string;title:string;region:string;level:string;season:string;description:string;image:string;highlights:string[];duration?:string;durationText?:string;featured:boolean;meters?:number;focus:string;legacy:boolean;overrides:{title?:string;region?:string;level?:string;season?:string;description?:string;image?:string;duration?:string;meters?:number;focus?:string}};
-export function cardEntry(e:CatalogEntry):CardEntry{const {trip:t,fields:p}=e;return {slug:t.slug,href:`/${t.kind}/${t.slug}`,title:t.title,region:t.region,level:t.level,season:t.season,description:t.subtitle,image:t.image,highlights:t.highlights,duration:durationBucket(p.duration),durationText:textValue(p.duration),featured:p.featured===true,meters:altitudeMeters(t.altitude),focus:t.focus,legacy:e.legacy,overrides:{title:textValue(p.title),region:textValue(p.location),level:textValue(p.difficulty),season:textValue(p.season),description:textValue(p.description),image:typeof p.image==='string'?t.image:undefined,duration:durationBucket(p.duration),meters:altitudeMeters(p.altitude),focus:textValue(p.focus)}};}
+export function cardEntry(e:CatalogEntry):CardEntry{const {trip:t,fields:p}=e;const copy=commercialCopy(t.title,p);return {slug:t.slug,href:`/${t.kind}/${t.slug}`,title:t.title,region:t.region,level:t.level,season:t.season,description:copy.description,image:t.cmsAdventureCardImage??t.image,highlights:t.highlights,duration:durationBucket(commercialText(p.commercialDuration,200)??p.duration),durationText:commercialText(p.commercialDuration,200)??textValue(p.duration),featured:p.featured===true,meters:altitudeMeters(t.altitude),focus:t.focus,legacy:e.legacy,overrides:{title:textValue(p.title),region:textValue(p.location),level:textValue(p.difficulty),season:textValue(p.season),description:copy.description,image:t.cmsAdventureCardImage??(typeof p.image==='string'?t.image:undefined),duration:durationBucket(commercialText(p.commercialDuration,200)??p.duration),meters:altitudeMeters(p.altitude),focus:textValue(p.focus)}};}
 
 // Resolve only unambiguous historical slugs to an existing, visible catalogue entry.
 export function historicalAdventurePath(entries:CatalogEntry[],kind:string,slug:string):string|undefined {

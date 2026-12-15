@@ -1,5 +1,7 @@
+import Link from 'next/link';
+import styles from '@/components/adventure-detail/AdventureExperience.module.css';
 import {publishedMetadata} from "@/lib/indus-published";
-import {parsePlan} from "@/lib/cms/itinerary";
+import {destinationPlan} from "@/lib/cms/commercial-content";
 import {getDestinationSeo} from "@/lib/cms/destination-seo";
 import AdventureSeo from "@/components/adventure-detail/AdventureSeo";
 import {itineraryContent,adventureItineraryMetadata} from "@/lib/cms/itinerary-seo-model";
@@ -52,14 +54,14 @@ async function DestinationDetailsContent({params}:Props){
 
  if(!entry||!trip){const target=await getHistoricalAdventurePath(kind,slug);if(target)permanentRedirect("/destinations"+target);notFound();}
  const seo=await getDestinationSeo(entry);
- const plan=parsePlan(entry.fields);const itinerary=itineraryContent(entry);const related=(await getPublishedCatalogue()).filter(x=>x.trip.kind===trip.kind&&x.trip.slug!==slug).sort((a,b)=>Number(b.trip.region===trip.region)-Number(a.trip.region===trip.region)||Number(b.trip.level===trip.level)-Number(a.trip.level===trip.level)).slice(0,3).map(x=>x.trip);
+ const plan=destinationPlan(entry.fields);const itinerary=itineraryContent(entry);const related=(await getPublishedCatalogue()).filter(x=>x.trip.kind===trip.kind&&x.trip.slug!==slug).sort((a,b)=>Number(b.trip.region===trip.region)-Number(a.trip.region===trip.region)||Number(b.trip.level===trip.level)-Number(a.trip.level===trip.level)).slice(0,3).map(x=>x.trip);
 
  return <>
   <Header/>
   {!entry.legacy?<AdventureExperience trip={trip} related={related} plan={plan} itinerary={itinerary}/>:trip.slug==='k2-base-camp-trek'
    ?<EnhancedK2JourneyExperience trip={trip} plan={plan} itinerary={itinerary}/>
    :<EnhancedAdventureJourneyExperience trip={trip} plan={plan} itinerary={itinerary}/>}
-  <PublishedTripFacts plan={plan} images={entry.legacy?trip.cmsGallery:undefined}/><AdventureSeo entry={entry} seo={seo} itinerary={itinerary}/><SiteFooter/>
+  <PublishedTripFacts plan={plan} images={entry.legacy?trip.cmsGallery:undefined}/><AdventureSeo entry={entry} seo={seo} itinerary={itinerary}/><section className={styles.contentWrap} aria-label="Adventure package"><div className={styles.sectionHeader}><div><h2>Plan this adventure</h2><p>Explore our offering and request a written quotation.</p></div><Link className={styles.inlineLink} href={'/'+trip.kind+'/'+trip.slug}>View adventure package</Link></div></section><SiteFooter/>
  </>;
 }
 

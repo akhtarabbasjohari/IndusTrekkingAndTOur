@@ -1,6 +1,6 @@
 "use client";
 import {mergeOrdered} from "@/lib/cms/public-contract";
-import {destinationLink} from '@/lib/cms/destination-path';
+import {adventureOfferingLink} from '@/lib/cms/destination-path';
 import { responsiveImageProps } from "@/lib/indus-responsive-images";
 // INDUS_STABLE_DROPDOWN_V2: Dropdown stays open until explicit dismissal.
 
@@ -113,7 +113,7 @@ function BrandMark({logo}:{logo:string}) {
 }
 
 export default function Header({overrides={},logo="/images/indus-trekking-logo-header.png",namelessTarget,companyName="Indus Trekking & Tour"}:{overrides?:Record<string,Partial<Menu>&{visible?:boolean;position?:number}>;logo?:string;namelessTarget?:string;companyName?:string}) {
- const canonical=(href:string)=>destinationLink(href==='/about'?'/about-us':href==='/climbing/trango-nameless-tower'&&namelessTarget?namelessTarget:href);
+ const canonical=(href:string)=>adventureOfferingLink(href==='/about'?'/about-us':adventureOfferingLink(href)==='/climbing/trango-nameless-tower'&&namelessTarget?namelessTarget:href);
  const menus=mergeOrdered(Object.fromEntries(originalMenus.map((m,i)=>["navigation/"+i,m])),overrides,(_,p)=>p.label&&p.href?{label:p.label,href:p.href,items:p.items}:undefined).map(menu=>{const seen=new Set<string>();return {...menu,href:canonical(menu.href),items:menu.items?.map(item=>({...item,href:canonical(item.href)})).filter(item=>{if(seen.has(item.href))return false;seen.add(item.href);return true;})};});
   // INDUS_ACTIVE_NAV_V1
   const pathname = usePathname() || "/";

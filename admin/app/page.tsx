@@ -18,7 +18,7 @@ export default async function Page({searchParams}: {searchParams: Promise<{error
   const message = membership?.error ? 'Unable to verify admin permissions. Access is blocked.' : session || params.error==='denied' ? 'This account does not have administrator access.' : params.error==='login' ? 'Sign in failed. Check your email and password.' : '';
   return <div style={{minHeight:'100vh',display:'grid',placeItems:'center',padding:20,background:'#102b3d'}}>
     <section style={{width:'100%',maxWidth:440,background:'white',borderRadius:16,padding:32,boxShadow:'0 16px 60px #0003'}}>
-      <div style={{color:'#087e75',fontWeight:750,letterSpacing:1}}>INDUS TREKKING &amp; TOUR</div>
+      <div style={{display:'flex',alignItems:'center',gap:12,color:'#087e75',fontWeight:750,letterSpacing:1}}><img src="/indus-admin-logo.png" width={64} height={64} alt="Indus Trekking & Tour"/>INDUS TREKKING &amp; TOUR</div>
       <h1 style={{marginTop:12}}>Admin sign in</h1><p>Authorized staff only</p>
       {message && <p role="alert" style={{color:'#b42318'}}>{message}</p>}
       <form action={signIn} style={{display:'grid',gap:12}}>

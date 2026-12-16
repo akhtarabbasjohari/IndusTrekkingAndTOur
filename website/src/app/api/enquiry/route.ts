@@ -1,6 +1,6 @@
 import { isAllowedOrigin } from '../../../lib/request-origin';
 import { renderEnquiryEmail, logoBase64, logoCid } from '../../../lib/enquiry-email';
-import { deliver, unseal } from '../../../lib/email-provider';
+import { deliver, unseal, emailOutcome } from '../../../lib/email-provider';
 
 const headers = { 'Cache-Control': 'no-store' };
 const emailOk = (v: unknown): v is string => typeof v === 'string' && v.length <= 254 && /^[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/.test(v);
@@ -45,7 +45,8 @@ export async function POST(req: Request) {
       console.warn('[INDUS enquiry] Stored; notification attempt reference missing');
       return Response.json({ ok: true, reference: claim.id }, { headers });
     }
-    let state: 'accepted' | 'failed' = 'failed';
+    let state: 'accepted' | 'failed' | 'unconfirmed' = 'unconfirmed';
+    let reason='',providerName='',messageId='',actualSubject='';
     try {
       if (!Array.isArray(claim.recipients) || !claim.recipients.length || claim.recipients.length > 3 || !claim.recipients.every(emailOk)) throw Error('Invalid notification recipients');
       const user = process.env.INDUS_SMTP_USER, pass = process.env.INDUS_SMTP_PASSWORD;
@@ -54,10 +55,11 @@ export async function POST(req: Request) {
       let template:{subject?:string;body?:string}|null=null;
       try{template=await rpc(url,key,'indus_message_template_read',{p_token:token,p_kind:form.kind});}catch{/* Keep the established default email available. */}
       const branded = renderEnquiryEmail(form,new Date(),typeof template?.body==='string'?template.body:undefined);
-      await deliver(provider, claim.recipients, (typeof template?.subject==='string'?template.subject:'Indus website — ' + label), branded.text, form.email, { html: branded.html, logoBase64, logoCid });
-      state = 'accepted';
-    } catch { console.warn('[INDUS enquiry] Stored; email provider acceptance not confirmed'); }
-    try { await rpc(url, key, 'indus_business_email_result', { p_token: token, p_event: claim.event_id, p_status: state }); }
+      providerName=provider.provider; actualSubject=typeof template?.subject==='string'?template.subject:'Indus website — ' + label;
+      const result=await deliver(provider, claim.recipients, actualSubject, branded.text, form.email, { html: branded.html, logoBase64, logoCid });
+      messageId=result.messageId; state = 'accepted';
+    } catch(e) {const outcome=emailOutcome(e);state=outcome.status;reason=outcome.reason;console.warn('[INDUS enquiry] Email outcome:',reason);}
+    try { await rpc(url, key, 'indus_business_email_result_v2', { p_token: token, p_event: claim.event_id, p_status: state,p_meta:{reason,provider:providerName,message_id:messageId,subject:actualSubject} }); }
     catch { console.warn('[INDUS enquiry] Stored; email result could not be recorded'); }
     return Response.json({ ok: true, reference: claim.id }, { headers });
   } catch { return fail(502); }

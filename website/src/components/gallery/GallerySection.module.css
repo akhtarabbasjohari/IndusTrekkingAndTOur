@@ -2,7 +2,7 @@
 
 /* INDUS_MOBILE_V21 */
 @media(max-width:767px){
-.section{padding-top:28px!important;padding-bottom:28px!important;}
+.section{padding-block:var(--indus-section-space)!important;}
 }
 
 /* INDUS_MOBILE_V3 */

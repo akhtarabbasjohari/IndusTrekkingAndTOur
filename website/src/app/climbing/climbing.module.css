@@ -643,3 +643,6 @@
 .page .resultsHeading.resultsHeading.resultsHeading h3 {display:block!important;width:100%!important;max-width:100%!important;text-align:center!important;margin-inline:auto!important;}
 .page .resultsHeading.resultsHeading.resultsHeading h3 span {display:inline!important;}
 .page .resultsHeading.resultsHeading.resultsHeading > p {text-align:center!important;margin-inline:auto!important;}
+
+/* Shared responsive style grid; existing mobile spans retained. */
+@media(min-width:768px){.page .styleGrid{grid-template-columns:repeat(var(--indus-card-columns),minmax(0,1fr))!important;gap:var(--indus-card-gap)!important;}}

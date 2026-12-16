@@ -45,7 +45,7 @@
 
 /* INDUS_MOBILE_V21 */
 @media(max-width:767px){
-.section{padding-top:28px!important;padding-bottom:28px!important;}
+.section{padding-block:var(--indus-section-space)!important;}
 }
 
 /* INDUS_MOBILE_V3 */
@@ -108,9 +108,9 @@
 .section .content > h2 { text-align:center !important; margin-inline:auto !important; }
 .section .content > .cta { display:flex !important; width:fit-content !important; max-width:100%; margin-inline:auto !important; justify-content:center; }
 .section .content .values { text-align:left; }
-.section.section { padding-top:32px !important; padding-bottom:32px !important; }
+.section.section { padding-block:var(--indus-section-space) !important; }
 @media(min-width:1024px){
  .section.section {  }
  .section .inner > .content { align-self:start; min-width:0; }
 }
-@media(max-width:767px){ .section.section { padding-top:24px !important; padding-bottom:24px !important; } }
+

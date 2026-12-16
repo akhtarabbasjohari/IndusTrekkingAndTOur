@@ -1,0 +1,37 @@
+/* Destination detail design tokens. Scoped to the destination route only. */
+.destinationDetail {
+  --detail-width: var(--indus-content-width,1300px);
+  --detail-gutter: var(--indus-content-gutter,24px);
+  --detail-space: var(--indus-section-space,32px);
+  --detail-heading-gap: var(--indus-section-heading-gap,24px);
+  --detail-gap: 20px;
+  --detail-heading: clamp(24px,2.4vw,32px);
+  --detail-navy: #092d3b;
+  --detail-teal: #087f76;
+  min-width:0;
+  color:#0b3042;
+  background:#fff;
+}
+@media screen {
+  .destinationDetail :global(.indus-cms-section) { padding-block:var(--detail-space); }
+  .destinationDetail :global(.indus-cms-inner) { width:min(var(--detail-width),calc(100% - 2 * var(--detail-gutter))); }
+  .destinationDetail :global(.indus-cms-title) { font-size:var(--detail-heading); margin-block:0 var(--detail-heading-gap); text-transform:none; }
+  .destinationDetail :global(.indus-cms-facts) { grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr)); gap:var(--detail-gap); }
+  .destinationDetail :global(.indus-cms-gallery) { gap:var(--detail-gap); }
+  .destinationDetail :global(.indus-cms-gallery):has(> :nth-child(2):last-child) { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .destinationDetail .packageCta { background:var(--detail-navy); color:#fff; padding:var(--detail-space) 0; }
+  .packageInner { width:min(var(--detail-width),calc(100% - 2 * var(--detail-gutter))); margin-inline:auto; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:var(--detail-gap); }
+  .packageInner > div { min-width:0; }
+  .packageInner h2 { font-size:var(--detail-heading); line-height:1.2; font-weight:800; margin:0 0 8px; color:#fff; }
+  .packageInner h2 em { color:#49d0be; font-style:normal; }
+  .packageInner p { margin:0; color:#e2ecec; font-size:14px; line-height:1.6; }
+  .packageLink { display:inline-flex; align-items:center; justify-content:center; min-height:44px; padding:10px 18px; background:#087f76; color:#fff; text-decoration:none; font-weight:750; border-radius:7px; max-width:100%; text-align:center; }
+  .packageLink:hover { background:#066965; }
+  .packageLink:focus-visible { outline:3px solid #49d0be; outline-offset:3px; }
+}
+@media screen and (max-width:1023px) { .destinationDetail { --detail-gap:16px; } }
+@media screen and (max-width:767px) { .destinationDetail { --detail-gap:12px; --detail-heading:clamp(22px,5.5vw,28px); } }
+@media screen and (max-width:479px) {
+ .destinationDetail :global(.indus-cms-facts) { grid-template-columns:minmax(0,1fr); }
+ .packageInner { align-items:flex-start; flex-direction:column; }
+}

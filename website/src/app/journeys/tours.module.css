@@ -510,7 +510,7 @@
 
 /* INDUS_FOUR_CARD_CONSISTENCY_V1: scoped responsive card columns, retain existing card styling. */
 .destinationGrid.destinationGrid.destinationGrid.destinationGrid,
-.stylesGrid.stylesGrid.stylesGrid.stylesGrid{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;}
+.stylesGrid.stylesGrid.stylesGrid.stylesGrid{display:grid!important;grid-template-columns:repeat(var(--indus-card-columns),minmax(0,1fr))!important;gap:var(--indus-card-gap)!important;}
 .destinationGrid.destinationGrid.destinationGrid.destinationGrid>*,
 .stylesGrid.stylesGrid.stylesGrid.stylesGrid>*{grid-column:auto!important;min-width:0!important;}
 @media(max-width:1100px){.destinationGrid.destinationGrid.destinationGrid.destinationGrid,

@@ -112,77 +112,7 @@ function FilterDropdown({ label, id, value, choices, icon: Icon, open, onToggle,
 
 type HeroContent = Partial<Record<"title"|"highlight"|"description"|"eyebrow"|"button"|"link"|"secondaryButton"|"secondaryLink"|"image", string>>;
 export default function Hero({ slots, content, sectionOrder, results, catalog }: { catalog:CardEntry[]; content?: HeroContent; slots: Partial<Record<HomeKey, React.ReactNode>>; sectionOrder?:HomeKey[]; results?:Fields }) {
-  // INDUS HOMEPAGE FULLSCREEN V2 — INDUS DESKTOP ONLY FULLSCREEN
-  useEffect(() => {
-    const section = document.querySelector<HTMLElement>('section.indus-hero[aria-labelledby="indus-hero-title"]');
-    const header = document.querySelector<HTMLElement>('header.indus-header > .indus-inner');
-    const inner = section?.querySelector<HTMLElement>('.indus-heroInner');
-    if (!section || !header || !inner) return;
-    const changes = new Map<HTMLElement, Map<string, [string, string]>>();
-    const set = (el: HTMLElement | null, key: string, value: string) => {
-      if (!el) return;
-      let saved = changes.get(el);
-      if (!saved) { saved = new Map(); changes.set(el, saved); }
-      if (!saved.has(key)) saved.set(key, [el.style.getPropertyValue(key), el.style.getPropertyPriority(key)]);
-      el.style.setProperty(key, value, 'important');
-    };
-    const update = () => {
-      const mobile = window.innerWidth < 1024;
-      // INDUS MOBILE HERO COMPACT V2
-      if (mobile) {
-        changes.forEach((saved, el) => saved.forEach(([value, priority], key) => {if(value) el.style.setProperty(key, value, priority); else el.style.removeProperty(key);}));
-        changes.clear();
-        set(section, 'min-height', '380px');
-        set(section, 'height', 'auto');
-        set(section, 'display', 'flex');
-        set(section, 'align-items', 'center');
-        set(section, 'padding', '0');
-
-        set(inner, 'box-sizing', 'border-box');
-        set(inner, 'padding-block', '32px');
-
-        return;
-      }
-      const border = parseFloat(getComputedStyle(header.parentElement!).borderBottomWidth) || 0;
-      const navHeight = Math.ceil(header.getBoundingClientRect().height + border);
-      const viewport = document.documentElement.clientHeight;
-      const height = Math.max(0, viewport - navHeight);
-      set(section, 'min-height', height + 'px');
-      set(section, 'height', 'auto');
-      set(section, 'display', 'flex');
-      set(section, 'align-items', 'center');
-      set(section, 'box-sizing', 'border-box');
-      set(section, 'padding', '0');
-
-
-
-      set(inner, 'padding-block', 'clamp(32px, 5vw, 72px)');
-      set(inner, 'box-sizing', 'border-box');
-      set(section.querySelector<HTMLElement>('.indus-background'), 'filter', 'none');
-      set(section.querySelector<HTMLElement>('.indus-background'), 'background-position', 'center center');
-      set(section.querySelector<HTMLElement>('.indus-intro'), 'max-width', '850px');
-      set(section.querySelector<HTMLElement>('#indus-hero-title'), 'font-size', mobile ? 'clamp(36px, 7vw, 52px)' : 'clamp(52px, 5.5vw, 80px)');
-      set(section.querySelector<HTMLElement>('.indus-description'), 'font-size', mobile ? '15px' : '18px');
-      set(section.querySelector<HTMLElement>('.indus-description'), 'max-width', '700px');
-      const cta = section.querySelector<HTMLElement>('[data-hero-cta="true"]');
-      set(cta, 'margin', '24px 0 0');
-      set(cta, 'flex-direction', 'row');
-      set(cta, 'flex-wrap', 'wrap');
-      set(cta, 'justify-content', 'flex-start');
-      cta?.querySelectorAll<HTMLElement>('a').forEach(a => {set(a, 'min-height', mobile ? '44px' : '48px'); set(a, 'flex', '0 1 auto');});
-    };
-    update();
-    const observer = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(update) : null;
-    observer?.observe(header);
-    window.addEventListener('resize', update, { passive: true });
-    return () => {
-      observer?.disconnect(); window.removeEventListener('resize', update);
-      changes.forEach((saved, el) => saved.forEach(([value, priority], key) => {if(value) el.style.setProperty(key, value, priority); else el.style.removeProperty(key);}));
-    };
-  }, []);
-
-
-
+  // Hero sizing is owned by the shared responsive CSS, before hydration.
   const [filters, setFilters] = useState<Filters>(defaults);
   const [mobileQuery,setMobileQuery]=useState("");
   useEffect(()=>{const mq=window.matchMedia("(max-width:767px)");const reset=()=>{if(!mq.matches)setMobileQuery("")};mq.addEventListener("change",reset);return()=>mq.removeEventListener("change",reset)},[]);

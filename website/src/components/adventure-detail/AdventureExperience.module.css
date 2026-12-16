@@ -287,3 +287,24 @@
 .page .destinationResearchButton:hover{background:#066965;color:#fff}
 .page .destinationResearch + .planningSection{padding-top:clamp(32px,5vw,64px)}
 @media(max-width:480px){.page .destinationResearchInner{gap:10px;padding:20px 16px}.page .destinationResearchButton{width:100%}}
+
+/* Optional itinerary photographs only; existing itinerary layout unchanged. */
+.itineraryDayGallery{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:14px 0}.itineraryDayGallery img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:8px}@media(max-width:1100px){.itineraryDayGallery{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:767px){.itineraryDayGallery{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+
+/* Apply the same destination typography and rhythm to CMS-created destinations. */
+@media screen {
+  :global([data-indus-destination-detail="true"]) .page :is(.storySection,.gallerySection,.highlightsSection,.itinerarySection,.planningSection,.faqSection,.relatedSection) { padding-block:var(--detail-space); }
+  :global([data-indus-destination-detail="true"]) .page :is(.storyCopy h2,.sectionHeader h2,.routeInfo h2,.darkInner h2,.finalCta h2) { font-size:var(--detail-heading)!important; line-height:1.2!important; font-weight:800; letter-spacing:-.025em; }
+  :global([data-indus-destination-detail="true"]) .page :is(.storyCopy,.sectionHeader,.routeInfo) h2 { text-align:left!important; margin-inline:0!important; }
+  :global([data-indus-destination-detail="true"]) .page .sectionHeader { gap:var(--detail-gap); margin-bottom:var(--detail-heading-gap); flex-wrap:wrap; }
+  :global([data-indus-destination-detail="true"]) .page :is(.sectionHeader,.storyCopy) h2 em { color:var(--detail-teal); }
+  :global([data-indus-destination-detail="true"]) .page :is(.storySection,.highlightGrid,.planningGrid,.galleryGrid) { gap:var(--detail-gap); }
+  :global([data-indus-destination-detail="true"]) .page .routeSection { grid-template-columns:minmax(0,1fr); min-height:0; }
+  :global([data-indus-destination-detail="true"]) .page .routeSection > * { min-width:0; max-width:100%; }
+  :global([data-indus-destination-detail="true"]) .page .routeInfo { padding:var(--detail-space) var(--detail-gutter) 0; }
+  :global([data-indus-destination-detail="true"]) .page .darkInner { width:min(var(--detail-width),calc(100% - 2 * var(--detail-gutter))); max-width:none; gap:var(--detail-gap); }
+  :global([data-indus-destination-detail="true"]) .page .darkInner > div:first-child { padding:var(--detail-space) 0; }
+  :global([data-indus-destination-detail="true"]) .page .finalCta { background:var(--detail-navy); padding:var(--detail-space) var(--detail-gutter); }
+  :global([data-indus-destination-detail="true"]) .page .faqList summary { padding-block:16px; font-size:15px; }
+}

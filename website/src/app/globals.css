@@ -22,7 +22,7 @@
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--indus-ui-font);
 }
 
 /* INDUS TAILWIND KEYFRAMES */
@@ -352,7 +352,16 @@ body {
  [data-indus-registration-grid]>article{
   height:100%!important;
   transform:none!important;
+  overflow-wrap:anywhere;
  }
+ [data-indus-registration-grid]>article>span:last-child{
+  max-width:100%;
+  min-width:0;
+  padding-inline:8px;
+  gap:4px;
+  white-space:normal;
+ }
+ [data-indus-registration-grid]>article>span:last-child svg{flex-shrink:0;}
 
 }
 
@@ -390,7 +399,7 @@ body {
  [data-indus-search-panel][data-indus-search-panel]{display:flex!important;flex-direction:column!important;gap:8px!important;padding:9px!important;border-radius:14px!important;min-height:0!important;height:auto!important;box-shadow:none!important;overflow:visible!important}
  [data-indus-search-panel] [data-indus-old-search], [data-indus-search-panel] [data-indus-search-intro], [data-indus-search-panel] [data-indus-old-reset]{display:none!important}
  [data-indus-search-panel] [data-indus-search-count]{margin:0!important;padding:3px 0 0!important;border:0!important;font-size:11px!important;min-height:0!important}
- [data-indus-search-panel] [data-indus-search-tabs]{order:2!important;display:flex!important;flex-wrap:nowrap!important;overflow-x:auto!important;scrollbar-width:none!important;margin:0!important;padding:0!important;gap:5px!important}
+ [data-indus-search-panel] [data-indus-search-tabs]{order:2!important;display:flex!important;flex-wrap:wrap!important;overflow:visible!important;margin:0!important;padding:0!important;gap:5px!important}
  [data-indus-search-tabs]::-webkit-scrollbar,.indus-search-chips::-webkit-scrollbar{display:none!important}
  [data-indus-search-tabs]>button{flex-shrink:0!important;white-space:nowrap!important}
  .indus-compact-search{order:1;min-width:0;width:100%;color:#081f2d}
@@ -542,7 +551,7 @@ html[data-indus-background-tab] [data-indus-tool-label]{animation-play-state:pau
  .indus-home-sections .indus-fieldIcon svg{width:17px;height:17px;}
  .indus-home-sections .indus-submit{min-height:44px!important;padding:6px 12px!important;}
  .indus-home-sections .indus-helper{margin:8px 0 0!important;}
- .indus-home-sections .indus-results{padding-top:24px!important;padding-bottom:28px!important;}
+ .indus-home-sections .indus-results{padding-block:var(--indus-section-space)!important;}
  .indus-home-sections .indus-resultsTop h2{font-size:32px!important;}
  .indus-home-sections .indus-cards{margin-top:12px!important;}
 
@@ -570,7 +579,7 @@ html[data-indus-background-tab] .indus-glass-shine{animation-play-state:paused!i
 @media(min-width:1024px){
 /* INDUS HOMEPAGE FULLSCREEN V1 */
 .indus-home-sections .indus-hero[aria-labelledby="indus-hero-title"] {
- --indus-home-nav-height:105px;
+ --indus-home-nav-height:var(--indus-header-desktop-height);
  display:flex!important; align-items:center!important; box-sizing:border-box;
  min-height:calc(100vh - var(--indus-home-nav-height))!important;
  min-height:calc(100svh - var(--indus-home-nav-height))!important;
@@ -578,7 +587,7 @@ html[data-indus-background-tab] .indus-glass-shine{animation-play-state:paused!i
 }
 .indus-home-sections .indus-hero[aria-labelledby="indus-hero-title"] .indus-heroInner {
  width:100%!important; max-width:1440px!important; margin:0 auto!important;
- padding:clamp(32px,6vh,72px) clamp(24px,5vw,72px)!important;
+ padding:clamp(32px,5vw,72px) clamp(24px,5vw,72px)!important;
  box-sizing:border-box;
 }
 .indus-home-sections .indus-hero .indus-intro {max-width:850px!important;}
@@ -586,19 +595,23 @@ html[data-indus-background-tab] .indus-glass-shine{animation-play-state:paused!i
 .indus-home-sections .indus-hero .indus-overlay {background:linear-gradient(90deg,rgba(4,18,29,.84),rgba(4,18,29,.57) 48%,rgba(4,18,29,.12)),linear-gradient(0deg,rgba(4,18,29,.28),transparent 55%)!important;}
 .indus-home-sections .indus-hero #indus-hero-title.indus-glass-title {font-size:clamp(52px,5.5vw,80px)!important;line-height:1.09!important;letter-spacing:-.045em!important;}
 .indus-home-sections .indus-hero .indus-eyebrow {margin:0 0 18px!important;}
-.indus-home-sections .indus-hero .indus-description {font-size:18px!important;line-height:1.6!important;max-width:620px!important;margin:16px 0 0!important;}
-.indus-home-sections .indus-hero [data-hero-cta="true"] {margin:28px 0 0!important;gap:12px!important;display:flex!important;flex-wrap:wrap!important;flex-direction:row!important;justify-content:flex-start!important;}
+.indus-home-sections .indus-hero .indus-description {font-size:18px!important;line-height:1.6!important;max-width:700px!important;margin:16px 0 0!important;}
+.indus-home-sections .indus-hero [data-hero-cta="true"] {margin:24px 0 0!important;gap:12px!important;display:flex!important;flex-wrap:wrap!important;flex-direction:row!important;justify-content:flex-start!important;}
 .indus-home-sections .indus-hero [data-hero-cta="true"] > a {min-height:48px!important;padding:12px 22px!important;font-size:14px!important;flex:0 1 auto!important;white-space:normal;}
 
 }
 @media(prefers-reduced-motion:reduce){.indus-home-sections .indus-hero .indus-intro,.indus-home-sections .indus-hero .indus-glass-shine{animation:none!important;}}
 
+/* Shared section rhythm — preserve existing content widths and grids. */
+.indus-home-sections #indus-adventure-results { padding-block:var(--indus-section-space)!important; }
+.indus-home-sections section[aria-labelledby="trust-section-title"] { padding-inline:var(--indus-content-gutter)!important; }
+
 /* INDUS SECTION CLEANUP V1 — scoped only to reviewed sections */
-[data-indus-clean-section="true"] { padding-top:32px!important; padding-bottom:32px!important; }
-[data-indus-clean-header="true"] { margin-bottom:24px!important; }
+[data-indus-clean-section="true"] { padding-block:var(--indus-section-space)!important; }
+[data-indus-clean-header="true"] { margin-bottom:var(--indus-section-heading-gap)!important; }
 [data-indus-clean-heading="true"] { font-size:clamp(28px,2.65vw,36px)!important; line-height:1.18!important; }
 [data-indus-clean-header="true"] > [data-indus-clean-heading="true"] { margin-block:0!important; }
-@media(max-width:700px){[data-indus-clean-section="true"]{padding-top:24px!important;padding-bottom:24px!important;}[data-indus-clean-header="true"]{margin-bottom:16px!important;}[data-indus-clean-heading="true"]{font-size:clamp(24px,5.5vw,28px)!important;}}
+@media(max-width:700px){[data-indus-clean-heading="true"]{font-size:clamp(24px,5.5vw,28px)!important;}}
 
 /* INDUS CENTER SECTION HEADINGS V1 */
 [data-indus-centered-title="true"], [data-indus-clean-heading="true"] {text-align:center!important; margin-inline:auto!important; align-self:center!important;}
@@ -621,15 +634,33 @@ html[data-indus-background-tab] .indus-glass-shine{animation-play-state:paused!i
 
 :root {
   --indus-content-width: 1300px;
+  --indus-card-columns: 4;
+  --indus-card-gap: 18px;
+  --indus-ui-font: Arial, Helvetica, sans-serif;
+  --indus-header-desktop-height: 79px;
+  --indus-section-space: 32px;
+  --indus-section-heading-gap: 24px;
   --indus-content-gutter: 24px;
 }
 
+@media (max-width: 1100px) { :root { --indus-card-columns: 3; } }
 @media (max-width: 1023px) {
   :root { --indus-content-gutter: 20px; }
 }
 
 @media (max-width: 767px) {
-  :root { --indus-content-gutter: 14px; }
+  :root { --indus-content-gutter: 14px; --indus-card-columns: 2; --indus-card-gap: 10px; --indus-section-space: 24px; --indus-section-heading-gap: 16px; }
+}
+
+/* Shared header layout: same dimensions throughout the existing mobile menu range. */
+@media (max-width: 1023px) {
+  .indus-header .indus-brandCircle {
+    width: 64px;
+    height: 64px;
+    min-width: 64px;
+    padding: 8px;
+  }
+  .indus-header .indus-brand { gap: 10px; }
 }
 
 /* INDUS compact desktop header */
@@ -655,7 +686,7 @@ html[data-indus-background-tab] .indus-glass-shine{animation-play-state:paused!i
   }
 }
 
-@media (min-width: 1024px) and (max-width: 1399px) {
+@media (min-width: 1024px) {
   .indus-header > .indus-inner {
     gap: 8px;
     min-height: 78px;

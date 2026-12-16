@@ -1,4 +1,4 @@
-.section { background:#f7f8f6; color:#103448; padding:clamp(30px,4vw,48px) 20px; text-align:center; }
+.section { background:#f7f8f6; color:#103448; padding:var(--indus-section-space) var(--indus-content-gutter); text-align:center; }
 .heading { margin:0 0 22px; font-size:clamp(28px,3vw,36px); line-height:1.2; font-weight:750; color:#103448; }
 .heading span { color:#118f84; }
 .viewport { max-width:1120px; margin:0 auto; padding:4px; overflow-x:auto; overflow-y:hidden; scrollbar-width:thin; scrollbar-color:#a6c5bf transparent; text-align:left; }

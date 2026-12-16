@@ -81,3 +81,10 @@
  .facts{grid-template-columns:1fr}
  .section{padding:17px}
 }
+
+
+@media screen {
+  :global([data-indus-destination-detail="true"]) .section { margin-block:var(--detail-space); padding:clamp(16px,2vw,24px); min-width:0; }
+  :global([data-indus-destination-detail="true"]) .section h2 { font-size:var(--detail-heading); line-height:1.2; font-weight:800; text-align:left!important; margin-inline:0!important; }
+  :global([data-indus-destination-detail="true"]) .section h2 em { color:var(--detail-teal); }
+}

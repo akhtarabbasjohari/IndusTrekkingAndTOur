@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import styles from '@/components/adventure-detail/AdventureExperience.module.css';
+import styles from './DestinationDetail.module.css';
 import {publishedMetadata} from "@/lib/indus-published";
 import {destinationPlan} from "@/lib/cms/commercial-content";
 import {getDestinationSeo} from "@/lib/cms/destination-seo";
@@ -58,10 +58,12 @@ async function DestinationDetailsContent({params}:Props){
 
  return <>
   <Header/>
+  <div className={styles.destinationDetail} data-indus-destination-detail="true">
   {!entry.legacy?<AdventureExperience trip={trip} related={related} plan={plan} itinerary={itinerary}/>:trip.slug==='k2-base-camp-trek'
    ?<EnhancedK2JourneyExperience trip={trip} plan={plan} itinerary={itinerary}/>
    :<EnhancedAdventureJourneyExperience trip={trip} plan={plan} itinerary={itinerary}/>}
-  <PublishedTripFacts plan={plan} images={entry.legacy?trip.cmsGallery:undefined}/><AdventureSeo entry={entry} seo={seo} itinerary={itinerary}/><section className={styles.contentWrap} aria-label="Adventure package"><div className={styles.sectionHeader}><div><h2>Plan this adventure</h2><p>Explore our offering and request a written quotation.</p></div><Link className={styles.inlineLink} href={'/'+trip.kind+'/'+trip.slug}>View adventure package</Link></div></section><SiteFooter/>
+  <PublishedTripFacts plan={plan} images={entry.legacy?trip.cmsGallery:undefined}/><AdventureSeo entry={entry} seo={seo} itinerary={itinerary}/><section className={styles.packageCta} aria-label="Adventure package"><div className={styles.packageInner}><div><h2>Plan this <em>adventure</em></h2><p>Explore our offering and request a written quotation.</p></div><Link className={styles.packageLink} href={'/'+trip.kind+'/'+trip.slug}>View adventure package</Link></div></section>
+  </div><SiteFooter/>
  </>;
 }
 

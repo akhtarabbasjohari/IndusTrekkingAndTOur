@@ -1,0 +1,8 @@
+import {mkdir,writeFile} from 'node:fs/promises';
+import {join} from 'node:path';
+import {homedir} from 'node:os';
+const origin='https://industrekking.com';
+const paths=['/robots.txt','/sitemap.xml','/','/destinations/trekking/snow-lake-hispar-la-trek','/destinations/trekking/biafo-hispar-trek'];
+const checks=[];
+for(const path of paths){const start=Date.now();try{const r=await fetch(origin+path,{redirect:'error',signal:AbortSignal.timeout(20000)});const body=await r.text();const canonical=path.startsWith('/destinations/')||path==='/'?body.includes(origin+path):null;const valid=path==='/robots.txt'?/^Sitemap:\s*https:\/\/industrekking\.com\/sitemap\.xml\s*$/mi.test(body)&&!/^Disallow:\s*\/\s*$/mi.test(body):path==='/sitemap.xml'?body.includes('<urlset')&&body.includes(origin+'/destinations/trekking/snow-lake-hispar-la-trek'):canonical!==false;checks.push({path,status:r.status,ok:r.ok&&valid,elapsedMs:Date.now()-start,...(path.endsWith('/biafo-hispar-trek')?{snowLakeLink: /href=["'](?:https:\/\/industrekking\.com)?\/destinations\/trekking\/snow-lake-hispar-la-trek["']/.test(body)}:{})});}catch(e){checks.push({path,ok:false,error:e.name,elapsedMs:Date.now()-start});}}
+const report={time:new Date().toISOString(),checks,limitations:['HTTP timing is not Core Web Vitals','GA4 and Search Console require account verification','No enquiry submitted']};const dir=join(homedir(),'Indus-Monitoring');await mkdir(dir,{recursive:true});await writeFile(join(dir,'latest.json'),JSON.stringify(report,null,2));console.log(JSON.stringify(report,null,2));if(checks.some(c=>!c.ok))process.exitCode=1;

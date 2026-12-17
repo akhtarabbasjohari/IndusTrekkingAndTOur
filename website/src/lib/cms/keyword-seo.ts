@@ -197,7 +197,7 @@ const fixed:Readonly<Record<string,readonly [string,string]>> = {
     "Explore scenic and cultural tour options in northern Pakistan, including Hunza, Skardu and seasonal journeys. Compare itineraries and request trip details."
   ],
   "/destinations": [
-    "Pakistan Adventure Destinations – Hunza, Skardu & Karakoram",
+    "Pakistan Adventures: Hunza, Skardu & Karakoram",
     "Explore trekking, climbing and tours across Hunza, Skardu, Baltoro, Nagar, Ghizer, Astore and Khaplu. Find northern Pakistan adventures and itineraries."
   ],
   "/travel-essentials": [
@@ -209,7 +209,7 @@ const fixed:Readonly<Record<string,readonly [string,string]>> = {
     "Prepare for travel to Pakistan with guidance on entry requirements, visa planning and checking official sources before departure."
   ],
   "/travel-essentials/best-time-to-visit-pakistan": [
-    "Best Time to Visit Pakistan for Trekking & Tours",
+    "Best Time for Pakistan Treks & Tours",
     "Explore seasonal considerations for northern Pakistan tours and high mountain treks, including weather, access and route planning."
   ],
   "/travel-essentials/permits-trekking-regulations": [
@@ -217,11 +217,11 @@ const fixed:Readonly<Record<string,readonly [string,string]>> = {
     "Learn what to check about trekking and mountaineering permits, restricted areas and route-specific requirements before traveling."
   ],
   "/travel-essentials/fitness-altitude-preparation": [
-    "Trekking Fitness & Altitude Preparation in Pakistan",
+    "Pakistan Trekking Fitness & Altitude",
     "Review fitness, acclimatization and high-altitude preparation considerations for trekking and mountain adventures in Pakistan."
   ],
   "/travel-essentials/getting-here-around": [
-    "Getting to Pakistan & Northern Pakistan Transport",
+    "Pakistan Arrivals & Northern Transport",
     "Plan international arrivals and onward travel to northern Pakistan, including transport options and mountain road considerations."
   ],
   "/travel-essentials/packing-equipment-guide": [

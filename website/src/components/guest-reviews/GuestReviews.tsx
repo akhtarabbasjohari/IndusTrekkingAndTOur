@@ -1,5 +1,6 @@
 'use client';
 
+import Link from '@/components/performance/NavigationLink';
 import {useEffect, useRef, useState} from 'react';
 import styles from './GuestReviews.module.css';
 
@@ -91,8 +92,8 @@ export default function GuestReviews({reviews,showActions=false}:{reviews:GuestR
       </div>
     </div>}
     {showActions&&<div className={styles.reviewActions}>
-      <a className={styles.reviewSecondary} href="/guest-reviews">View All Reviews</a>
-      <a className={styles.reviewPrimary} href="/guest-reviews#share-review">Share Your Experience</a>
+      <Link className={styles.reviewSecondary} href="/guest-reviews">View All Reviews</Link>
+      <Link className={styles.reviewPrimary} href="/guest-reviews#share-review">Share Your Experience</Link>
     </div>}
   </section>;
 }

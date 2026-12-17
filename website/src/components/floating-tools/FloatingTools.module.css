@@ -1,7 +1,7 @@
 .rail{position:fixed;right:clamp(12px,2vw,28px);bottom:clamp(95px,13vh,140px);z-index:900;display:flex;flex-direction:column;gap:12px;align-items:flex-end;pointer-events:none}
 .toolRow{display:flex;gap:11px;align-items:center;min-height:59px;pointer-events:none}
 .circle{pointer-events:auto;flex-shrink:0;width:58px;height:58px;border-radius:100%;display:flex;align-items:center;justify-content:center;color:#fff;border:2px solid rgba(255,255,255,.82);box-shadow:0 6px 25px rgba(0,20,35,.25);cursor:pointer;transition:transform .25s ease,box-shadow .25s ease;outline-offset:4px}
-.circle:hover,.circle:focus-visible{transform:translateY(-3px) scale(1.055);box-shadow:0 10px 30px rgba(0,20,35,.36)}
+.circle:hover,.circle:focus-visible{box-shadow:0 10px 30px rgba(0,20,35,.36)}
 .whatsapp{background:#25d366}.assistant{background:#0755d9}.language{background:#0b2447}.active{box-shadow:0 0 0 4px rgba(20,167,151,.24),0 8px 28px rgba(0,20,35,.25)}
 .typingLabel{pointer-events:none;display:flex;align-items:center;justify-content:flex-end;white-space:nowrap;padding:10px 13px;color:#081f2d;font-size:13px;font-weight:750;letter-spacing:.01em;background:rgba(255,255,255,.98);border:1px solid rgba(8,31,45,.1);box-shadow:0 7px 30px rgba(0,20,35,.17);border-radius:999px;max-width:260px;min-height:39px;transition:opacity .3s,transform .3s}
 .labelHidden{opacity:0;transform:translateY(-10px);padding-left:0;padding-right:0;max-width:0;min-height:0;border:0;overflow:hidden}

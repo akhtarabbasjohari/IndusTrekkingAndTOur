@@ -11,7 +11,7 @@
 .intro > p:last-child { color: #617783; margin: 13px 0 0; font-size: 15px; line-height: 1.6; }
 .grid { display: grid; grid-template-columns: repeat(var(--indus-card-columns), minmax(0, 1fr)); gap: var(--indus-card-gap); }
 .card { position: relative; display: block; overflow: hidden; min-height: 340px; border-radius: 17px; isolation: isolate; background: #173747; color: white; text-decoration: none; box-shadow: 0 9px 25px rgba(8,31,45,.10); transition: transform .3s ease, box-shadow .3s ease; }
-.card:hover { transform: translateY(-6px); box-shadow: 0 19px 38px rgba(8,31,45,.22); }
+.card:hover {  box-shadow: 0 19px 38px rgba(8,31,45,.22); }
 .card:focus-visible { outline: 3px solid #14a797; outline-offset: 4px; }
 .image { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform .55s ease; }
 .card:hover .image, .card:focus-visible .image { transform: scale(1.075); }

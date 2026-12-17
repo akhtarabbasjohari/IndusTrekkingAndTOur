@@ -3,7 +3,7 @@ import { whatsappLink } from "@/lib/whatsapp-link";
 import LocationMap from "@/components/maps/LocationMap";
 
 import { useState, type FormEvent } from "react";
-import Link from "next/link";
+import Link from '@/components/performance/NavigationLink';
 import {sendEnquiry} from "@/lib/send-enquiry";
 import { ArrowUpRight, CheckCircle2, ClipboardCopy, Clock3, Mail, MapPin, MessageCircle, Phone, Send, ShieldCheck } from "lucide-react";
 import config from "@/components/footer/footer.config.json";
@@ -11,13 +11,14 @@ import styles from "./ContactPageContent.module.css";
 
 type FormData = { name: string; email: string; phone: string; country: string; category: string; message: string; consent: boolean };
 const blank: FormData = { name: "", email: "", phone: "", country: "", category: "General question", message: "", consent: false };
-const categories = ["General question", "Expeditions", "Trekking", "Climbing", "Tours", "Custom adventure", "Existing booking enquiry"];
+const defaultCategories = ["General question", "Expeditions", "Trekking", "Climbing", "Tours", "Custom adventure", "Existing booking enquiry"];
 
-export default function ContactPageContent({pageCopy={},contactDetails,formSettings}:{pageCopy?:Record<string,string>;contactDetails?:{email?:string;phone?:string;address?:string;whatsapp?:string};formSettings?:{visible:boolean;title?:string;description?:string}}={}) {
+export default function ContactPageContent({pageCopy={},contactDetails,formSettings,mapSettings}:{mapSettings?:{visible:boolean;query?:string};pageCopy?:Record<string,string>;contactDetails?:{email?:string;phone?:string;address?:string;whatsapp?:string};formSettings?:{visible:boolean;title?:string;description?:string;categories?:string[]}}={}) {
  const originalCopy:Record<string,string>={"lETSTALK":"LET'S TALK","weReHereFor":"We're here for","yourJourney":"your journey.","needAdviceOnAnAdventureDestination":"Need advice on an adventure, destination or itinerary? Choose the contact option that works best for you.","email":"Email","phone":"Phone","whatsApp":"WhatsApp","chatWithOurTeam":"Chat with our team","office":"Office","responseTimesDependOnTeamAvailability":"Response times depend on team availability. We'll confirm details when you get in touch.","planACustomAdventure":"Plan a Custom Adventure","sENDANENQUIRY":"SEND AN ENQUIRY","sendUsA":"Send Us a","message":"Message","fullName":"Full name *","emailAddress":"Email address *","phoneWhatsApp":"Phone / WhatsApp","country":"Country","iMInterestedIn":"I'm interested in","yourMessage":"Your message *","preferAQuickConversation":"Prefer a quick conversation?","discussYourRouteTravelDatesAnd":"Discuss your route, travel dates and requirements with the team through an official contact channel.","chatOnWhatsApp":"Chat on WhatsApp","fINDUS":"FIND US","our":"Our","location":"Location","seeOurOfficeLocationWhenThe":"See our office location when the verified address is available.","openLocationInGoogleMaps":"Open location in Google Maps","officeMapWillAppearHere":"Office map will appear here","addTheVerifiedAddressTo":"Add the verified address to","srcComponentsFooterFooterConfigJson":"src/components/footer/footer.config.json","toActivateTheLocationMap":"to activate the location map."};
  const copy=(key:string)=>pageCopy[key]??originalCopy[key]??"";
 
-  const [values, setValues] = useState<FormData>(blank);
+  const categories=formSettings?.categories?.length?formSettings.categories:defaultCategories;
+  const [values, setValues] = useState<FormData>(()=>({...blank,category:categories[0]}));
   const [notice, setNotice] = useState("");
   const [busy, setBusy] = useState(false);
   const email = (contactDetails?.email ?? config.email ?? "").trim();
@@ -44,7 +45,7 @@ export default function ContactPageContent({pageCopy={},contactDetails,formSetti
     setNotice("");
     try {
       await sendEnquiry({kind:"contact",name:values.name,email:values.email,message:messageText(),consent:values.consent});
-      setNotice("Thank you. Your enquiry was sent to our team.");setValues(blank);
+      setNotice("Thank you. Your enquiry was sent to our team.");setValues({...blank,category:categories[0]});
     } catch (error) {
       setNotice(error instanceof Error?error.message:"Unable to send. Please try again.");
     } finally {
@@ -94,10 +95,10 @@ export default function ContactPageContent({pageCopy={},contactDetails,formSetti
       <div><h2 data-indus-centered-title="true">{copy("preferAQuickConversation")}</h2><p>{copy("discussYourRouteTravelDatesAnd")}</p></div>
       {whatsappHref ? <a href={whatsappHref} target="_blank" rel="noopener noreferrer" className={styles.whatsappLink}>{copy("chatOnWhatsApp")} <ArrowUpRight size={17}/></a> : <span className={styles.unavailable}>WhatsApp details coming soon</span>}
     </section>
-    <section className={styles.mapSection} aria-labelledby="indus-office-location-title" data-indus-clean-section="true">
+    {mapSettings?.visible!==false&&<section className={styles.mapSection} aria-labelledby="indus-office-location-title" data-indus-clean-section="true">
       <div className={styles.mapHeader} data-indus-centered-header="true"><span className={styles.eyebrow}>{copy("fINDUS")}</span>
 <h2 id="indus-office-location-title" data-indus-clean-heading="true" data-indus-centered-title="true">{copy("our")} <span>{copy("location")}</span></h2><p>{copy("seeOurOfficeLocationWhenThe")}</p></div>
-      {office ? <LocationMap office places={[{label:"Our office",query:office}]}/> : <p className={styles.mapPending}>Office location is not yet available. Please contact our team.</p>}
-    </section>
+      {(mapSettings?.query?.trim()||office) ? <LocationMap office places={[{label:"Our office",query:mapSettings?.query?.trim()||office}]}/> : <p className={styles.mapPending}>Office location is not yet available. Please contact our team.</p>}
+    </section>}
   </div>;
 }

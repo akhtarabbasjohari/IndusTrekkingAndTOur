@@ -5,19 +5,20 @@ import {getAdventureIntelligence} from '@/content/indus-adventure-intelligence';
 import styles from './RouteElevationProfile.module.css';
 
 export default function RouteElevationProfile(
- {slug}:{slug:string}
+ {slug,days}:{slug:string;days?:readonly {title:string;to?:string;altitude?:string}[]}
 ){
 
- const profile=getRouteElevation(slug);
+ const saved=(days??[]).flatMap((d,i)=>{const m=/^([0-9]{1,5}|[0-9]{1,2},[0-9]{3})\s*(?:m|metres|meters)?$/i.exec(d.altitude?.trim()??'');const metres=m?Number(m[1].replace(',','')):NaN;return Number.isFinite(metres)&&metres<=9000?[{name:'Day '+(i+1)+(d.to?' · '+d.to:''),metres}]:[];});
+ const profile=days?undefined:getRouteElevation(slug);
  const knowledge=getAdventureIntelligence(slug);
 
- if(!knowledge)return null;
+ if(!knowledge&&!saved.length)return null;
 
- const numeric=/[0-9]/.test(knowledge.keyElevation);
+ const numeric=/[0-9]/.test(knowledge?.keyElevation??'');
 
- if(!profile&&!numeric)return null;
+ if(!profile&&!numeric&&!saved.length)return null;
 
- const points=profile?.points||[];
+ const points=days?saved:profile?.points||[];
 
  const width=760;
  const height=280;
@@ -71,7 +72,7 @@ export default function RouteElevationProfile(
     Understand Your <em>Altitude Journey</em>
    </h2>
 
-   <div className={styles.reference}>
+   {knowledge&&<div className={styles.reference}>
     <Mountain size={26}/>
     <div>
      <small>{knowledge.elevationLabel}</small>
@@ -79,19 +80,19 @@ export default function RouteElevationProfile(
     </div>
     <span>Geographical reference, not an assured
      route height or summit achievement.</span>
-   </div>
+   </div>}
 
-   {profile&&points.length>1?(
+   {(profile||saved.length)&&points.length>1?(
     <>
-     <h3>{profile.title}</h3>
-     <p className={styles.description}>{profile.scope}</p>
+     <h3>{(profile?.title??'Published itinerary altitude')}</h3>
+     <p className={styles.description}>{profile?.scope??'Saved daily measurements in metres; missing days are omitted.'}</p>
 
      <div className={styles.chartScroll}>
       <svg viewBox={'0 0 '+width+' '+height}
        className={styles.chart}
        role="img"
        aria-label={
-        profile.title+' selected landmark elevations'
+        (profile?.title??'Published itinerary altitude')+' selected landmark elevations'
        }>
 
        {ticks.map(value=>
@@ -165,12 +166,12 @@ export default function RouteElevationProfile(
        or confirmed acclimatization schedule.</p>
      </div>
 
-     <a className={styles.source}
+     {profile&&<a className={styles.source}
       href={profile.source.url}
       target="_blank"
       rel="noopener noreferrer">
       Source: {profile.source.title} &#8599;
-     </a>
+     </a>}
 
     </>
    ):(

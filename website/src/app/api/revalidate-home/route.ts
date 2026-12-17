@@ -9,6 +9,6 @@ export async function POST(request:Request){
  const a=Buffer.from(provided),b=Buffer.from('Bearer '+secret);
  if(a.length!==b.length||!timingSafeEqual(a,b))return new Response(null,{status:403});
  clearPublishedMediaMemory();
- revalidateTag('indus-homepage',{expire:0});revalidateTag('indus-public-content',{expire:0});revalidatePath('/');
+ revalidateTag('indus-homepage',{expire:0});revalidateTag('indus-public-content',{expire:0});revalidatePath('/', 'layout');
  return Response.json({ok:true},{headers:{'Cache-Control':'no-store'}});
 }

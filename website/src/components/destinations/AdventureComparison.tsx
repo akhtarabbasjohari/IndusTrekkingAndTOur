@@ -1,13 +1,13 @@
 
 'use client';
 
-import Link from 'next/link';
+import Link from '@/components/performance/NavigationLink';
 import {X,ArrowUpRight,Scale} from 'lucide-react';
 import {useEffect,useRef} from 'react';
 import type {Adventure} from '@/content/indus-adventures';
 import {categoryPaths} from '@/content/indus-adventures';
 import {getAdventureIntelligence} from '@/content/indus-adventure-intelligence';
-import {getCardData} from './destination-card-data';
+import {getCardData,cardResearchSlug} from './destination-card-data';
 import {getSmartFacts} from './smart-card-facts';
 import styles from './DestinationCatalog.module.css';
 
@@ -43,14 +43,14 @@ export default function AdventureComparison({
   {
    label:'Key characteristics',
    values:trips.map(t=>{
-    const p=getAdventureIntelligence(t.slug);
+    const p=getAdventureIntelligence(cardResearchSlug(t)??'');
     return p?p.elevationLabel+': '+p.keyElevation:'Not published';
    })
   },
   {
    label:'Terrain & environment',
    values:trips.map(t=>
-    getAdventureIntelligence(t.slug)?.terrain||t.focus
+    getAdventureIntelligence(cardResearchSlug(t)??'')?.terrain||t.focus
    )
   },
   {
@@ -143,7 +143,7 @@ export default function AdventureComparison({
         {trips.map(t=>
          <td key={t.slug}>
           <ul>
-           {(getAdventureIntelligence(t.slug)?.preparation
+           {(getAdventureIntelligence(cardResearchSlug(t)??'')?.preparation
              ||t.preparation).slice(0,3).map(p=>
             <li key={p}>{p}</li>
            )}

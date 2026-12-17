@@ -1,7 +1,7 @@
 'use client';
 
 import {useState} from 'react';
-import Link from 'next/link';
+import Link from '@/components/performance/NavigationLink';
 import {ArrowRight, ArrowDownToLine, CalendarDays, Check, ChevronDown, Clock3, Footprints, Gauge, Info, MapPin, Mountain, Plane, Route, BedDouble, MessageCircle, RefreshCcw, Navigation, Backpack, Users, Compass, ShieldCheck, Hotel} from 'lucide-react';
 import type {Adventure} from '@/content/indus-adventures';
 import {categoryLabels,categoryPaths} from '@/content/indus-adventures';
@@ -88,7 +88,7 @@ export default function AdventureJourneyExperience({trip}:{trip:Adventure}){
   <div className={styles.navWrap}><nav className={styles.tabNav} aria-label="Trip details navigation">{tabs.map(t=>{const Icon=t.icon;return <button key={t.id} className={activeTab===t.id?styles.tabActive:''} type="button" onClick={()=>selectTab(t.id)}><Icon size={15}/>{t.label}</button>})}</nav></div>
   <div className={styles.layout}><div className={styles.mainCol}>
    <section id="overview" className={styles.overview}><div className={styles.introText}><SectionTitle>Overview</SectionTitle><p>{trip.subtitle}</p><p>{trip.intro}</p><p className={styles.note}><Info size={16}/> {fairyExample?'Example itinerary researched from public sources. Indus Trekking & Tour has not confirmed these nights, transfers or accommodation.':'Route milestones are introductory guidance—not a confirmed day-by-day package.'}</p></div><div className={styles.overviewPhoto} style={{backgroundImage:`url('${photo}')`}}><span>Illustrative Pakistan travel photography</span></div></section>
-   <section className={styles.glanceSection}><SectionTitle>Journey at a Glance</SectionTitle><div className={styles.journeyFlow}>{flow.map((s,i)=>{const Icon=s.icon;return <div key={i} className={styles.flowPiece}><div className={styles.flowStop}><span className={styles.flowIcon}><Icon size={22}/></span><strong>{s.name}</strong><small>{s.note}</small></div>{i!==flow.length-1&&<ArrowRight className={styles.flowArrow} size={17}/>}</div>})}</div></section>
+   {flow.length>=2&&(<section className={styles.glanceSection}><SectionTitle>Journey at a Glance</SectionTitle><div className={styles.journeyFlow}>{flow.map((s,i)=>{const Icon=s.icon;return <div key={i} className={styles.flowPiece}><div className={styles.flowStop}><span className={styles.flowIcon}><Icon size={22}/></span><strong>{s.name}</strong><small>{s.note}</small></div>{i!==flow.length-1&&<ArrowRight className={styles.flowArrow} size={17}/>}</div>})}</div></section>)}
    
    
     <section id="route-map" className={styles.mapCard}><div className={styles.mapLegend}><SectionTitle>Route Map</SectionTitle><p>{journeyEndpoints}</p><span><i className={styles.flightLine}/>Illustrative transfer</span><span><i className={styles.walkLine}/>Destination approach</span><span><MapPin size={15}/>Major region / objective</span><small>Schematic overview only: not GPS navigation, a verified path or a confirmed driving route.</small></div><div className={styles.routeArtwork} role="img" aria-label={`Illustrative route overview for ${trip.title}`}><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M 9 83 Q 23 61 35 67 T 86 21" stroke="#1b91bf" strokeWidth="1.3" strokeDasharray="2.5 2" fill="none"/></svg>{land.map((p,i)=><span key={i} className={`${styles.mapPin} ${i===land.length-1?styles.mapPinLast:''}`} style={{left:`${p.x}%`,top:`${p.y}%`}}><i/><b>{p.name}</b></span>)}</div></section>

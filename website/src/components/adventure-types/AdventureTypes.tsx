@@ -2,7 +2,7 @@
 
 import {cards, str, image, link, type Fields} from "@/lib/indus-home";
 import { responsiveImageProps } from "@/lib/indus-responsive-images";
-import Link from "next/link";
+import Link from '@/components/performance/NavigationLink';
 import { ArrowUpRight } from "lucide-react";
 import styles from "./AdventureTypes.module.css";
 

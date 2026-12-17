@@ -5,9 +5,10 @@ import { responsiveImageProps } from "@/lib/indus-responsive-images";
 // INDUS_STABLE_DROPDOWN_V2: Dropdown stays open until explicit dismissal.
 
 import { useEffect, useRef, useState } from "react";
-import Link from "next/link";
+import Link from '@/components/performance/NavigationLink';
 import {usePathname} from "next/navigation";
 import navStyles from "./HeaderNavigation.module.css";
+import SavedLink from "@/components/saved/SavedLink";
 
 
 type Menu = {
@@ -112,7 +113,7 @@ function BrandMark({logo}:{logo:string}) {
   );
 }
 
-export default function Header({overrides={},logo="/images/indus-trekking-logo-header.png",namelessTarget,companyName="Indus Trekking & Tour"}:{overrides?:Record<string,Partial<Menu>&{visible?:boolean;position?:number}>;logo?:string;namelessTarget?:string;companyName?:string}) {
+export default function Header({overrides={},logo="/images/indus-trekking-logo-header.png",namelessTarget,companyName="Indus Trekking & Tour",cta={label:"PLAN YOUR TRIP",href:"/journeys/custom",visible:true}}:{overrides?:Record<string,Partial<Menu>&{visible?:boolean;position?:number}>;logo?:string;namelessTarget?:string;companyName?:string;cta?:{label:string;href:string;visible:boolean}}) {
  const canonical=(href:string)=>adventureOfferingLink(href==='/about'?'/about-us':adventureOfferingLink(href)==='/climbing/trango-nameless-tower'&&namelessTarget?namelessTarget:href);
  const menus=mergeOrdered(Object.fromEntries(originalMenus.map((m,i)=>["navigation/"+i,m])),overrides,(_,p)=>p.label&&p.href?{label:p.label,href:p.href,items:p.items}:undefined).map(menu=>{const seen=new Set<string>();return {...menu,href:canonical(menu.href),items:menu.items?.map(item=>({...item,href:canonical(item.href)})).filter(item=>{if(seen.has(item.href))return false;seen.add(item.href);return true;})};});
   // INDUS_ACTIVE_NAV_V1
@@ -150,6 +151,19 @@ export default function Header({overrides={},logo="/images/indus-trekking-logo-h
     setMobileOpen(false);
     setMobileSubmenu(null);
   }
+
+  useEffect(() => {
+    if (closeTimer.current) clearTimeout(closeTimer.current);
+    if (openTimer.current) clearTimeout(openTimer.current);
+    setOpenMenu(null);setMobileOpen(false);setMobileSubmenu(null);
+    // Layout stays mounted, so recalculate after every committed route.
+    const frame=requestAnimationFrame(()=>{
+      setScrolled(window.scrollY>16);
+      const max=document.documentElement.scrollHeight-window.innerHeight;
+      if(progressRef.current)progressRef.current.style.transform=`scaleX(${max>0?Math.max(0,Math.min(1,window.scrollY/max)):0})`;
+    });
+    return ()=>cancelAnimationFrame(frame);
+  }, [pathname]);
 
   useEffect(() => {
     let frame = 0;
@@ -274,7 +288,7 @@ export default function Header({overrides={},logo="/images/indus-trekking-logo-h
                   <Chevron />
                 </button>
               ) : (
-                <Link prefetch={false}
+                <Link prefetch={false} data-indus-route-warm="true"
                   className={navStyles.desktop + " " + (isActive(menu.href) ? navStyles.active : "") + " " + (menu.href === "/destinations" ? navStyles.destination : "") + " " + "indus-navLink [position:relative] [display:inline-flex] [align-items:center] [justify-content:center] [gap:6px] [padding:17px_5px] [border:0] [background:transparent] [color:#eef5f7] [white-space:nowrap] [text-decoration:none] [font-size:11px] [font-weight:700] [cursor:pointer] [transition:color_200ms_ease] [&::after]:[content:\"\"] [&::after]:[position:absolute] [&::after]:[left:9px] [&::after]:[right:9px] [&::after]:[bottom:8px] [&::after]:[height:2px] [&::after]:[background:var(--teal)] [&::after]:[border-radius:4px] [&::after]:[transform:scaleX(0)] [&::after]:[transform-origin:center] [&::after]:[transition:transform_240ms_ease] [&:hover]:[color:#65e9da] [&.indus-active]:[color:#65e9da] [&:hover::after]:[transform:scaleX(1)] [&.indus-active::after]:[transform:scaleX(1)] [&:focus-visible::after]:[transform:scaleX(1)] [font-size:11px] [@media(max-width:1440px)]:[padding-left:6px] [@media(max-width:1440px)]:[padding-right:6px] [@media(prefers-reduced-motion:reduce)]:[transition:none]! [@media(prefers-reduced-motion:reduce)]:[&::after]:[transition:none]!"}
                   href={menu.href}
                   aria-current={pathname === menu.href ? "page" : undefined}
@@ -314,14 +328,15 @@ export default function Header({overrides={},logo="/images/indus-trekking-logo-h
             </div>
           ))}
         </nav>
+        <SavedLink onClick={closeAll}/>
 
-        <Link prefetch={false}
-          href="/journeys/custom"
-          className="group inline-flex items-center justify-center gap-[10px] rounded-[7px] bg-[linear-gradient(to_right,#087b78_50%,#14a797_50%)] bg-[length:200%_100%] bg-right font-extrabold whitespace-nowrap text-white no-underline transition-[background-position,transform] duration-[420ms] hover:bg-left hover:-translate-y-[2px] motion-reduce:transition-none shrink-0 px-[13px] py-[13px] text-[10px] max-[1023px]:hidden"
+        {cta.visible&&<Link prefetch={false}
+          href={cta.href}
+          className="group inline-flex items-center justify-center gap-[10px] rounded-[7px] bg-[linear-gradient(to_right,#087b78_50%,#14a797_50%)] bg-[length:200%_100%] bg-right font-extrabold whitespace-nowrap text-white no-underline transition-[background-position,transform] duration-[420ms] hover:bg-left  motion-reduce:transition-none shrink-0 px-[13px] py-[13px] text-[10px] max-[1023px]:hidden"
           onClick={closeAll}
         >
-          PLAN YOUR TRIP <span aria-hidden="true" className="inline-block transition-transform duration-[250ms] group-hover:translate-x-[3px] group-hover:-translate-y-[3px] motion-reduce:transition-none">↗</span>
-        </Link>
+          {cta.label} <span aria-hidden="true" className="inline-block transition-transform duration-[250ms] group-hover:translate-x-[3px] group-hover:-translate-y-[3px] motion-reduce:transition-none">↗</span>
+        </Link>}
 
         <button
           type="button"
@@ -401,14 +416,15 @@ export default function Header({overrides={},logo="/images/indus-trekking-logo-h
             )}
           </div>
         ))}
+        <SavedLink mobile onClick={closeAll}/>
 
-        <Link prefetch={false}
-          className="group inline-flex items-center justify-center gap-[10px] rounded-[7px] bg-[linear-gradient(to_right,#087b78_50%,#14a797_50%)] bg-[length:200%_100%] bg-right px-[18px] py-[15px] text-[12px] font-extrabold whitespace-nowrap text-white no-underline transition-[background-position,transform] duration-[420ms] hover:bg-left hover:-translate-y-[2px] motion-reduce:transition-none mt-[18px] flex"
-          href="/journeys/custom"
+        {cta.visible&&<Link prefetch={false}
+          className="group inline-flex items-center justify-center gap-[10px] rounded-[7px] bg-[linear-gradient(to_right,#087b78_50%,#14a797_50%)] bg-[length:200%_100%] bg-right px-[18px] py-[15px] text-[12px] font-extrabold whitespace-nowrap text-white no-underline transition-[background-position,transform] duration-[420ms] hover:bg-left  motion-reduce:transition-none mt-[18px] flex"
+          href={cta.href}
           onClick={closeAll}
         >
-          PLAN YOUR TRIP ↗
-        </Link>
+          {cta.label} ↗
+        </Link>}
       </div>
       <div ref={progressRef} aria-hidden="true" style={{ position: "absolute", bottom: 0, left: 0, width: "100%", transform:"scaleX(0)", transformOrigin:"left center", height: 3, background: "linear-gradient(90deg, #1bb8a8, #65e7d9)", boxShadow: "0 0 7px rgba(38,205,190,.35)", transition: "transform 100ms linear", pointerEvents: "none", zIndex: 1 }} />
     </header>

@@ -2,7 +2,7 @@ import {publishedMetadata} from '@/lib/indus-published';
 import {getSitemapEntries,type SitemapEntry} from '@/lib/cms/sitemap-entries';
 import {siteOrigin} from '@/lib/cms/site-origin';
 import {Suspense} from 'react';
-import Link from 'next/link';
+import Link from '@/components/performance/NavigationLink';
 import type {Metadata} from 'next';
 export async function generateMetadata():Promise<Metadata>{return publishedMetadata('seo/page/sitemap',{title:'Sitemap | Indus Trekking & Tour',description:'Find pages and travel resources available on Indus Trekking & Tour.'});}
 const headings=['Company & Help','Expeditions','Trekking','Climbing','Tours','Destinations','Travel Essentials','Blogs'];

@@ -1,7 +1,7 @@
 
 'use client';
 
-import Link from 'next/link';
+import Link from '@/components/performance/NavigationLink';
 import {useEffect,useState} from 'react';
 import {
  Scale,ArrowLeft,ArrowUpRight,X,Plus
@@ -14,11 +14,11 @@ import {
 import {getAdventureIntelligence}
  from '@/content/indus-adventure-intelligence';
 
-import {getCardData} from './destination-card-data';
+import {getCardData,cardResearchSlug} from './destination-card-data';
 import {getSmartFacts} from './smart-card-facts';
 
 import {
- loadComparison,saveComparison,normalizeSelection
+ loadComparison,saveComparison,normalizeSelection,comparisonId
 } from './comparison-storage';
 
 import styles from './DestinationCatalog.module.css';
@@ -34,12 +34,12 @@ export default function ComparisonPage({adventures}:{adventures:Adventure[]}){
  },[adventures]);
 
  const trips=selected.flatMap(slug=>{
-  const trip=adventures.find(t=>t.slug===slug);
+  const trip=adventures.find(t=>comparisonId(t)===slug);
   return trip?[trip]:[];
  });
 
  const available=adventures.filter(t=>
-  !selected.includes(t.slug)&&
+  !selected.includes(comparisonId(t))&&
   (!trips[0]||trips[0].kind===t.kind)
  );
 
@@ -69,7 +69,7 @@ export default function ComparisonPage({adventures}:{adventures:Adventure[]}){
   {
    label:'Key geographical reference',
    values:trips.map(t=>{
-    const p=getAdventureIntelligence(t.slug);
+    const p=getAdventureIntelligence(cardResearchSlug(t)??'');
     return p?p.elevationLabel+': '+p.keyElevation:
      'Not published';
    })
@@ -77,7 +77,7 @@ export default function ComparisonPage({adventures}:{adventures:Adventure[]}){
   {
    label:'Terrain & environment',
    values:trips.map(t=>
-    getAdventureIntelligence(t.slug)?.terrain||t.focus
+    getAdventureIntelligence(cardResearchSlug(t)??'')?.terrain||t.focus
    )
   },
   {
@@ -147,7 +147,7 @@ export default function ComparisonPage({adventures}:{adventures:Adventure[]}){
       <div className={styles.comparePageSlots}>
 
        {trips.map(t=>
-        <article key={t.slug}>
+        <article key={comparisonId(t)}>
          <img src={t.image}
           alt={'Illustrative scenery for '+t.region}
           loading="lazy"/>
@@ -155,7 +155,7 @@ export default function ComparisonPage({adventures}:{adventures:Adventure[]}){
          <button type="button"
           className={styles.removeCompare}
           onClick={()=>update(
-           selected.filter(s=>s!==t.slug)
+           selected.filter(s=>s!==comparisonId(t))
           )}
           aria-label={'Remove '+t.title}>
           <X size={18}/>
@@ -185,7 +185,7 @@ export default function ComparisonPage({adventures}:{adventures:Adventure[]}){
           <option value="">Choose an adventure</option>
 
           {available.map(t=>
-           <option key={t.slug} value={t.slug}>
+           <option key={comparisonId(t)} value={comparisonId(t)}>
             {t.title}
            </option>
           )}
@@ -211,7 +211,7 @@ export default function ComparisonPage({adventures}:{adventures:Adventure[]}){
            <th scope="col">Adventure profile</th>
 
            {trips.map(t=>
-            <th scope="col" key={t.slug}>
+            <th scope="col" key={comparisonId(t)}>
              <strong>{t.title}</strong>
              <span>{t.region}</span>
             </th>
@@ -226,7 +226,7 @@ export default function ComparisonPage({adventures}:{adventures:Adventure[]}){
             <th scope="row">{row.label}</th>
 
             {row.values.map((value,i)=>
-             <td key={trips[i].slug}>{value}</td>
+             <td key={comparisonId(trips[i])}>{value}</td>
             )}
            </tr>
           )}
@@ -235,7 +235,7 @@ export default function ComparisonPage({adventures}:{adventures:Adventure[]}){
            <th scope="row">Specialist knowledge</th>
 
            {trips.map(t=>
-            <td key={t.slug}>
+            <td key={comparisonId(t)}>
              {getSmartFacts(t).map(f=>
               <div key={f.label}
                className={styles.compareFact}>
@@ -252,7 +252,7 @@ export default function ComparisonPage({adventures}:{adventures:Adventure[]}){
            <th scope="row">Preparation</th>
 
            {trips.map(t=>
-            <td key={t.slug}>
+            <td key={comparisonId(t)}>
              <ul>
               {t.preparation.slice(0,4).map(p=>
                <li key={p}>{p}</li>
@@ -266,7 +266,7 @@ export default function ComparisonPage({adventures}:{adventures:Adventure[]}){
            <th scope="row">Full adventure details</th>
 
            {trips.map(t=>
-            <td key={t.slug}>
+            <td key={comparisonId(t)}>
              <Link className={styles.compareDetails}
               href={'/destinations/'+t.kind+'/'+t.slug}>
               Explore Adventure <ArrowUpRight size={16}/>

@@ -47,9 +47,9 @@
   text-decoration:none;
   transition:background .2s,color .2s;
 }
-.reviewPrimary {background:#087b78;color:#fff;}
+.reviewPrimary {background:linear-gradient(to right,#087b78 50%,#14a797 50%);background-size:200% 100%;background-position:right;color:#fff;transition:background-position 420ms ease;}
 .reviewSecondary {background:#fff;color:#087b78;}
-.reviewPrimary:hover {background:#065f5b;}
+.reviewPrimary:hover {background-position:left;}
 .reviewSecondary:hover {background:#e6f3ef;}
 .reviewPrimary:focus-visible,.reviewSecondary:focus-visible {
   outline:2px solid #103448;

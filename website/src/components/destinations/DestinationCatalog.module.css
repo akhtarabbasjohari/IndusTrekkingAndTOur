@@ -167,7 +167,7 @@
  outline:2px solid #118f84;outline-offset:4px
 }
 @media(hover:hover){
- .card:hover{transform:translateY(-5px);box-shadow:0 16px 38px rgba(9,43,62,.12)}
+ .card:hover{box-shadow:0 16px 38px rgba(9,43,62,.12)}
  .card:hover img{transform:scale(1.045)}
  .card:hover .arrow{background:#118f84;color:#fff}
 }
@@ -1009,7 +1009,7 @@
  background:#118f84;
  color:#fff;
  box-shadow:0 4px 12px rgba(17,143,132,.17);
- transform:translateY(-1px);
+ 
 }
 
 .prominentCompare[aria-pressed="true"]{
@@ -1785,3 +1785,19 @@
 .grid.grid.grid.grid>*{grid-column:auto!important;min-width:0!important;}
 @media(max-width:1100px){.grid.grid.grid.grid{grid-template-columns:repeat(3,minmax(0,1fr))!important;}}
 @media(max-width:767px){.grid.grid.grid.grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;}}
+
+/* Stable primary hover: .compareGo */
+.compareGo {
+  background-image: var(--indus-primary-button-gradient);
+  background-size: 200% 100%;
+  background-position: right;
+  transition: background-position var(--indus-primary-button-duration) ease;
+}
+.compareGo:hover:not(:disabled) {
+  background-image: var(--indus-primary-button-gradient);
+  background-size: 200% 100%;
+  background-position: left;
+}
+@media (prefers-reduced-motion: reduce) {
+  .compareGo { transition: none; }
+}

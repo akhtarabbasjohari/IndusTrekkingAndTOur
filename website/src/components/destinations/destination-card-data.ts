@@ -14,21 +14,27 @@ const dedicated:Record<string,{days:number;stops:string[]}>={
  }
 };
 
-export function getCardData(trip:Adventure){
- const custom=['latok-ogre-peaks','changi-tower'].includes(trip.slug);
- const regional=trip.slug==='naisa-brakk';
- const special=dedicated[trip.slug];
+export function cardResearchSlug(trip:Adventure):string|null {
+ const value=(trip as Adventure & {cmsResearchSlug?:string|null}).cmsResearchSlug;
+ return value===undefined?trip.slug:value;
+}
+
+export function getCardData(trip:Adventure,researchSlug:string|null=cardResearchSlug(trip)){
+ const key=researchSlug??"";
+ const custom=['latok-ogre-peaks','changi-tower'].includes(key);
+ const regional=key==='naisa-brakk';
+ const special=dedicated[key];
 
  const publishedDuration='cmsDuration' in trip && typeof trip.cmsDuration==='string'?trip.cmsDuration:undefined;
  const parsed=publishedDuration?.match(/^\s*(\d+)\s*(?:days?|d)?\s*$/i);const explicitDays=parsed?Number(parsed[1]):undefined;
- const days=explicitDays&&explicitDays>0?explicitDays:custom?null:(
+ const days=publishedDuration?(explicitDays&&explicitDays>0?explicitDays:null):custom?null:(
   special?.days ??
-  summary[trip.slug]?.days ??
+  summary[key]?.days ??
   null
  );
 
  const raw=special?.stops ??
-  summary[trip.slug]?.stops ??
+  summary[key]?.stops ??
   [];
 
  const stops=Array.from(new Set(raw));

@@ -57,7 +57,7 @@ export const adventureIntelligence:Record<string,AdventureIntelligence> = {
    {label:'Mountain range',value:'Western Himalayas'},
    {label:'Trailhead',value:'Tattu village'},
    {label:'Approach distance',value:'Approx. 5 km',note:'One-way walking approach, not total tour distance.'},
-   {label:'Approach walking time',value:'Approx. 3-4 hours',note:'Government tourism reference; actual timing varies.'},
+   {label:'Approach walking time',value:'Approx. 3-4 hours',note:'One GB Tourism page gives 3–4 hours; its e-tourism guide gives 2–3 hours. Walking time varies with conditions and pace.'},
    {label:'Access',value:'Local jeep followed by uphill walking'},
    {label:'Mountain viewpoint',value:'Raikot side of Nanga Parbat'}
   ],
@@ -69,7 +69,8 @@ export const adventureIntelligence:Record<string,AdventureIntelligence> = {
   ],
   sources:[
    {title:'Gilgit-Baltistan Tourism Department',url:'https://visitgilgitbaltistan.gov.pk/tour/id/21'},
-   {title:'GB Tourism Fairy Meadows guide',url:'https://www.visitgilgitbaltistan.gov.pk/categories/posts/1/3'}
+   {title:'GB Tourism Fairy Meadows guide',url:'https://www.visitgilgitbaltistan.gov.pk/categories/posts/1/3'},
+   {title:'GB Tourism e-tourism guide',url:'https://e-tourism.visitgilgitbaltistan.gov.pk/tourist-destinations/fairymeadows'}
   ]
  },
 
@@ -2411,6 +2412,7 @@ Object.assign(adventureIntelligence, {
     "keyElevation": "~4,100 m",
     "elevationLabel": "Plateau reference elevation",
     "facts": [
+      {"label":"Mean plateau elevation","value":"4,114 m","note":"GB Tourism geographical average, not the maximum elevation or sleeping altitude of a particular tour."},
       {
         "label": "Protected area",
         "value": "Deosai National Park"

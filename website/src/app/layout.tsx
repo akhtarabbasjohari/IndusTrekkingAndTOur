@@ -1,3 +1,7 @@
+import {readPublished} from "@/lib/cms/content";
+import {companyContacts} from "@/lib/cms/public-contract";
+import type { CSSProperties } from 'react';
+import {publishedImage} from '@/lib/indus-published';
 import {siteOrigin} from "@/lib/cms/site-origin";
 import ConsentAnalytics from "@/components/analytics/ConsentAnalytics";
 import ViewportResources from "@/components/performance/ViewportResources";
@@ -6,7 +10,7 @@ import TripEnquiryModal from "@/components/trip-enquiry/TripEnquiryModal";
 ﻿import type { Metadata } from "next";
 import "./globals.css";
 
-export const metadata: Metadata = {
+const defaultMetadata: Metadata = {
   verification: {
     google: "siN1TLDZV_Ue_hdYduDTEXBuxHT0Hdmyw4oAL4OX0mo",
   },
@@ -16,14 +20,31 @@ export const metadata: Metadata = {
   description: "Discover trekking, mountaineering expeditions and cultural journeys across Pakistan with Indus Trekking & Tour.",
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export async function generateMetadata(): Promise<Metadata> {
+  const brand=(await readPublished('footer'))['header/branding'];
+  const favicon=brand?.visible===false?undefined:publishedImage(brand?.favicon);
+  return favicon?{...defaultMetadata,icons:{icon:[{url:favicon}],apple:defaultMetadata.icons && typeof defaultMetadata.icons==='object' && !Array.isArray(defaultMetadata.icons) && 'apple' in defaultMetadata.icons ? defaultMetadata.icons.apple : undefined}}:defaultMetadata;
+}
+function brandStyle(brand:Record<string,unknown>|undefined):CSSProperties {
+  const style:Record<string,string>={};
+  if(!brand||brand.visible===false)return style as CSSProperties;
+  for(const [key,variable] of [['brandNavy','--indus-brand-navy'],['brandTeal','--indus-brand-teal'],['brandGold','--indus-brand-gold']]){
+    const value=brand[key];if(typeof value==='string'&&/^#[0-9a-f]{6}$/i.test(value.trim()))style[variable]=value.trim();
+  }
+  const fonts:Record<string,string>={Arial:'Arial, Helvetica, sans-serif',Inter:'Inter, Arial, sans-serif',system:'system-ui, sans-serif'};
+  if(typeof brand.brandFont==='string'&&Object.prototype.hasOwnProperty.call(fonts,brand.brandFont))style['--indus-ui-font']=fonts[brand.brandFont];
+  return style as CSSProperties;
+}
+export default async function RootLayout({ children }: LayoutProps<"/">) {
+  const [footer,contacts]=await Promise.all([readPublished("footer"),readPublished("contact-extra")]);
+  const whatsapp=companyContacts({...footer,...contacts}).whatsapp;
   return (
     <html
       lang="en"
-      className="h-full antialiased"
+      className="h-full antialiased" style={brandStyle(footer['header/branding'])}
     >
-      <body suppressHydrationWarning className="min-h-full flex flex-col">{children}  <TripEnquiryModal />
-        <FloatingTools />
+      <body suppressHydrationWarning className="min-h-full flex flex-col">{children}  <TripEnquiryModal whatsappNumber={whatsapp} />
+        <FloatingTools whatsappNumber={whatsapp} />
         <ViewportResources />
         <ConsentAnalytics />
         <noscript><style>{"[data-indus-deferred-bg]{background-image:var(--indus-deferred-bg)!important}"}</style></noscript>

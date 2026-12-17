@@ -1,5 +1,5 @@
 .card { display:flex; flex-direction:column; min-width:0; overflow:hidden; background:#fff; border:1px solid #dce8e5; border-radius:17px; box-shadow:0 8px 25px rgba(8,31,45,.075); transition:transform .28s ease, box-shadow .28s ease; }
-.card:hover { transform:translateY(-5px); box-shadow:0 20px 40px rgba(8,31,45,.14); }
+.card:hover {  box-shadow:0 20px 40px rgba(8,31,45,.14); }
 .photoLink { display:block; position:relative; overflow:hidden; isolation:isolate; height:218px; background:#153746; color:white; text-decoration:none; }
 .photoLink:focus-visible, .action:focus-visible, .title a:focus-visible { outline:3px solid #14a797; outline-offset:-3px; }
 .image { display:block; width:100%; height:100%; object-fit:cover; transition:transform .55s ease; }

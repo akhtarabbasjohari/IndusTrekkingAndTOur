@@ -7,9 +7,9 @@ import CompactMobileSearch from "@/components/mobile/CompactMobileSearch";
 
 import VoiceSearchButton from '@/components/mobile/VoiceSearchButton';
 import {useEffect,useMemo,useState} from "react";
-import Link from "next/link";
+import Link from '@/components/performance/NavigationLink';
 import {ArrowUpRight, SlidersHorizontal, RotateCcw, CalendarDays, MapPin, Compass, Clock3} from "lucide-react";
-import styles from "@/app/journeys/tours.module.css";
+import styles from "@/app/(public)/journeys/tours.module.css";
 
 type Tour={id:string,title:string,destination:string,style:string,season:string,duration:string,description:string,highlights:string[],image:string,href:string};
 const originalCards:Tour[]=[

@@ -731,3 +731,16 @@ html[data-indus-background-tab] .indus-glass-shine{animation-play-state:paused!i
 
 /* Suspend decorative CSS animations while the browser tab is in the background. */
 html[data-indus-background-tab] *,html[data-indus-background-tab] *::before,html[data-indus-background-tab] *::after{animation-play-state:paused!important;}
+
+
+
+.indus-header-placeholder{min-height:var(--indus-header-desktop-height,104px);background:var(--indus-brand-navy,#081f2d);width:100%}
+
+@media(max-width:1023px){.indus-header-placeholder{min-height:78px}}
+
+
+/* Shared primary button interaction */
+:root {
+  --indus-primary-button-gradient: linear-gradient(to right,#087b78 50%,#14a797 50%);
+  --indus-primary-button-duration: 420ms;
+}

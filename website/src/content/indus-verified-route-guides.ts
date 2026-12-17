@@ -345,13 +345,15 @@ export const verifiedRouteGuides: Record<string, VerifiedRouteGuide> = {
     ],
     "facts": [
       "Gilgit-Baltistan Tourism identifies Laila Peak among the well-known peaks of the Hushe mountain valleys.",
-      "The precise base-camp approach, climbing grade and route must be assessed for the selected objective."
+      "The precise base-camp approach, climbing grade and route must be assessed for the selected objective.",
+      "A published American Alpine Journal account describes access from Skardu through Hushe for a southeast-face objective on the 6,096 m Hushe-area Laila Peak. This is a specific historical expedition, not a confirmed Indus itinerary or a guide to the northwest face."
     ],
     "sources": [
       {
         "title": "Gilgit-Baltistan Tourism – Hushe area",
         "url": "https://visitgilgitbaltistan.gov.pk/tour/id/62"
-      }
+      },
+      {"title":"American Alpine Journal – Laila Peak southeast face","url":"https://publications.americanalpineclub.org/articles/13201217432"}
     ]
   },
   "nanga-parbat-expedition": {

@@ -1,6 +1,6 @@
 import {createHash,randomBytes} from 'node:crypto';
 import {isAllowedOrigin} from '../../../lib/request-origin';
-import {deliver,unseal,validEmail} from '../../../lib/email-provider';
+import {deliver,unseal,validEmail,emailOutcome} from '../../../lib/email-provider';
 import {siteOrigin} from '../../../lib/cms/site-origin';
 const hash=(s:string)=>createHash('sha256').update(s).digest('hex');
 const headers={'Cache-Control':'no-store','Referrer-Policy':'no-referrer'};
@@ -21,12 +21,14 @@ export async function POST(req:Request){
  const token=randomBytes(32).toString('hex');const claim=await rpc('indus_newsletter_request',{p_token:secret,p_email:email,p_hash:hash(token)});
  if(claim?.limited)return reply({error:'Please try again later.'},429);
  if(claim?.send===true){
- let delivery:'accepted'|'failed'='failed';
+ let delivery:'accepted'|'failed'|'unknown'='unknown';
  try{const provider=claim.provider_cipher?unseal(claim.provider_cipher):{provider:'gmail',sender:process.env.INDUS_SMTP_USER||'',user:process.env.INDUS_SMTP_USER||'',secret:process.env.INDUS_SMTP_PASSWORD||'',name:'Indus Trekking & Tour'};const link=(action:string)=>new URL('/newsletter#'+action+'='+token,origin).href;
  let template:{subject?:string;body?:string}|null=null;try{template=await rpc('indus_message_template_read',{p_token:secret,p_kind:'newsletter'});}catch{/* Existing default remains available. */}
  await deliver(provider,[email],typeof template?.subject==='string'?template.subject:'Confirm your Indus newsletter subscription',(typeof template?.body==='string'?template.body:'Please confirm your request to receive travel updates from Indus Trekking & Tour:')+'\n'+link('confirm')+'\n\nIf you did not request this, ignore this message or cancel here:\n'+link('unsubscribe'));delivery='accepted';
- }catch{console.warn('[INDUS newsletter] Provider acceptance unconfirmed');}
- try{await rpc('indus_newsletter_delivery',{p_token:secret,p_hash:hash(token),p_status:delivery});}catch{console.warn('[INDUS newsletter] Delivery result could not be recorded');}
+ }catch(error){const outcome=emailOutcome(error);delivery=outcome.status==='failed'?'failed':'unknown';console.warn('[INDUS newsletter] Sending outcome:',outcome.reason);}
+ // The existing RPC accepts only accepted/failed. A new request with no recorded result is shown as unknown by the subscriber list.
+ if(delivery!=='unknown'){try{const recorded=await rpc('indus_newsletter_delivery',{p_token:secret,p_hash:hash(token),p_status:delivery});if(recorded!==true)console.warn('[INDUS newsletter] Delivery result not recorded');}catch{console.warn('[INDUS newsletter] Delivery result could not be recorded');}}
+ if(delivery==='unknown')return reply({ok:true,delivery:'unknown'});
  if(delivery==='failed')return reply({error:'Confirmation email could not be sent. Please try again later.'},503);
  }
  return reply({ok:true});

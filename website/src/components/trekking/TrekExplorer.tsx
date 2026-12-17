@@ -7,9 +7,9 @@ import CompactMobileSearch from "@/components/mobile/CompactMobileSearch";
 
 import VoiceSearchButton from '@/components/mobile/VoiceSearchButton';
 import { useMemo, useState } from "react";
-import Link from "next/link";
+import Link from '@/components/performance/NavigationLink';
 import { ArrowUpRight, Search, SlidersHorizontal, RotateCcw, MapPin, CalendarDays, Footprints, Compass, Clock3 } from "lucide-react";
-import styles from "@/app/trekking/trekking.module.css";
+import styles from "@/app/(public)/trekking/trekking.module.css";
 
 type Trek = {
   title: string; region: string; difficulty: string; duration: string; season: string;

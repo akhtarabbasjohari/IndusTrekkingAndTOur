@@ -1,7 +1,7 @@
 'use client';
 import {useMemo,useState} from 'react';
 import { CheckCircle2, ClipboardCopy, Printer, RotateCcw, ShieldCheck, LockKeyhole, Backpack } from 'lucide-react';
-import styles from '@/app/travel-essentials/travel-essentials.module.css';
+import styles from '@/app/(public)/travel-essentials/travel-essentials.module.css';
 
 type Category='Tours'|'Trekking'|'Expeditions'|'Climbing';
 const common=[

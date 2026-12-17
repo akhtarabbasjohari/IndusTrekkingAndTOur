@@ -7,9 +7,9 @@ import CompactMobileSearch from "@/components/mobile/CompactMobileSearch";
 
 import VoiceSearchButton from '@/components/mobile/VoiceSearchButton';
 import { useMemo, useState } from "react";
-import Link from "next/link";
+import Link from '@/components/performance/NavigationLink';
 import { ArrowUpRight, Search, SlidersHorizontal, RotateCcw, MapPin, Mountain, Scale, Check, Info } from "lucide-react";
-import styles from "@/app/expeditions/expeditions.module.css";
+import styles from "@/app/(public)/expeditions/expeditions.module.css";
 
 type Peak = {name:string; meters:number; region:string; focus:string; route:string; desc:string; image:string; href:string};
 const originalCards: Peak[] = [

@@ -1,3 +1,4 @@
+import {cardResearchSlug} from './destination-card-data';
 
 import type {Adventure} from '@/content/indus-adventures';
 import {getAdventureIntelligence} from '@/content/indus-adventure-intelligence';
@@ -68,7 +69,7 @@ const priorities={
 };
 
 export function getSmartFacts(trip:Adventure){
- const profile=getAdventureIntelligence(trip.slug);
+ const profile=getAdventureIntelligence(cardResearchSlug(trip)??'');
 
  if(!profile)return [];
 

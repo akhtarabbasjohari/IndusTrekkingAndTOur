@@ -8,10 +8,14 @@ import styles from "./TripEnquiryModal.module.css";
 import dynamic from "next/dynamic";
 const MobileTripChoice = dynamic(()=>import("./MobileTripChoice"),{loading:()=> <p role="status">Loading choices…</p>});
 const MobileTripCalendar = dynamic(()=>import("./MobileTripCalendar"),{loading:()=> <p role="status">Loading calendar…</p>});
+import {validateTrip, countries} from "@/lib/trip-validation";
+import {buildEnquiry} from "@/lib/trip-enquiry-message";
 import {sendEnquiry} from "@/lib/send-enquiry";
 import contactConfig from "../footer/footer.config.json";
 
+type EnquiryMode = "planner" | "availability" | "quote";
 type TripForm = {
+  preference: string;
   activity: string; destination: string; departure: string; flexible: boolean; days: string;
   travelers: string; experience: string; accommodation: string; budget: string;
   currency: string; hotelSingle: string; tentSingle: string; needs: string;
@@ -22,7 +26,7 @@ type TripForm = {
 function Input({name,children}: {name:string;children:ReactNode}) { return <label className={styles.field}><span>{name}</span>{children}</label>; }
 
 const empty: TripForm = {
-  activity: "Custom adventure", destination: "", departure: "", flexible: false, days: "",
+  preference: "Either option", activity: "Custom adventure", destination: "", departure: "", flexible: false, days: "",
   travelers: "2", experience: "", accommodation: "", budget: "", currency: "USD",
   hotelSingle: "Not sure", tentSingle: "Not sure", needs: "",
   firstName: "", lastName: "", country: "", email: "", phone: "", consent: false,
@@ -35,24 +39,11 @@ const destinations: Record<string, string[]> = {
   "Tours": ["Hunza Valley Tour", "Skardu Valley Tour", "Deosai Plateau", "Fairy Meadows", "Khunjerab Pass", "Kalash Valley", "Autumn & Blossom Tours"],
 };
 
-function buildEnquiry(form: TripForm): string {
-  return [
-    "INDUS TREKKING & TOUR - CUSTOM TRIP ENQUIRY", "",
-    `Adventure type: ${form.activity}`, `Preferred destination/trip: ${form.destination || "Open to suggestions"}`,
-    `Departure: ${form.departure || "Not decided"}${form.flexible ? " (flexible dates)" : ""}`,
-    `Duration: ${form.days || "Flexible"} days`, `Travelers: ${form.travelers}`,
-    `Experience level: ${form.experience || "To be discussed"}`,
-    `Accommodation: ${form.accommodation || "To be discussed"}`,
-    `Budget: ${form.budget ? form.currency + " " + form.budget + " per person" : "Not specified"}`,
-    `Single room in hotel: ${form.hotelSingle}`, `Single tent: ${form.tentSingle}`, "",
-    "TRAVELER'S REQUEST:", form.needs, "",
-    "CONTACT:", `${form.firstName} ${form.lastName}`, `Country: ${form.country}`,
-    `Email: ${form.email}`, `Phone/WhatsApp: ${form.phone || "Not supplied"}`,
-    "", "This is a request for a proposal, not a confirmed booking."
-  ].join("\n");
-}
 
-export default function TripEnquiryModal() {
+export default function TripEnquiryModal({whatsappNumber}:{whatsappNumber?:string}={}) {
+  const [mode,setMode]=useState<EnquiryMode>("planner");
+  const [submitted,setSubmitted]=useState(false);
+  const lock=useRef(false);
   const [open, setOpen] = useState(false);
   const [mobile, setMobile] = useState(false);
   const [step, setStep] = useState(0);
@@ -74,8 +65,10 @@ export default function TripEnquiryModal() {
   const initialRef = useRef<HTMLButtonElement>(null);
   const lastTrigger = useRef<HTMLElement | null>(null);
   const [sending,setSending]=useState(false);
-  const [enquiryKind,setEnquiryKind]=useState<"trip_plan"|"adventure">("trip_plan");
-  const whatsapp = whatsappLink(contactConfig.whatsapp || "") ? contactConfig.whatsapp : "";
+  const [catalog,setCatalog]=useState<Record<string,string[]>|null>(null);
+  useEffect(()=>{if(!open)return;const c=new AbortController();fetch("/api/enquiry-options",{signal:c.signal}).then(r=>{if(!r.ok)throw Error();return r.json()}).then(setCatalog).catch(()=>{});return ()=>c.abort();},[open]);
+  const configuredWhatsapp=whatsappNumber??contactConfig.whatsapp??"";
+  const whatsapp = whatsappLink(configuredWhatsapp) ? configuredWhatsapp : "";
   const set = <K extends keyof TripForm>(key: K, value: TripForm[K]) => setForm(prev => ({ ...prev, [key]: value }));
 
   useEffect(() => {
@@ -93,7 +86,10 @@ export default function TripEnquiryModal() {
       event.stopPropagation();
       lastTrigger.current = anchor;
       const trip = url.searchParams.get("trip") || "";
-      setEnquiryKind(trip?"adventure":"trip_plan");
+
+      const intent=url.searchParams.get("intent");
+      setMode(trip && (intent === "availability" || intent === "quote") ? intent : "planner");
+      setSubmitted(false);
       let activity = "Custom adventure";
       for (const [kind, names] of Object.entries(destinations)) {
         if (names.some(name => name.toLowerCase() === trip.toLowerCase())) { activity = kind; break; }
@@ -118,6 +114,7 @@ export default function TripEnquiryModal() {
     document.body.style.overflow = "hidden";
     const focus = window.setTimeout(() => (stepHeading.current || initialRef.current)?.focus(), 0);
     const onKey = (event: KeyboardEvent) => {
+      if (event.defaultPrevented) return;
       if (event.key === "Escape") { event.preventDefault(); setOpen(false); return; }
       if (event.key !== "Tab" || !dialogRef.current) return;
       const focusables = [...dialogRef.current.querySelectorAll<HTMLElement>('button:not(:disabled),input:not(:disabled),select:not(:disabled),textarea:not(:disabled),a[href]')];
@@ -131,16 +128,42 @@ export default function TripEnquiryModal() {
   }, [open]);
 
   const copyRequest = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();if(sending)return;setSending(true);setNotice("");
-    try{await sendEnquiry({kind:enquiryKind,name:form.firstName+" "+form.lastName,email:form.email,message:buildEnquiry(form),consent:form.consent});setNotice("Thank you. Your trip request was sent to our team.");}
-    catch(error){setNotice(error instanceof Error?error.message:"Unable to send. Please try again.");}finally{setSending(false);}
+    event.preventDefault();if(lock.current||submitted)return;const error=validateTrip(form,mode);if(error){setNotice(error);return;}lock.current=true;setSending(true);setNotice("");
+    try{const result=await sendEnquiry({trip:{...form,mode},kind:mode==="planner"?"trip_plan":"adventure",name:form.firstName+" "+form.lastName,email:form.email,message:buildEnquiry(form,mode),consent:form.consent});setSubmitted(true);setNotice("Thank you. Your enquiry was received. Reference: "+result.reference);}
+    catch(error){setNotice(error instanceof Error?error.message:"Unable to send. Please try again.");}finally{lock.current=false;setSending(false);}
   };
 
   if (!mounted || !open) return null;
-  const options = [...new Set([...(destinations[form.activity] || []), ...(form.destination ? [form.destination] : [])])];
+  const options = [...new Set([...((catalog??destinations)[form.activity] || []), ...(form.destination ? [form.destination] : [])])];
   const advance = () => { if (mobileForm.current?.reportValidity()) setStep(n => Math.min(3,n+1)); };
   const validContact = () => mobileForm.current?.reportValidity() === true;
   const stepNames = ["Choose your adventure", "Where and when?", "Travel preferences", "Review and contact"];
+  if (mode !== "planner") return createPortal(
+    <div className={styles.overlay} onMouseDown={e=>{if(e.target===e.currentTarget)setOpen(false);}}>
+      <div className={`${styles.modal} ${styles.intentModal}`} role="dialog" aria-modal="true" aria-labelledby="indus-intent-title" ref={dialogRef}>
+        <button type="button" ref={initialRef} className={styles.close} aria-label="Close enquiry" onClick={()=>setOpen(false)}><X size={23}/></button>
+        <header className={styles.heading}><h2 id="indus-intent-title">{mode==="availability"?<>Check Dates &amp; <span>Prices</span></>:<>Request a <span>Quote</span></>}</h2><p>{form.destination}</p></header>
+        <form className={styles.form} onSubmit={copyRequest}>
+          <div className={styles.grid}>
+            <Input name="First name *"><input required maxLength={100} autoComplete="given-name" value={form.firstName} onChange={e=>set("firstName",e.target.value)}/></Input>
+            <Input name="Last name *"><input required maxLength={100} autoComplete="family-name" value={form.lastName} onChange={e=>set("lastName",e.target.value)}/></Input>
+            <Input name="Email *"><input required type="email" autoComplete="email" value={form.email} onChange={e=>set("email",e.target.value)}/></Input>
+            <MobileTripChoice desktop={!mobile} id="v2-preference" label={"Trip preference *"} value={form.preference} options={["Either option","Group departure","Private trip",...(mode==="quote"?["Customized trip"]:[])]} onChange={v=>set("preference",v)} active={activeChoice} setActive={setActiveChoice}/>
+            <Input name={mode==="availability"?"Preferred travel month":"Preferred start date"}><input type={mode==="availability"?"month":"date"} min={new Date().toISOString().slice(0,mode==="availability"?7:10)} value={form.departure} onChange={e=>set("departure",e.target.value)}/></Input>
+            <Input name="Number of travelers *"><input required type="number" min="1" max="100" value={form.travelers} onChange={e=>set("travelers",e.target.value)}/></Input>
+            {mode==="quote"&&<><MobileTripChoice desktop={!mobile} id="v2-country" label={"Country *"} value={form.country} options={countries} onChange={v=>set("country",v)} active={activeChoice} setActive={setActiveChoice} searchable/><Input name="Phone / WhatsApp"><input type="tel" autoComplete="tel" maxLength={60} value={form.phone} onChange={e=>set("phone",e.target.value)}/></Input>
+            {form.activity!=="Tours"&&<MobileTripChoice desktop={!mobile} id="v2-experience" label={"Adventure experience *"} value={form.experience} options={["First-time adventurer","Active traveler","Experienced trekker","Technical climber","Not sure"]} onChange={v=>set("experience",v)} active={activeChoice} setActive={setActiveChoice}/>}
+            <MobileTripChoice desktop={!mobile} id="v2-currency" label={"Budget currency"} value={form.currency} options={["USD","EUR","GBP","PKR","AED"]} onChange={v=>set("currency",v)} active={activeChoice} setActive={setActiveChoice}/><Input name="Budget per person (optional)"><input type="number" min="0" value={form.budget} onChange={e=>set("budget",e.target.value)}/></Input></>}
+          </div>
+          <label className={styles.inlineCheck}><input type="checkbox" checked={form.flexible} onChange={e=>set("flexible",e.target.checked)}/> Flexible dates / month</label>
+          {mode==="quote"&&<Input name="Additional requirements (optional)"><textarea rows={3} maxLength={2000} value={form.needs} onChange={e=>set("needs",e.target.value)} placeholder="Accommodation, equipment, guides or travel preferences"/><small>Please do not include passport, payment or medical information.</small></Input>}
+          <label className={styles.inlineCheck}><input type="checkbox" required checked={form.consent} onChange={e=>set("consent",e.target.checked)}/> I agree to share these details for a response to my enquiry. *</label>
+          <p className={styles.disclaimer}>This is an enquiry, not a confirmed booking.</p>
+          <div className={styles.actions}><button type="submit" className={styles.primary} disabled={sending||submitted}>{submitted?"Request sent":sending?"Sending…":mode==="availability"?"Send Availability Enquiry":"Request Personalized Quote"}<ArrowUpRight size={17}/></button></div>
+          <p className={styles.notice} role="status">{notice}</p>
+        </form>
+      </div>
+    </div>,document.body);
   if (mobile) return createPortal(
     <div className={styles.mobileOverlay} data-indus-trip-planner="true">
       <div className={styles.mobilePlanner} role="dialog" aria-modal="true" aria-labelledby="indus-mobile-trip-title" ref={dialogRef}>
@@ -162,26 +185,26 @@ export default function TripEnquiryModal() {
               <Input name="Trip length (days)"><input type="number" min="1" max="120" value={form.days} placeholder="Flexible / e.g. 12" onChange={e=>set("days",e.target.value)}/></Input>
             </>}
             {step===2 && <>
-              <Input name="Number of travelers *"><input type="number" min="1" max="100" required value={form.travelers} onChange={e=>set("travelers",e.target.value)}/></Input>
+              <MobileTripChoice desktop={!mobile} id="v2-preference" label={"Trip preference *"} value={form.preference} options={["Either option","Group departure","Private trip","Customized trip"]} onChange={v=>set("preference",v)} active={activeChoice} setActive={setActiveChoice}/><Input name="Number of travelers *"><input type="number" min="1" max="100" required value={form.travelers} onChange={e=>set("travelers",e.target.value)}/></Input>
               <MobileTripChoice id="experience" label="Experience level" value={form.experience} options={[{value:"",label:"Not sure"},...["First-time adventurer","Active traveler","Experienced trekker","Technical climber"]]} onChange={v=>set("experience",v)} active={activeChoice} setActive={setActiveChoice}/>
               <MobileTripChoice id="accommodation" label="Accommodation" value={form.accommodation} options={[{value:"",label:"Please recommend"},...["Budget","Standard","Premium","Camping and trekking tents","Mix of hotel and tents"]]} onChange={v=>set("accommodation",v)} active={activeChoice} setActive={setActiveChoice}/>
               <details className={styles.mobileOptional}><summary>Budget and private accommodation (optional)</summary><MobileTripChoice id="currency" label="Budget currency" value={form.currency} options={["USD","PKR","EUR","GBP","AED"]} onChange={v=>set("currency",v)} active={activeChoice} setActive={setActiveChoice}/><Input name="Budget per person"><input type="number" min="0" value={form.budget} onChange={e=>set("budget",e.target.value)}/></Input>{([ ["hotelSingle","Private hotel room"],["tentSingle","Private tent"] ] as const).map(([key,label])=><MobileTripChoice key={key} id={key} label={label} value={form[key]} options={["Not sure","Yes","No"]} onChange={v=>set(key,v)} active={activeChoice} setActive={setActiveChoice}/>)}</details>
-              <Input name="Additional requests (optional)"><textarea rows={3} maxLength={3000} value={form.needs} onChange={e=>set("needs",e.target.value)} placeholder="Tell us what you would like to arrange."/><small>Please do not include passport, payment or medical information.</small></Input>
+              <Input name="Additional requests (optional)"><textarea rows={3} maxLength={2000} value={form.needs} onChange={e=>set("needs",e.target.value)} placeholder="Tell us what you would like to arrange."/><small>Please do not include passport, payment or medical information.</small></Input>
             </>}
             {step===3 && <>
               <dl className={styles.mobileSummary}>{[["Adventure",form.activity],["Destination",form.destination||"Open to suggestions"],["Departure",form.departure||"Flexible"],["Duration",form.days?form.days+" days":"Flexible"],["Travelers",form.travelers],["Experience",form.experience||"To be discussed"]].map(([label,value])=><div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
               <Input name="First name *"><input required autoComplete="given-name" value={form.firstName} onChange={e=>set("firstName",e.target.value)}/></Input>
               <Input name="Last name *"><input required autoComplete="family-name" value={form.lastName} onChange={e=>set("lastName",e.target.value)}/></Input>
-              <Input name="Country *"><input required autoComplete="country-name" value={form.country} onChange={e=>set("country",e.target.value)}/></Input>
+              <MobileTripChoice desktop={!mobile} id="v2-country" label={"Country *"} value={form.country} options={countries} onChange={v=>set("country",v)} active={activeChoice} setActive={setActiveChoice} searchable/>
               <Input name="Email *"><input required type="email" autoComplete="email" value={form.email} onChange={e=>set("email",e.target.value)}/></Input>
               <Input name="Phone / WhatsApp"><input type="tel" autoComplete="tel" value={form.phone} onChange={e=>set("phone",e.target.value)}/></Input>
               <label className={styles.inlineCheck}><input type="checkbox" required checked={form.consent} onChange={e=>set("consent",e.target.checked)}/> I agree to share these details for a response to my trip enquiry. *</label>
-              <p className={styles.disclaimer}>An enquiry is not a confirmed booking. Your request is emailed directly to our team.</p>
+              <p className={styles.disclaimer}>An enquiry is not a confirmed booking. Your request is saved for our team.</p>
               {whatsapp && <a className={styles.secondary} target="_blank" rel="noopener noreferrer" href={whatsappLink(whatsapp, buildEnquiry(form))} onClick={e=>{if(!validContact())e.preventDefault();}}>Open WhatsApp</a>}
               <p className={styles.notice} role="status">{notice}</p>
             </>}
           </div>
-          <div className={styles.mobileActions}>{step>0&&<button type="button" className={styles.secondary} onClick={()=>setStep(n=>n-1)}>Back</button>}<button type="submit" className={styles.primary} disabled={sending}>{step===3?(sending?"Sending…":"Send Your Request"):"Continue"}<ArrowUpRight size={17}/></button></div>
+          <div className={styles.mobileActions}>{step>0&&<button type="button" className={styles.secondary} onClick={()=>setStep(n=>n-1)}>Back</button>}<button type="submit" className={styles.primary} disabled={sending||submitted}>{step===3?(sending?"Sending…":"Send Your Request"):"Continue"}<ArrowUpRight size={17}/></button></div>
         </form>
       </div>
     </div>,document.body);
@@ -201,7 +224,7 @@ export default function TripEnquiryModal() {
             <MobileTripChoice desktop id="desktop-destination" label="Preferred destination or trip" value={options.includes(form.destination) ? form.destination : (form.destination ? "custom" : "")} options={[{value:"",label:"Open to suggestions"},...options,{value:"custom",label:"Other / custom destination"}]} onChange={v=>set("destination",v==="custom"?"Other destination (details below)":v)} active={activeChoice} setActive={setActiveChoice} searchable={options.length>8}/>
             <Input name="Departure date"><input type="date" value={form.departure} onChange={e => set("departure",e.target.value)}/></Input>
             <Input name="Trip length (days)"><input type="number" min="1" max="120" placeholder="e.g. 12" value={form.days} onChange={e => set("days", e.target.value)}/></Input>
-            <Input name="Number of travelers *"><input type="number" min="1" max="100" required value={form.travelers} onChange={e => set("travelers", e.target.value)}/></Input>
+            <MobileTripChoice desktop={!mobile} id="v2-preference" label={"Trip preference *"} value={form.preference} options={["Either option","Group departure","Private trip","Customized trip"]} onChange={v=>set("preference",v)} active={activeChoice} setActive={setActiveChoice}/><Input name="Number of travelers *"><input type="number" min="1" max="100" required value={form.travelers} onChange={e => set("travelers", e.target.value)}/></Input>
             <MobileTripChoice desktop id="desktop-experience" label="Experience level" value={form.experience} options={[{value:"",label:"Select experience level"},... ["First-time adventurer","Active traveler","Experienced trekker","Technical climber"]]} onChange={v=>set("experience",v)} active={activeChoice} setActive={setActiveChoice}/>
           </div>
           <p className={styles.tinyHelp}>For any other destination, describe the location in the detailed request below.</p>
@@ -215,19 +238,19 @@ export default function TripEnquiryModal() {
             <MobileTripChoice desktop id="desktop-tentSingle" label="Private tent" value={form.tentSingle} options={["Not sure","Yes","No"]} onChange={v=>set("tentSingle",v)} active={activeChoice} setActive={setActiveChoice}/>
           </div>
           <h3>03 <span>Describe your ideal trip</span></h3>
-          <label className={styles.field}><span>What exactly would you like us to arrange? (Optional)</span><textarea maxLength={3000} rows={5} value={form.needs} onChange={e=>set("needs",e.target.value)} placeholder="Tell us about the places you want to visit, activities, transportation, hotel or tent preferences, special requirements, food preferences and anything else important to you."/><small>Optional. Please don't include passport numbers, health records or payment information.</small></label>
+          <label className={styles.field}><span>What exactly would you like us to arrange? (Optional)</span><textarea maxLength={2000} rows={5} value={form.needs} onChange={e=>set("needs",e.target.value)} placeholder="Tell us about the places you want to visit, activities, transportation, hotel or tent preferences, special requirements, food preferences and anything else important to you."/><small>Optional. Please don't include passport numbers, health records or payment information.</small></label>
           <h3>04 <span>Your contact details</span></h3>
           <div className={styles.grid}>
             <Input name="First name *"><input required autoComplete="given-name" value={form.firstName} onChange={e=>set("firstName",e.target.value)}/></Input>
             <Input name="Last name *"><input required autoComplete="family-name" value={form.lastName} onChange={e=>set("lastName",e.target.value)}/></Input>
-            <Input name="Country *"><input required autoComplete="country-name" value={form.country} onChange={e=>set("country",e.target.value)} placeholder="Your country"/></Input>
+            <MobileTripChoice desktop={!mobile} id="v2-country" label={"Country *"} value={form.country} options={countries} onChange={v=>set("country",v)} active={activeChoice} setActive={setActiveChoice} searchable/>
             <Input name="Email *"><input required type="email" autoComplete="email" value={form.email} onChange={e=>set("email",e.target.value)} placeholder="name@example.com"/></Input>
             <Input name="Phone / WhatsApp"><input type="tel" autoComplete="tel" value={form.phone} onChange={e=>set("phone",e.target.value)} placeholder="+ country code"/></Input>
           </div>
           <label className={styles.inlineCheck}><input type="checkbox" required checked={form.consent} onChange={e=>set("consent",e.target.checked)}/> I agree to share these details for a response to my trip enquiry. *</label>
           
           <div className={styles.actions}>
-            <button type="submit" className={styles.primary} disabled={sending}>{sending?"Sending…":"Send Your Request"} <ArrowUpRight size={17}/></button>
+            <button type="submit" className={styles.primary} disabled={sending||submitted}>{sending?"Sending…":"Send Your Request"} <ArrowUpRight size={17}/></button>
             {whatsapp && <a className={styles.secondary} target="_blank" rel="noopener noreferrer" href={whatsappLink(whatsapp, buildEnquiry(form))}>Open WhatsApp</a>}
           </div>
           <p className={styles.notice} role="status" style={notice ? undefined : { margin: 0, padding: 0, minHeight: 0 }}>{notice}</p>

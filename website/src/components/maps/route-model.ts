@@ -1,6 +1,7 @@
+import {journeyStops} from '@/lib/cms/journey-stops';
 import reference from './route-reference.json';
 import trackData from './route-tracks.json';
-export type RouteDay={title:string;mode:string;time?:string;overnight?:string;details?:string};
+export type RouteDay={title:string;mode:string;time?:string;overnight?:string;details?:string;from?:string;to?:string};
 export type Coordinate={lat:number;lng:number;source:string};
 export type XY=[number,number]; // longitude, latitude (GeoJSON order)
 export type Visit={label:string;coordinate?:Coordinate;conditional:boolean};
@@ -23,6 +24,10 @@ function fromTitles(days:readonly RouteDay[]):string[]{
  const result:string[]=[];
  for(const d of days){
   // Keep unresolved alternatives together instead of treating them as a confirmed stop order.
+  if(d.from?.trim()||d.to?.trim()){
+   for(const label of [d.from,d.to])if(label?.trim()&&result[result.length-1]!==label.trim())result.push(label.trim());
+   continue;
+  }
   const t=d.title; if(/\bor\b|\//i.test(t)){result.push(t+' (route option unresolved)');continue;}
   const matches=[...t.matchAll(tokenPattern)].map(m=>({label:names.find(n=>normalize(n)===normalize(m[0]))??m[0],index:m.index??0}));
   const via=t.search(/\bvia\b/i), to=t.search(/\bto\b/i);
@@ -56,11 +61,13 @@ function approved(raw:unknown,days:readonly RouteDay[],visits:Visit[]):Map<numbe
  }
  return out;
 }
-export function routeModel(slug:string,days:readonly RouteDay[]|undefined,fallback:readonly string[],specialReference=false):RouteModel{
- const ref=Object.prototype.hasOwnProperty.call(refs,slug)?refs[slug]:undefined;const current=days??ref?.days??[];const match=!!ref&&(!days||sameDays(days,ref.days)||specialReference);
- const rawStops=match?ref.stops:days?fromTitles(days):fallback.filter(s=>!!coordinateFor(s));
+export function routeModel(slug:string,days:readonly RouteDay[]|undefined,fallback:readonly string[],specialReference=false,published=false):RouteModel{
+ const ref=Object.prototype.hasOwnProperty.call(refs,slug)?refs[slug]:undefined;const current=days??ref?.days??[];const explicit=!!days?.some(d=>d.from?.trim()||d.to?.trim());const match=!published&&!!ref&&!explicit&&(!days||sameDays(days,ref.days)||specialReference);
+ const structured=journeyStops(days??[]);const rawStops=published||explicit?structured.map(s=>s.name):match?ref.stops:days?fromTitles(days):fallback.filter(s=>!!coordinateFor(s));
  const visits=rawStops.filter((s,i)=>i===0||s!==rawStops[i-1]).slice(0,250).map(label=>({label,coordinate:coordinateFor(label),conditional:/optional|seasonal|conditional|\bor\b|unresolved/i.test(label)}));
- const tracks=approved((trackData as Record<string,unknown>)[slug],current,visits);
- const legs:Leg[]=visits.slice(1).map((v,i)=>({from:i,to:i+1,mode:inferMode(visits[i].label,v.label,slug,current),...tracks.get(i)}));
+ const tracks=published||explicit?new Map<number,{track:XY[];source:string;mode:Leg['mode']}>():approved((trackData as Record<string,unknown>)[slug],current,visits);
+ const legs:Leg[]=visits.slice(1).map((v,i)=>({from:i,to:i+1,mode:published||explicit?modeFromText(structured[i+1]?.mode??''):inferMode(visits[i].label,v.label,slug,current),...tracks.get(i)}));
  return {visits,legs,basis:match?(ref.regional?'Regional access reference':'Published itinerary reference'):days?'Current itinerary — identified stops only':'Published route landmarks',regional:!!ref?.regional,days:[...current]};
 }
+
+function modeFromText(m:string):Leg['mode']{const a=/road|jeep|drive|vehicle|truck/i.test(m),b=/trek|walk|hike|climb/i.test(m),c=/flight|air/i.test(m);return Number(a)+Number(b)+Number(c)>1?'transfer':a?'road':b?'trek':c?'flight':'unspecified';}

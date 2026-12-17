@@ -1,6 +1,4 @@
-import Link from 'next/link';
-import Header from '@/components/header/Header';
-import SiteFooter from '@/components/footer/SiteFooter';
+import Link from '@/components/performance/NavigationLink';
 import type { JournalStory } from '@/content/indus-journal';
 import { ArrowUpRight, ArrowLeft, ChevronRight, MapPin, BookOpen, CalendarDays, Camera, Compass, ShieldCheck } from 'lucide-react';
 import StoryControls from './StoryControls';
@@ -13,7 +11,7 @@ export default function ImmersiveArticle({story,preview=false,relatedAdventure}:
   const photos=(article.gallery||[]).filter(p=>p.src&&p.alt);
   const toc=story.sections.map((section,i)=>({id:`chapter-${i+1}`,text:section.heading}));
   const first=story.sections[0];
-  return <><Header/><main id="main-content" className={styles.root}>
+  return <><main id="main-content" className={styles.root}>
     <article id="indus-story">
       <header className={styles.hero} style={{backgroundImage:`linear-gradient(90deg,rgba(4,23,36,.91) 0%,rgba(4,23,36,.55) 53%,rgba(4,23,36,.18) 100%),url("${story.cover}")`}}>
         <div className={styles.heroContent}>
@@ -60,5 +58,5 @@ export default function ImmersiveArticle({story,preview=false,relatedAdventure}:
 <h2 data-indus-clean-heading="true">Some places stay with you <em>long after you leave.</em></h2><p>Explore more of Pakistan through thoughtfully planned travel, trekking and mountain adventures.</p><Link href="/journeys/custom" className={styles.gradientButton} data-indus-section-cta="true">Plan your adventure <ArrowUpRight size={18}/></Link></div><div className={styles.darkImage} style={{backgroundImage:`url("${story.cover}")`}} role="img" aria-label={`${story.destination} mountains`}/></section>
       <div className={styles.bottomNavigation}><Link href="/blogs"><ArrowLeft size={17}/> Back to the journal</Link><Link href={!preview&&relatedAdventure?relatedAdventure.href:"/trekking"}>{!preview&&relatedAdventure?`Explore ${relatedAdventure.label}`:"Explore adventures"} <ArrowUpRight size={17}/></Link></div>
     </article>
-  </main><SiteFooter/></>;
+  </main></>;
 }

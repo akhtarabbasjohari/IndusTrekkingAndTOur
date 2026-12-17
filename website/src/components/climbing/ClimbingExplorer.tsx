@@ -7,9 +7,9 @@ import CompactMobileSearch from "@/components/mobile/CompactMobileSearch";
 
 import VoiceSearchButton from '@/components/mobile/VoiceSearchButton';
 import {useMemo,useState} from "react";
-import Link from "next/link";
+import Link from '@/components/performance/NavigationLink';
 import {ArrowUpRight, MapPin, Search, SlidersHorizontal, RotateCcw, Scale, Info, Mountain, X} from "lucide-react";
-import styles from "@/app/climbing/climbing.module.css";
+import styles from "@/app/(public)/climbing/climbing.module.css";
 
 type Climb={name:string;area:string;style:string;level:string;summary:string;image:string;href:string};
 const originalCards:Climb[]=[

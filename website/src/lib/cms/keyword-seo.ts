@@ -244,6 +244,10 @@ const fixed:Readonly<Record<string,readonly [string,string]>> = {
     "About Indus Trekking & Tour | Pakistan Adventure Travel",
     "Learn about Indus Trekking & Tour, its adventure travel focus and the information to review when planning a mountain journey in Pakistan."
   ],
+  "/guest-reviews": [
+    "Guest Reviews | Indus Trekking & Tour",
+    "Read published guest experiences and share feedback about your journey with Indus Trekking & Tour."
+  ],
   "/contact": [
     "Contact Indus Trekking & Tour | Pakistan Trip Enquiries",
     "Contact Indus Trekking & Tour to discuss trekking, climbing, expeditions and cultural journeys in Pakistan and request trip information."

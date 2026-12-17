@@ -3,7 +3,7 @@ import { whatsappLink } from "@/lib/whatsapp-link";
 import {adventureOfferingLink} from '@/lib/cms/destination-path';
 import { useState, type FormEvent } from "react";
 import { responsiveImageProps } from "@/lib/indus-responsive-images";
-import Link from "next/link";
+import Link from '@/components/performance/NavigationLink';
 import { ArrowUpRight, ChevronUp, Mail, MapPin, Phone, ShieldCheck, ExternalLink } from "lucide-react";
 import {mergeOrdered,type SocialPlatform,type SocialProfiles} from "@/lib/cms/public-contract";
 import originalConfig from "./footer.config.json";
@@ -177,7 +177,7 @@ export default function SiteFooter({overrides={},settings={},profiles={},socialV
   const [busy,setBusy]=useState(false);
   async function subscribe(e:FormEvent<HTMLFormElement>){
     e.preventDefault();if(busy)return;setBusy(true);setNotice('');
-    try{const r=await fetch('/api/newsletter',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email,consent:true})});const d=await r.json();if(!r.ok){setNotice(d.error||'Please try again.');return;}setEmail('');setNotice('If confirmation is needed, check your email for the subscription link.');}catch{setNotice('Unable to subscribe. Please try again.');}finally{setBusy(false);}
+    try{const r=await fetch('/api/newsletter',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email,consent:true})});const d=await r.json();if(!r.ok){setNotice(d.error||'Please try again.');return;}setEmail('');setNotice(d.delivery==='unknown'?'Your request was recorded, but email sending could not be confirmed. Check your inbox and spam folder before trying again.':'If confirmation is needed, check your email for the subscription link.');}catch{setNotice('Unable to subscribe. Please try again.');}finally{setBusy(false);}
   }
   const socials = [
     {kind:"facebook" as const,href:profiles.facebook??config.social.facebook,label:"Facebook"},

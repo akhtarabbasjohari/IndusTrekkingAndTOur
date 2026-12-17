@@ -12,10 +12,13 @@ import type {CatalogEntry} from './adventure-catalog-model';
 const originalAdventureTitles=new Map(adventures.map(t=>[`/${t.kind}/${t.slug}`,t.title]));
 export const adventurePath=(e:CatalogEntry)=>`/${e.trip.kind}/${e.trip.slug}`;
 export const itineraryAnchor=(e:CatalogEntry)=>`/destinations${adventurePath(e)}#itinerary`;
+export function legacyResearchSlug(e:CatalogEntry):string|undefined{
+ const original=originalAdventureTitles.get(e.key);
+ return e.legacy&&original&&e.key.startsWith('/'+e.trip.kind+'/')?e.key.split('/').pop():undefined;
+}
 export function itineraryContent(e:CatalogEntry){
- const slug=e.trip.slug;
  // Legacy research is tied to the original objective, not arbitrary CMS slugs.
- const original=e.legacy?e.key.split('/').pop()??slug:'';
+ const original=legacyResearchSlug(e)??'';
  const plan=parsePlan(e.fields);const cmsDays=plan?.days;
  const research=climbingPlanning[original];const schedule=expeditionSchedules[original];
  const sample=original==='k2-base-camp-trek'?k2SampleDays.map(d=>({title:d.title,mode:d.method,time:d.time??'Timing not confirmed',overnight:d.stay,details:d.desc})):original==='fairy-meadows-trek'?[...fairyMeadowsPublishedExample]:publishedItineraries[original]??research?.days;

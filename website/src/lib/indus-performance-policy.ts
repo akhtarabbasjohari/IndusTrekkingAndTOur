@@ -1,6 +1,6 @@
 // Shared, bounded policy for optional work. No changes to published-media authorization.
 export const NEAR_VIEWPORT_MARGIN = '300px 0px';
-export const PREFETCH_DELAY_MS = 160;
+export const PREFETCH_DELAY_MS = 100;
 export type NetworkHints = { saveData?: boolean; effectiveType?: string };
 export function allowSpeculation(connection?: NetworkHints) {
   return !connection?.saveData && !['slow-2g','2g','3g'].includes(connection?.effectiveType ?? '');
@@ -12,7 +12,7 @@ export function navigationCandidate(href: string, current: string): string | nul
     const path = next.pathname.replace(/\/$/, '') || '/';
     if (path === (here.pathname.replace(/\/$/, '') || '/') || path === '/journeys/custom') return null;
     // Only published-facing navigation and adventure routes. Never API, account or form URLs.
-    if (!/^\/(?:$|about-us$|contact$|faq$|destinations$|(?:trekking|expeditions|climbing|journeys|blogs|travel-essentials)(?:\/[a-z0-9-]+)?$|destinations\/(?:trekking|expeditions|climbing|journeys)\/[a-z0-9-]+$)/.test(path)) return null;
+    if (!/^\/(?:$|about-us$|contact$|faq$|guest-reviews$|saved-adventures$|privacy-policy$|terms-and-conditions$|destinations$|destinations\/compare$|(?:trekking|expeditions|climbing|journeys|blogs|travel-essentials)(?:\/[a-z0-9-]+)?$|destinations\/(?:trekking|expeditions|climbing|journeys)\/[a-z0-9-]+$)/.test(path)) return null;
     return path;
   } catch { return null; }
 }

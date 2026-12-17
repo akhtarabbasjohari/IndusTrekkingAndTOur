@@ -6,7 +6,7 @@ import RouteElevationProfile from './RouteElevationProfile';
 import {adventures} from '@/content/indus-adventures';
 
 export default function AdventureKnowledgeProfile(
- {slug}:{slug:string}
+ {slug,showElevation=true}:{slug:string;showElevation?:boolean}
 ){
  const profile=getAdventureIntelligence(slug);
 
@@ -85,7 +85,7 @@ export default function AdventureKnowledgeProfile(
      professional assessment and organizer confirmation.</p>
    </div>
 
-  <RouteElevationProfile slug={slug}/>
+  {showElevation&&<RouteElevationProfile slug={slug}/>}
    
   </section>
  );

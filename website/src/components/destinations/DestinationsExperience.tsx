@@ -5,7 +5,7 @@ import LazyRegionMap from './LazyRegionMap';
 import { DeferredDiv } from '@/components/performance/DeferredBackground';
 import { useMemo, useRef, useState } from 'react';
 import type { RefObject } from 'react';
-import Link from 'next/link';
+import Link from '@/components/performance/NavigationLink';
 import {
  ArrowUpRight, ArrowRight, MapPinned, MapPin, Mountain, Waves, Trees, Snowflake,
  Landmark, Bird, Search, X, Compass, Footprints, Route, Camera,

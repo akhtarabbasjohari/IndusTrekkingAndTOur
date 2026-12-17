@@ -1,0 +1,3 @@
+import {MapPin,Flag,Plane,Truck,Footprints,Mountain,Tent,Navigation,ArrowLeftRight} from 'lucide-react';
+import type {RouteModel} from '../maps/route-model';
+export function routeGlance(model:RouteModel){return model.visits.map((v,i)=>{const mode=model.legs[i-1]?.mode;const camp=/base camp|\bcamp\b/i.test(v.label);const icon=i===0?MapPin:i===model.visits.length-1?Flag:camp?Tent:mode==='flight'?Plane:mode==='road'?Truck:mode==='trek'?Footprints:mode==='transfer'?ArrowLeftRight:Navigation;return {name:v.label,icon,note:i===0?'Start':i===model.visits.length-1?'Finish':mode==='flight'?'Flight':mode==='road'?'Road transfer':mode==='trek'?'Trekking / walking':mode==='transfer'?'Transfer / alternative':'Method not confirmed'};});}

@@ -1,0 +1,9 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),Module=require('node:module');
+const ts=require('typescript');const root=path.resolve(__dirname,'..');
+const files=['admin/lib/email-provider.ts','website/src/lib/email-provider.ts','admin/app/api/business/route.ts','admin/app/api/email-settings/route.ts','admin/app/email-settings/settings.tsx','website/src/app/api/enquiry/route.ts'];
+for(const f of files){const s=fs.readFileSync(path.join(root,f),'utf8');const out=ts.transpileModule(s,{fileName:f,compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022,jsx:ts.JsxEmit.ReactJSX,esModuleInterop:true},reportDiagnostics:true});assert.equal(out.diagnostics.filter(x=>x.category===ts.DiagnosticCategory.Error).length,0,f);}
+const source=fs.readFileSync(path.join(root,files[0]),'utf8');assert.equal(source,fs.readFileSync(path.join(root,files[1]),'utf8'));
+const m=new Module('transport');m.require=x=>x==='nodemailer'?{}:require(x);m._compile(ts.transpileModule(source,{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022,esModuleInterop:true}}).outputText,'transport.js');
+const {emailOutcome,EmailFailure,brandedReply}=m.exports;
+assert.deepEqual(emailOutcome({code:'EAUTH'}),{status:'failed',reason:'authentication'});assert.equal(emailOutcome({code:'ETIMEDOUT',command:'DATA'}).status,'unconfirmed');assert.equal(emailOutcome(new EmailFailure('partial_acceptance','unconfirmed')).status,'unconfirmed');assert.equal(emailOutcome(Error('secret-should-not-leak')).reason,'unknown');assert.equal(emailOutcome(Error('Encryption key missing')).status,'failed');assert.ok(brandedReply('<script>alert(1)</script>','').html.includes('&lt;script&gt;'));
+console.log('PASS: six TypeScript syntax checks, provider parity, six outcome/escaping assertions. No network or database calls.');

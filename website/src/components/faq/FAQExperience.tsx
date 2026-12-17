@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { Search, ChevronDown, X, BookOpen, BadgeHelp } from "lucide-react";
-import styles from "@/app/faq/faq.module.css";
+import styles from "@/app/(public)/faq/faq.module.css";
 
 type Question = { q: string; a: string };
 type Section = { title: string; key: string; questions: Question[] };

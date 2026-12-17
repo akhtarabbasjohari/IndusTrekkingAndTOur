@@ -1,5 +1,5 @@
 "use client";
-import Link from "next/link";
+import Link from '@/components/performance/NavigationLink';
 import { ArrowUpRight, CalendarDays, Gauge, MapPin, Scale, CheckCircle2 } from "lucide-react";
 import { responsiveImageProps } from "@/lib/indus-responsive-images";
 import { useNearImage } from "@/components/performance/useNearImage";

@@ -146,3 +146,58 @@
 @media screen and (max-width:479px) {
   :global([data-indus-destination-detail="true"]) .page .sidebar { grid-template-columns:minmax(0,1fr); }
 }
+
+/* Destination V3: route and itinerary before extended destination research. */
+:global([data-indus-destination-detail="true"]) .page .reachMobile {display:block;min-width:0;margin:0}
+:global([data-indus-destination-detail="true"]) .page .travelGuide {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--detail-gap)}
+:global([data-indus-destination-detail="true"]) .page .travelGuide .asideCard {margin:0}
+:global([data-indus-destination-detail="true"]) .page .destinationHighlights ul {list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:var(--detail-gap)}
+:global([data-indus-destination-detail="true"]) .page .destinationHighlights li {display:flex;align-items:flex-start;gap:8px;padding:14px;border:1px solid #dce8e5;border-radius:8px;line-height:1.5;overflow-wrap:anywhere}
+:global([data-indus-destination-detail="true"]) .page .destinationHighlights li svg {flex:none;color:#087f76}
+:global([data-indus-destination-detail="true"]) .page .dayExtraFacts {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,145px),1fr));gap:8px;margin:12px 0}
+:global([data-indus-destination-detail="true"]) .page .dayExtraFacts>div {padding:10px;border:1px solid #dce8e5;border-radius:7px;min-width:0;overflow-wrap:anywhere}
+:global([data-indus-destination-detail="true"]) .page .dayExtraFacts dt {font-size:12px;color:#087f76;font-weight:700}
+:global([data-indus-destination-detail="true"]) .page .dayExtraFacts dd {margin:4px 0 0;font-size:14px;white-space:pre-line}
+:global([data-indus-destination-detail="true"]) .page .dayExtraGallery {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:10px;margin-top:12px}
+:global([data-indus-destination-detail="true"]) .page .dayExtraGallery img {width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;border-radius:8px;display:block}
+:global([data-indus-destination-detail="true"]) .page .detailLower :global(.indus-cms-inner) {width:100%;margin-inline:0}
+:global([data-indus-destination-detail="true"]) .page .detailLower :global(.indus-cms-section) {padding:0}
+:global([data-indus-destination-detail="true"]) .page .navWrap {position:sticky;top:var(--indus-header-height,72px);z-index:20}
+@media(max-width:767px){:global([data-indus-destination-detail="true"]) .page .travelGuide {grid-template-columns:minmax(0,1fr)}}
+@media print {
+ :global([data-indus-destination-detail="true"]) .page .dayDetail[hidden] {display:block!important}
+ :global([data-indus-destination-detail="true"]) .page .navWrap {position:static}
+}
+
+:global([data-indus-destination-detail="true"]) .page .dayDetail>div:only-child {grid-column:1/-1;min-width:0}
+
+/* Stable primary hover: .asideCta */
+.asideCta {
+  background-image: var(--indus-primary-button-gradient);
+  background-size: 200% 100%;
+  background-position: right;
+  transition: background-position var(--indus-primary-button-duration) ease;
+}
+.asideCta:hover:not(:disabled) {
+  background-image: var(--indus-primary-button-gradient);
+  background-size: 200% 100%;
+  background-position: left;
+}
+@media (prefers-reduced-motion: reduce) {
+  .asideCta { transition: none; }
+}
+/* Stable primary hover: .primaryButton */
+.primaryButton {
+  background-image: var(--indus-primary-button-gradient);
+  background-size: 200% 100%;
+  background-position: right;
+  transition: background-position var(--indus-primary-button-duration) ease;
+}
+.primaryButton:hover:not(:disabled) {
+  background-image: var(--indus-primary-button-gradient);
+  background-size: 200% 100%;
+  background-position: left;
+}
+@media (prefers-reduced-motion: reduce) {
+  .primaryButton { transition: none; }
+}

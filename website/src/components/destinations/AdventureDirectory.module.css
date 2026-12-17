@@ -7,7 +7,7 @@
 .intro>p:last-child{color:#60767c;font-size:14px;line-height:1.8;margin:0}
 .quickNav{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:9px;margin:0 0 65px}
 .quickNav a{display:inline-flex;align-items:center;gap:8px;text-decoration:none;background:white;color:#0b3a43;border:1px solid #dfe7e3;padding:11px 17px;border-radius:999px;font-size:13px;font-weight:750;transition:background .2s,color .2s,transform .2s}
-.quickNav a svg{color:#118f84}.quickNav a:hover{background:#087b78;color:white;transform:translateY(-2px)}.quickNav a:hover svg{color:white}
+.quickNav a svg{color:#118f84}.quickNav a:hover{background:#087b78;color:white;}.quickNav a:hover svg{color:white}
 .category{scroll-margin-top:105px;margin:0 0 clamp(65px,8vw,108px)}
 .categoryHead{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;margin-bottom:26px}
 .categoryIdentity{display:flex;align-items:flex-start;gap:16px;min-width:0}
@@ -20,7 +20,7 @@
 .cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:19px}
 .card{position:relative;display:flex;isolation:isolate;align-items:flex-end;min-height:370px;color:white;overflow:hidden;border-radius:17px;background:#0b3040;text-decoration:none;box-shadow:0 11px 25px rgba(8,31,45,.13);transition:box-shadow .35s,transform .35s}
 .cardImage{position:absolute;inset:0;z-index:-1;background-size:cover;background-position:center;transition:transform .55s}
-.card:hover{transform:translateY(-5px);box-shadow:0 23px 35px rgba(8,31,45,.23)}.card:hover .cardImage{transform:scale(1.06)}
+.card:hover{box-shadow:0 23px 35px rgba(8,31,45,.23)}.card:hover .cardImage{transform:scale(1.06)}
 .cardNumber{position:absolute;top:19px;left:20px;letter-spacing:.15em;font-size:10px;font-weight:800;color:#eff6f3;text-shadow:0 1px 6px #001b24}
 .cardBody{width:100%;padding:21px;display:flex;flex-direction:column;gap:10px}
 .region{display:flex;align-items:center;gap:5px;text-transform:uppercase;font-size:9px;font-weight:800;letter-spacing:.1em;color:#edc879;line-height:1.4}

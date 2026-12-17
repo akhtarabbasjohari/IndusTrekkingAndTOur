@@ -2,7 +2,7 @@ import type {Adventure,AdventureKind} from '@/content/indus-adventures-original'
 import type {PublishedFields} from './content';
 import {commercialCopy,commercialText} from './commercial-content';
 import {resolveCardMedia,type CardMedia} from './card-media';
-export type PublicTrip=Adventure&CardMedia&{cmsDuration?:string;cmsGallery?:string[];cmsCoverAlt?:string};
+export type PublicTrip=Adventure&CardMedia&{cmsResearchSlug?:string|null;cmsDuration?:string;cmsGallery?:string[];cmsCoverAlt?:string};
 export type CatalogEntry={key:string;trip:PublicTrip;fields:PublishedFields;legacy:boolean};
 export const categories=['trekking','expeditions','climbing','journeys'] as const;
 export const slugPattern=/^[a-z0-9]+(?:-[a-z0-9]+)*$/;
@@ -24,7 +24,7 @@ export function buildCatalogue(records:Record<string,PublishedFields>,originals:
   const title=textValue(p.title)??base?.title;if(!title)continue;
   const description=textValue(p.description);const cover=image(p.image)??base?.image??categoryImages[kind];const gallery=Array.isArray(p.gallery)?p.gallery.map(image).filter((x):x is string=>!!x):[];
   const list=(v:unknown,fallback:string[])=>strings(v).length?strings(v):fallback;
-  const trip:PublicTrip={...resolveCardMedia(p,image),kind,slug,title,cmsDuration:textValue(p.duration),cmsCoverAlt:(textValue(p.coverAlt)??textValue(p.alt))?.slice(0,300),cmsGallery:gallery.length?gallery:undefined,eyebrow:base?.eyebrow??kind.toUpperCase()+' · PAKISTAN',subtitle:textValue(p.subtitle)??description??base?.subtitle??'',intro:description??base?.intro??'',region:textValue(p.location)??base?.region??'Pakistan',level:textValue(p.difficulty)??base?.level??'Confirm with organizer',focus:textValue(p.focus)??base?.focus??'Adventure planning',season:textValue(p.season)??base?.season??'Confirm with organizer',altitude:textValue(p.altitude)??base?.altitude,image:cover,secondImage:gallery[0]??base?.secondImage??cover,thirdImage:gallery[1]??base?.thirdImage??cover,highlights:list(p.highlights,base?.highlights??[]),route:base?.route??[],preparation:list(p.fitness,base?.preparation??[])};
+  const trip:PublicTrip={...resolveCardMedia(p,image),kind,slug,title,cmsResearchSlug:base?.slug??null,cmsDuration:textValue(p.duration),cmsCoverAlt:(textValue(p.coverAlt)??textValue(p.alt))?.slice(0,300),cmsGallery:gallery.length?gallery:undefined,eyebrow:base?.eyebrow??kind.toUpperCase()+' · PAKISTAN',subtitle:textValue(p.subtitle)??description??base?.subtitle??'',intro:description??base?.intro??'',region:textValue(p.location)??base?.region??'Pakistan',level:textValue(p.difficulty)??base?.level??'Confirm with organizer',focus:textValue(p.focus)??base?.focus??'Adventure planning',season:textValue(p.season)??base?.season??'Confirm with organizer',altitude:textValue(p.altitude)??base?.altitude,image:cover,secondImage:gallery[0]??base?.secondImage??cover,thirdImage:gallery[1]??base?.thirdImage??cover,highlights:list(p.highlights,base?.highlights??[]),route:base?.route??[],preparation:list(p.fitness,base?.preparation??[])};
   result.set(path,{key,trip,fields:p,legacy:!!base});
  }
  // Consolidate only when both published records exist; never revive a hidden record.

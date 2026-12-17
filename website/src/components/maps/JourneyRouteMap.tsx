@@ -19,8 +19,8 @@ function fit(points:XY[],width:number,height:number):View{
 }
 const colours:Record<Leg['mode'],string>={road:'#087eaa',trek:'#e46b17',flight:'#7555b6',transfer:'#7555b6',unspecified:'#118f84'};
 const modeNames:Record<Leg['mode'],string>={road:'Road',trek:'Trekking',flight:'Flight',transfer:'Transfer / alternative',unspecified:'Route stage'};
-export default function JourneyRouteMap({slug,region,days,stops=EMPTY_STOPS,specialReference=false}:{slug:string;region:string;days?:readonly RouteDay[];stops?:readonly string[];specialReference?:boolean}){
- const model=useMemo(()=>routeModel(slug,days,stops,specialReference),[slug,days,stops,specialReference]);
+export default function JourneyRouteMap({slug,region,days,stops=EMPTY_STOPS,specialReference=false,published=false}:{slug:string;region:string;days?:readonly RouteDay[];stops?:readonly string[];specialReference?:boolean;published?:boolean}){
+ const model=useMemo(()=>routeModel(slug,days,stops,specialReference,published),[slug,days,stops,specialReference,published]);
  const points=useMemo(()=>model.visits.flatMap(v=>{const p=pointOf(v);return p?[p]:[]}),[model]);
  const [ready,setReady]=useState(false),[size,setSize]=useState({w:680,h:380}),[view,setView]=useState<View>({center:project([73.0667,33.7167]),zoom:6});
  const [selected,setSelected]=useState(-1),[activeLeg,setActiveLeg]=useState(-1),[expanded,setExpanded]=useState(false),[tileFailed,setTileFailed]=useState(false);

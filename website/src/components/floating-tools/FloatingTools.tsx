@@ -116,7 +116,7 @@ const langs = [
   ] as const;
 const initialMessage:Message = {role:'assistant', text:'Welcome! I can find adventure pages and planning notes from this website. Ask me about K2 Base Camp, trekking, climbing, expeditions or tours. For bookings and confirmed arrangements, please contact our team.'};
 
-export default function FloatingTools(){
+export default function FloatingTools({whatsappNumber}:{whatsappNumber?:string}={}){
  const [open,setOpen]=useState<ToolName|null>(null);
  const [messages,setMessages]=useState<Message[]>([initialMessage]);
  const chatStateRef=useRef<unknown>(null);
@@ -124,7 +124,7 @@ export default function FloatingTools(){
  const [lang,setLang]=useState('en');
  const [translationStatus,setTranslationStatus]=useState('');
  const scrollRef=useRef<HTMLDivElement>(null);
- const whatsapp=String(config.whatsappNumber||'');
+ const whatsapp=String(whatsappNumber??config.whatsappNumber??'');
  const whatsUrl=whatsappLink(whatsapp)||'/contact';
  useEffect(()=>{
    const u = new URL(window.location.href);

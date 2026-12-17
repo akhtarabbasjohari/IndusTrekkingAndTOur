@@ -13,11 +13,11 @@ import {
 } from '@/content/indus-adventures';
 
 import UniversalDestinationCard from './UniversalDestinationCard';
-import Link from 'next/link';
-import {loadComparison,saveComparison} from './comparison-storage';
+import Link from '@/components/performance/NavigationLink';
+import {loadComparison,saveComparison,comparisonId} from './comparison-storage';
 import CategoryKnowledgeGuide from './CategoryKnowledgeGuide';
 import {getAdventureIntelligence} from '@/content/indus-adventure-intelligence';
-import {getCardData} from './destination-card-data';
+import {getCardData,cardResearchSlug} from './destination-card-data';
 import styles from './DestinationCatalog.module.css';
 
 const categories:{kind:AdventureKind;label:string}[]=[
@@ -42,6 +42,21 @@ export default function DestinationCatalog(
  const [visibleCount,setVisibleCount]=useState(12);
  const [selected,setSelected]=useState<string[]>([]);
  const [comparisonReady,setComparisonReady]=useState(false);
+ const [readyFilterKey,setReadyFilterKey]=useState<string|null>(null);
+ const filterKey='indus-catalog-filters:'+ (fixedKind??'all');
+ const filtersReady=readyFilterKey===filterKey;
+ useEffect(()=>{
+  try{const v=JSON.parse(sessionStorage.getItem(filterKey)??'null');if(v&&typeof v==='object'){
+   if(['all','trekking','expeditions','climbing','journeys'].includes(v.category))setCategory(v.category);
+   if(typeof v.query==='string')setQuery(v.query);
+   if(typeof v.region==='string')setRegion(v.region);
+   if(typeof v.level==='string')setLevel(v.level);
+   if(typeof v.season==='string')setSeason(v.season);
+   if(['','custom','short','medium','long','extended'].includes(v.duration))setDuration(v.duration);
+   if(['recommended','shortest','longest'].includes(v.sort))setSort(v.sort);
+  }}catch{}finally{setReadyFilterKey(filterKey)}
+ },[filterKey]);
+ useEffect(()=>{if(filtersReady)try{sessionStorage.setItem(filterKey,JSON.stringify({category,query,region,level,season,duration,sort}))}catch{}},[filtersReady,filterKey,category,query,region,level,season,duration,sort]);
 
  useEffect(()=>{
   if(!fixedKind)setSelected(loadComparison(all));
@@ -55,7 +70,7 @@ export default function DestinationCatalog(
  },[selected,comparisonReady,fixedKind,all]);
 
  const selectedTrips=selected.flatMap(slug=>{
-  const trip=all.find(t=>t.slug===slug);
+  const trip=all.find(t=>comparisonId(t)===slug);
   return trip?[trip]:[];
  });
 
@@ -65,8 +80,8 @@ export default function DestinationCatalog(
     return previous.filter(s=>s!==slug);
    }
 
-   const next=all.find(t=>t.slug===slug);
-   const first=all.find(t=>t.slug===previous[0]);
+   const next=all.find(t=>comparisonId(t)===slug);
+   const first=all.find(t=>comparisonId(t)===previous[0]);
 
    if(!next||previous.length>=6)return previous;
    if(first&&first.kind!==next.kind)return previous;
@@ -87,11 +102,11 @@ export default function DestinationCatalog(
  const results=useMemo(()=>{
   const filtered=pool.filter(trip=>{
    const data=getCardData(trip);
-    const knowledge=getAdventureIntelligence(trip.slug);
+    const knowledge=getAdventureIntelligence(cardResearchSlug(trip)??'');
 
    const text=[
     trip.title,trip.region,trip.subtitle,
-    trip.kind,trip.level,trip.focus,trip.season,
+    trip.kind,trip.kind==='journeys'?'tours travel':'',trip.level,trip.focus,trip.season,
      ...trip.highlights,...data.stops,
      knowledge?.overview||'',
      knowledge?.terrain||'',
@@ -173,7 +188,7 @@ export default function DestinationCatalog(
    {fixedKind&&<CategoryKnowledgeGuide kind={fixedKind}/>}
     
 
-    <div className={styles.filterPanel} data-indus-search-panel="destinations">
+    <div className={styles.filterPanel} data-indus-search-panel="destinations" data-filters-ready={filtersReady} inert={!filtersReady}>
     <div className={styles.search} data-indus-old-search="true">
      <Search size={22}/>
      <input value={query}
@@ -237,7 +252,7 @@ export default function DestinationCatalog(
     </div></CompactMobileSearch>
    </div>
 
-   <div className={styles.resultsBar}>
+   <div className={styles.resultsBar} inert={!filtersReady}>
     <strong aria-live="polite">
      {results.length} {results.length===1?'Adventure':'Adventures'}
     </strong>
@@ -257,10 +272,10 @@ export default function DestinationCatalog(
    {results.length?<CardGrid>
     {results.slice(0,visibleCount).map(trip=>
      <UniversalDestinationCard
-       key={trip.slug}
+       key={comparisonId(trip)}
        trip={trip}
-       selected={selected.includes(trip.slug)}
-       onCompare={fixedKind?undefined:()=>toggleCompare(trip.slug)}
+       selected={selected.includes(comparisonId(trip))}
+       onCompare={fixedKind?undefined:()=>toggleCompare(comparisonId(trip))}
        compareDisabled={
         selected.length>=6||
         Boolean(selectedTrips[0]&&
@@ -272,7 +287,7 @@ export default function DestinationCatalog(
     <Compass size={36}/>
     <h3>No matching adventures</h3>
     <p>Try different search terms or reset your filters.</p>
-    <button type="button" onClick={reset}>Show all adventures</button>
+    <button type="button" disabled={!filtersReady} onClick={reset}>Show all adventures</button>
    </div>}
 
    {results.length>visibleCount&&<div style={{display:"flex",justifyContent:"center",margin:"24px 0"}}><button type="button" className={styles.compareGo} onClick={()=>setVisibleCount(n=>n+12)}>Show more adventures ({Math.min(visibleCount,results.length)} of {results.length})</button></div>}
@@ -287,8 +302,8 @@ export default function DestinationCatalog(
 
        <div className={styles.compareChips}>
         {selectedTrips.map(t=>
-         <button key={t.slug} type="button"
-          onClick={()=>toggleCompare(t.slug)}
+         <button key={comparisonId(t)} type="button"
+          onClick={()=>toggleCompare(comparisonId(t))}
           aria-label={'Remove '+t.title}>
           {t.title} <X size={13}/>
          </button>

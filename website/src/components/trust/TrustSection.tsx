@@ -50,7 +50,7 @@ export default function TrustSection({content}: {content?:Fields} = {}) {
           {registrations.map((item) => (
             <article
               key={item.name}
-              className="group flex min-h-[180px] flex-col items-center justify-center rounded-2xl border border-[#e1e7e4] bg-white px-4 py-4 text-center shadow-[0_5px_20px_rgba(12,38,48,0.045)] transition-all duration-300 ease-out hover:-translate-y-1.5 hover:border-[#1bb8a8] hover:shadow-[0_16px_34px_rgba(12,55,65,0.12)] motion-reduce:transform-none motion-reduce:transition-none"
+              className="group flex min-h-[180px] flex-col items-center justify-center rounded-2xl border border-[#e1e7e4] bg-white px-4 py-4 text-center shadow-[0_5px_20px_rgba(12,38,48,0.045)] transition-all duration-300 ease-out  hover:border-[#1bb8a8] hover:shadow-[0_16px_34px_rgba(12,55,65,0.12)] motion-reduce:transform-none motion-reduce:transition-none"
             >
               <div className="flex h-[65px] w-full items-center justify-center">
                 <Image

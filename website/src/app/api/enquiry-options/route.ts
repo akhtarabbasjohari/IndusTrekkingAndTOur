@@ -1,0 +1,2 @@
+import {getPublishedCatalogue} from '@/lib/cms/adventure-catalog';
+export async function GET(){try{const entries=await getPublishedCatalogue();const result:Record<string,string[]>={Trekking:[],Expeditions:[],Climbing:[],Tours:[]};const labels={trekking:'Trekking',expeditions:'Expeditions',climbing:'Climbing',journeys:'Tours'} as const;for(const {trip} of entries)result[labels[trip.kind]].push(trip.title);return Response.json(result,{headers:{'Cache-Control':'no-store'}});}catch{return Response.json({error:'Catalogue unavailable'},{status:503});}}

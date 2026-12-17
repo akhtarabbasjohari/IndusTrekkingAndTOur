@@ -1,5 +1,5 @@
 "use client";
-import Link from 'next/link';
+import Link from '@/components/performance/NavigationLink';
 import {useEffect,useRef,useState,type CSSProperties,type ComponentPropsWithoutRef} from 'react';
 import imageManifest from '@/content/indus-image-manifest.json';
 import {observeNearViewport} from './near-viewport';
@@ -23,5 +23,5 @@ function useDeferred<T extends HTMLElement>(props:DeferredProps){
  return {ref,style,'data-indus-bg-ready':ready?'true':undefined};
 }
 export function DeferredDiv(props:ComponentPropsWithoutRef<'div'>&DeferredProps){const deferred=useDeferred<HTMLDivElement>(props);return <div {...props} {...deferred}/>;}
-export function DeferredAnchor(props:ComponentPropsWithoutRef<'a'>&DeferredProps){const deferred=useDeferred<HTMLAnchorElement>(props);return <a {...props} {...deferred}/>;}
+export function DeferredAnchor(props:ComponentPropsWithoutRef<'a'>&DeferredProps){const deferred=useDeferred<HTMLAnchorElement>(props);const {href,...rest}=props;return href&&(/^\/(?!\/)/.test(href)||href.startsWith('#'))&&!props.download?<Link {...rest} href={href} {...deferred}/>:<a {...props} {...deferred}/>;}
 export function DeferredLink(props:ComponentPropsWithoutRef<typeof Link>&DeferredProps){const deferred=useDeferred<HTMLAnchorElement>(props);return <Link {...props} {...deferred}/>;}

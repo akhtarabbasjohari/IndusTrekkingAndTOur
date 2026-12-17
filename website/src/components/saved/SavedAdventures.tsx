@@ -1,0 +1,14 @@
+"use client";
+import {useEffect,useState} from 'react';
+import Link from '@/components/performance/NavigationLink';
+import {Bookmark,ArrowUpRight,X} from 'lucide-react';
+import {savedKeys,SAVED_PREFIX,SAVED_EVENT,notifySaved} from '@/lib/saved-adventures';
+import styles from './Saved.module.css';
+type Trip={kind:string;slug:string;title:string;region:string;image:string};
+export default function SavedAdventures({trips}:{trips:Trip[]}){
+ const [keys,setKeys]=useState<string[]|null>(null);const [error,setError]=useState('');
+ useEffect(()=>{const sync=()=>{try{setKeys(savedKeys());setError('')}catch{setKeys([]);setError('Your browser does not allow access to saved adventures.')}};sync();window.addEventListener('storage',sync);window.addEventListener(SAVED_EVENT,sync);window.addEventListener('pageshow',sync);return()=>{window.removeEventListener('storage',sync);window.removeEventListener(SAVED_EVENT,sync);window.removeEventListener('pageshow',sync)}},[]);
+ function remove(key:string){try{localStorage.removeItem(key);notifySaved()}catch{setError('Unable to remove this adventure. Please try again.')}}
+ const lookup=new Map(trips.map(t=>[SAVED_PREFIX+t.kind+':'+t.slug,t]));
+ return <main className={styles.page}><section className={styles.hero}><Link href="/destinations">← Explore destinations</Link><h1>Saved <em>Adventures.</em></h1><p>Keep your favourite trips together and plan your next journey.</p></section><section className={styles.workspace}><p role="status">{keys===null?'Loading your saved adventures…':`${keys.length} saved ${keys.length===1?'adventure':'adventures'}`}</p><p>Saved on this browser only. No account required.</p>{error&&<p role="alert">{error}</p>}{keys?.length===0&&!error&&<div className={styles.empty}><Bookmark size={38}/><h2>Your next adventure awaits</h2><p>Use the Save button on any adventure page to add it here.</p><Link className={styles.primary} href="/destinations">Explore destinations <ArrowUpRight size={16}/></Link></div>}<div className={styles.grid}>{keys?.map(key=>{const t=lookup.get(key);return <article key={key} className={styles.card}>{t&&<img src={t.image} alt="" loading="lazy" decoding="async"/>}<div className={styles.body}><small>{t?.region??'Unavailable adventure'}</small><h2>{t?.title??'This saved adventure is no longer in the published catalogue.'}</h2>{t&&<div className={styles.actions}><Link href={'/destinations/'+t.kind+'/'+t.slug}>View adventure <ArrowUpRight size={16}/></Link><Link className={styles.primary} href={`/journeys/custom?trip=${encodeURIComponent(t.title)}&kind=${encodeURIComponent(t.kind)}&intent=quote`}>Request a quote</Link></div>}<button type="button" onClick={()=>remove(key)} aria-label={t?'Remove '+t.title:'Remove unavailable adventure'}><X size={16}/> Remove</button></div></article>})}</div></section></main>;
+}

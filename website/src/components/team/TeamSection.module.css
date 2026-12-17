@@ -32,7 +32,7 @@
   background-position: left;
   background-color: transparent;
   color: #ffffff;
-  transform: translateY(-2px);
+  
 }
 .cta svg { transition: transform 250ms cubic-bezier(0.4,0,0.2,1); }
 .cta:hover svg { transform: translate(3px, -3px); }

@@ -1,3 +1,6 @@
+import {buildEnquiry} from "../../../lib/trip-enquiry-message";
+import {getPublishedCatalogue} from "../../../lib/cms/adventure-catalog";
+import {validateTrip} from "../../../lib/trip-validation";
 import { isAllowedOrigin } from '../../../lib/request-origin';
 import { renderEnquiryEmail, logoBase64, logoCid } from '../../../lib/enquiry-email';
 import { deliver, unseal, emailOutcome } from '../../../lib/email-provider';
@@ -30,7 +33,25 @@ export async function POST(req: Request) {
     let p;
     try { p = JSON.parse(Buffer.concat(chunks).toString('utf8')); } catch { return fail(400); }
     if (!p || !['contact', 'trip_plan', 'adventure'].includes(p.kind) || !emailOk(p.email) || typeof p.name !== 'string' || !p.name.trim() || p.name.length > 240 || typeof p.message !== 'string' || p.message.trim().length < 5 || p.message.length > 10000 || p.consent !== true) return fail(400);
-    const form = { kind: p.kind as string, name: p.name.trim(), email: p.email.toLowerCase(), message: p.message as string, consent: true };
+    let message=p.message as string;
+    if(p.kind!=="contact"){
+      const t=p.trip;
+      if(!t||typeof t!=="object"||Array.isArray(t))return fail(400);
+      const mode=t.mode;
+      if(p.kind!==(mode==="planner"?"trip_plan":"adventure"))return fail(400);
+      const error=validateTrip(t,mode);if(error)return Response.json({error},{status:400,headers});
+      if(t.email!==p.email||`${t.firstName} ${t.lastName}`!==p.name)return fail(400);
+      if(mode!=="planner"){
+        const kinds:Record<string,string>={Trekking:"trekking",Expeditions:"expeditions",Climbing:"climbing",Tours:"journeys"};
+        let entries;try{entries=await getPublishedCatalogue();}catch{return fail(503);}
+        const matches=entries.filter(({trip})=>trip.kind===kinds[t.activity]&&trip.title.trim().toLowerCase()===t.destination.trim().toLowerCase());
+        if(matches.length!==1)return Response.json({error:"This adventure could not be uniquely verified. Please use Plan a Trip or contact our team."},{status:400,headers});
+        t.destination=matches[0].trip.title;
+      }
+      message=buildEnquiry(t,mode);
+      if(message.length>10000)return fail(400);
+    }else if(p.trip!==undefined)return fail(400);
+    const form = { kind: p.kind as string, name: p.name.trim(), email: p.email.toLowerCase(), message, consent: true };
     const url = process.env.INDUS_SUPABASE_URL, key = process.env.INDUS_SUPABASE_PUBLISHABLE_KEY, token = process.env.INDUS_EMAIL_SERVICE_TOKEN;
     if (!url || !key || !token) return fail(503);
     let claim;

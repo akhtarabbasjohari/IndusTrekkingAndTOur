@@ -2,12 +2,12 @@ import 'server-only';
 import type {Metadata} from 'next';
 import {notFound,permanentRedirect} from 'next/navigation';
 import {getPublishedAdventure,getPublishedCatalogue,getHistoricalAdventurePath} from '@/lib/cms/adventure-catalog';
-import {commercialTrip,commercialPlan,commercialSeoCopy} from '@/lib/cms/commercial-content';
+import {commercialTrip,commercialPlan,commercialSeoCopy,commercialText} from '@/lib/cms/commercial-content';
 import type {AdventureKind} from '@/content/indus-adventures';
-import Header from '@/components/header/Header';
-import SiteFooter from '@/components/footer/SiteFooter';
 import AdventureExperience from './AdventureExperience';
 import PublishedTripFacts from './PublishedTripFacts';
+import CommercialBooking from './CommercialBooking';
+import styles from './AdventureExperience.module.css';
 // INDUS_COMMERCIAL_SEPARATION_V1: independently navigable offerings; destination URLs remain the indexable research pages.
 export async function commercialStaticParams(kind:AdventureKind){const rows=(await getPublishedCatalogue()).filter(e=>e.trip.kind===kind).map(e=>({slug:e.trip.slug}));return rows.length?rows:[{slug:'__indus_unpublished_placeholder__'}];}
 export async function commercialMetadata(kind:AdventureKind,slug:string):Promise<Metadata>{
@@ -22,6 +22,6 @@ export async function CommercialAdventureContent({kind,params}:{kind:AdventureKi
  if(!entry){const target=await getHistoricalAdventurePath(kind,slug);if(target)permanentRedirect(target);notFound();}
  const trip=commercialTrip(entry);
  const plan=commercialPlan(entry.fields);
- const related=(await getPublishedCatalogue()).filter(x=>x.trip.kind===kind&&x.trip.slug!==slug).slice(0,4).map(commercialTrip);
- return <><Header/><AdventureExperience trip={trip} related={related} plan={plan} commercial/><PublishedTripFacts plan={plan}/><SiteFooter/></>;
+ const related=(await getPublishedCatalogue()).filter(x=>x.trip.kind===kind&&x.trip.slug!==slug).slice(0,4).map(e=>{const item=commercialTrip(e);return {...item,subtitle:commercialText(e.fields.commercialSubtitle,300)??(e.trip.subtitle.trim()?e.trip.subtitle:item.subtitle)};});
+ return <><div className={styles.commercialPage}><AdventureExperience trip={trip} related={related} plan={plan} commercial bookingInformation={<CommercialBooking plan={plan} href={`/journeys/custom?trip=${encodeURIComponent(trip.title)}&kind=${encodeURIComponent(trip.kind)}`}/>} tripInformation={<PublishedTripFacts plan={plan} splitBooking itineraryLink={{href:'/destinations/'+trip.kind+'/'+trip.slug+'#itinerary',label:'View '+trip.title+' Itinerary'}}/>}/></div></>;
 }

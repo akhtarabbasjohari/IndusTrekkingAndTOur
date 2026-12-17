@@ -1,10 +1,10 @@
 'use client';
 import { DeferredDiv } from '@/components/performance/DeferredBackground';
 import { useMemo, useState } from 'react';
-import Link from 'next/link';
+import Link from '@/components/performance/NavigationLink';
 import { ArrowUpRight, Search, RotateCcw, BookOpen, MapPin } from 'lucide-react';
 import { journalStories, journalCategories, isPublished, type JournalStory } from '@/content/indus-journal';
-import styles from '@/app/blogs/journal.module.css';
+import styles from '@/app/(public)/blogs/journal.module.css';
 
 function ArticleCard({ story, featured = false }: { story: JournalStory; featured?: boolean }) {
   const live = isPublished(story);

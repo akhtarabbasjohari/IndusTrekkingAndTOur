@@ -1,6 +1,6 @@
 import {cards, str, image, link, type Fields} from "@/lib/indus-home";
 import { DeferredDiv } from '@/components/performance/DeferredBackground';
-import Link from "next/link";
+import Link from '@/components/performance/NavigationLink';
 import { ArrowUpRight, Compass, MapPinned, ShieldCheck, Users } from "lucide-react";
 import styles from "./TeamSection.module.css";
 

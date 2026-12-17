@@ -14,7 +14,7 @@ const words=(s:string)=>[...new Set(s.toLowerCase().match(/[\p{L}\p{N}]+/gu)||[]
 const common=new Set('the and what how for with please about tell can you want would like information help visit travel trip trips indus company'.split(' '));
 const termsFor=(s:string)=>words(s).filter(x=>!common.has(x));
 function facts(k:Knowledge,query:string,detail:boolean):Record<string,unknown>{
- const stages=k.itinerary.map((x,i)=>({label:k.stageLabels?.[i]||(['climbing','expeditions'].includes(k.kind)?'Stage '+(i+1):'Day '+(i+1)),title:x.title,overnight:x.overnight,mode:x.mode,time:x.time,details:x.details}));
+ const stages=k.itinerary.map((x,i)=>({label:k.stageLabels?.[i]||(['climbing','expeditions'].includes(k.kind)?'Stage '+(i+1):'Day '+(i+1)),title:x.title,overnight:x.overnight,mode:x.mode,time:x.time,details:x.details,from:x.from,to:x.to,altitude:x.altitude,distance:x.distance,meals:x.meals,activities:x.activities}));
  const day=query.match(/\bday\s+(\d+)\b/i),last=query.match(/\blast\s+(\d+)\s+days?\b/i),first=query.match(/\bfirst\s+(\d+)\s+days?\b/i),range=query.match(/\bdays?\s+(\d+)\s*(?:-|\u2013|\u2014|to|through)\s*(\d+)\b/i);
  const grouped=['climbing','expeditions'].includes(k.kind);
  const totalDays=grouped?k.days:stages.length;
@@ -23,7 +23,7 @@ function facts(k:Knowledge,query:string,detail:boolean):Record<string,unknown>{
  const limited=!!(day||last||first||range);
  const overlaps=(label:string)=>{if(!/^days?\b/i.test(label)||start===undefined||end===undefined)return false;const values=(label.match(/\d+/g)||[]).map(Number);return values.length>0&&values.length<=2&&Math.min(...values)<=end&&Math.max(...values)>=start;};
  const itinerary=!detail?[]:!limited?stages:grouped?stages.filter(s=>overlaps(s.label)):start!==undefined&&end!==undefined&&start>0?stages.slice(start-1,end):[];
- return {title:k.title,kind:k.kind,days:k.days||null,duration:k.duration||null,durationSource:k.durationSource,level:k.level,region:k.region,season:k.season,altitude:k.altitude,profileFacts:k.profile?.facts,routeFacts:k.guide?.facts,terrain:k.profile?.terrain,description:k.description,highlights:k.highlights,price:k.price||null,currency:k.currency||null,included:k.included||[],excluded:k.excluded||[],departures:k.departures,hotelVerified:k.hotelVerified,fitness:k.fitness,groupSize:k.groupSize,preparation:k.preparation,itinerary,itineraryCoverage:detail?{supplied:itinerary.length,totalStages:stages.length,grouped,requestedDay:day?Number(day[1]):undefined,requestedRange:limited&&start!==undefined&&end!==undefined?[start,end]:undefined,dayMappingUnavailable:limited&&grouped&&!itinerary.length}:undefined};
+ return {title:k.title,kind:k.kind,days:k.days||null,duration:k.duration||null,durationSource:k.durationSource,itineraryPublished:k.itineraryPublished,level:k.level,region:k.region,season:k.season,altitude:k.altitude,profileFacts:k.profile?.facts,routeFacts:k.guide?.facts,terrain:k.profile?.terrain,description:k.description,highlights:k.highlights,price:k.price||null,currency:k.currency||null,included:k.included||[],excluded:k.excluded||[],departures:k.departures,hotelVerified:k.hotelVerified,fitness:k.fitness,groupSize:k.groupSize,preparation:k.preparation,itinerary,itineraryCoverage:detail?{supplied:itinerary.length,totalStages:stages.length,grouped,requestedDay:day?Number(day[1]):undefined,requestedRange:limited&&start!==undefined&&end!==undefined?[start,end]:undefined,dayMappingUnavailable:limited&&grouped&&!itinerary.length}:undefined};
 }
 // One service for all read-only tool lookups. The original CMS publishing service is authoritative.
 export function createKnowledgeService(settings:Settings,originalQuestion:string){
@@ -80,7 +80,7 @@ export function createKnowledgeService(settings:Settings,originalQuestion:string
     if(!listing&&!itinerary&&!exactDetails)candidates.splice(12);
     records=candidates.map(k=>{
      const detail=requestedItinerary;
-     const data:Record<string,unknown>=listing?{title:k.title,kind:k.kind,region:k.region,days:k.days||null,duration:k.duration||null,durationSource:k.durationSource,level:k.level}:facts(k,query,detail);
+     const data:Record<string,unknown>=listing?{title:k.title,kind:k.kind,region:k.region,days:k.days||null,duration:k.duration||null,durationSource:k.durationSource,itineraryPublished:k.itineraryPublished,level:k.level}:facts(k,query,detail);
      if(!detail&&!listing){
       const stages=k.itinerary.map((d,i)=>({label:k.stageLabels?.[i]||('Day/stage '+(i+1)),title:d.title,overnight:d.overnight,details:d.details.slice(0,220),score:relevance(query,d.title,d.overnight||'',d.details||'')})).filter(d=>d.score>=5).sort((a,b)=>b.score-a.score).slice(0,3);
       if(stages.length)data.relevantStages=stages.map(({score,...stage})=>stage);

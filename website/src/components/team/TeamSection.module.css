@@ -114,3 +114,7 @@
  .section .inner > .content { align-self:start; min-width:0; }
 }
 
+
+
+/* INDUS ACCESSIBLE LABELS V1 */
+.section .eyebrow { color: #85601f !important; }

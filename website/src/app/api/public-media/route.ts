@@ -21,12 +21,16 @@ async function readPublished(path: string, url: string, key: string): Promise<Ar
 const variants = new Map<string, ArrayBuffer>();
 const transforms = new Map<string, Promise<ArrayBuffer>>();
 async function variant(source: ArrayBuffer, width: number): Promise<ArrayBuffer> {
-  const budget=width<=480?35000:width<=800?60000:120000;
+  const budget=width<=320?18000:width<=480?26000:width<=800?50000:120000;
   const id=createHash('sha256').update(new Uint8Array(source)).digest('hex')+':'+width;
   const hit=variants.get(id);if(hit)return hit;
   const active=transforms.get(id);if(active)return active;
   // Cap concurrent work to avoid an unbounded transformation queue.
-  if(transforms.size>=8)return source;
+  while(transforms.size>=8){
+      await Promise.race(Array.from(transforms.values()).map(p=>p.catch(()=>undefined)));
+      const cached=variants.get(id);if(cached)return cached;
+      const pending=transforms.get(id);if(pending)return pending;
+    }
   const work=(async()=>{
     const sharp=(await import('sharp')).default;
     const input=Buffer.from(source);
@@ -39,7 +43,7 @@ async function variant(source: ArrayBuffer, width: number): Promise<ArrayBuffer>
       if(!best||output.length<best.length)best=output;
       if(output.length<=budget)break;
     }
-    if(!best||best.length>=source.byteLength)return source;
+    if(!best||((metadata.width||0)<=width&&best.length>=source.byteLength))return source;
     const result=new Uint8Array(best).buffer;
     while(variants.size>=64){const first=variants.keys().next().value;if(first===undefined)break;variants.delete(first);}
     variants.set(id,result);return result;

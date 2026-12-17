@@ -38,8 +38,8 @@ export function itineraryContent(e:CatalogEntry){
  return {days,labels,ready,intro,route,elevation,sources:[...new Map(sources.map(s=>[s.url,s])).values()],duration:cmsDays?plan?.duration:schedule?`${schedule.days} days (published example)`:research?'Route-dependent':e.trip.kind==='climbing'||e.trip.kind==='expeditions'?undefined:`${days.length} days (planning example)`,cms:!!cmsDays,stageOnly:!!research&&!cmsDays};
 }
 export type AdventureItinerary=NonNullable<ReturnType<typeof itineraryContent>>;
-export function adventureItineraryMetadata(e:CatalogEntry){
- const {trip}=e;const data=itineraryContent(e);
+export function adventureItineraryMetadata(e:CatalogEntry,data=itineraryContent(e)){
+ const {trip}=e;
  const mapping=e.legacy&&(!e.fields.title||e.fields.title===originalAdventureTitles.get(e.key))?adventureKeywords[e.key]:undefined;
  if(mapping){
   const title=`${mapping.name}${data?.ready?' Itinerary & Guide':' – Pakistan'}`;

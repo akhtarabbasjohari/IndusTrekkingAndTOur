@@ -1,0 +1,12 @@
+'use strict';
+const assert=require('node:assert/strict');
+const {auditRecords}=require('./indus-content-quality.cjs');
+const day='Day 1: Arrival\nDrive\n2 hours\nHotel\nArrive safely.';
+const next='Day 2: Trek\nWalk\n4 hours\nCamp\nFollow route.';
+const a={'/trekking/a':{itinerary:day+'\n'+next,duration:'2 days',commercialDuration:'3 days'},'/trekking/b':{itinerary:day+'\n\n'+next},'/trekking/c':{visible:false,itinerary:123}};
+const before=JSON.stringify(a);const f=auditRecords(a);
+assert.equal(JSON.stringify(a),before);assert.deepEqual(f.map(x=>x.code),['MERGED_DAY_RISK','DURATION_REVIEW']);
+assert.equal(f.every(x=>x.key==='/trekking/a'),true);
+assert.equal(auditRecords({'/trekking/a':{itinerary:[{title:'A'}]}})[0].code,'INCOMPLETE_STAGE');
+assert.equal(auditRecords({'/trekking/a':{urlSlug:'same'},'/trekking/b':{urlSlug:'same'}})[0].code,'DUPLICATE_PATH');
+assert.throws(()=>auditRecords([]));console.log('PASS: read-only diagnostics, record isolation, hidden records, legacy stages and duplicate paths');

@@ -12,3 +12,7 @@
 
 /* INDUS_TWO_CTA_CENTER_FIX */
 .bottom > .cta:only-child { margin-inline: auto !important; align-self: center !important; }
+
+
+/* INDUS ACCESSIBLE LABELS V1 */
+.section .eyebrow { color: #85601f !important; }

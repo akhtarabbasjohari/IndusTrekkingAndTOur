@@ -744,3 +744,8 @@ html[data-indus-background-tab] *,html[data-indus-background-tab] *::before,html
   --indus-primary-button-gradient: linear-gradient(to right,#087b78 50%,#14a797 50%);
   --indus-primary-button-duration: 420ms;
 }
+
+/* INDUS ACCESSIBLE LABELS V1 */
+.indus-results .indus-resultsEyebrow {
+  color: #85601f !important;
+}

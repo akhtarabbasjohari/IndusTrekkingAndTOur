@@ -22,7 +22,7 @@ async function snapshot():Promise<Row[]>{
 }
 
 export type SitemapEntry={path:string;loc:string;title:string;lastmod?:string};
-export async function getSitemapEntries(origin:URL):Promise<SitemapEntry[]> {
+export async function getSitemapSnapshot(origin:URL) {
  await connection();
  const rows=await snapshot();const records=new Map(rows.map(r=>[r.content_key,r]));
  const fields=(kind:string)=>Object.fromEntries(rows.filter(r=>r.kind===kind).map(r=>[r.content_key,r.payload]));
@@ -39,5 +39,8 @@ export async function getSitemapEntries(origin:URL):Promise<SitemapEntry[]> {
  const title=tripTitles.get(path)??storyTitles.get(path)??(path==='/'?'Home':path.split('/').pop()!.split('-').map(x=>x.charAt(0).toUpperCase()+x.slice(1)).join(' '));
  entries.push({path,loc:new URL(path,origin).href,title,lastmod});}
 
- return entries;
+ return {entries,adventures:trips,crawlingAllowed:records.get('seo/page/')?.payload.allowSiteCrawling===true};
 }
+
+// Preserve the existing sitemap/llms.txt contract.
+export async function getSitemapEntries(origin:URL):Promise<SitemapEntry[]> {return (await getSitemapSnapshot(origin)).entries;}

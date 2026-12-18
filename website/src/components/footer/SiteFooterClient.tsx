@@ -4,7 +4,7 @@ import {adventureOfferingLink} from '@/lib/cms/destination-path';
 import { useState, type FormEvent } from "react";
 import { responsiveImageProps } from "@/lib/indus-responsive-images";
 import Link from '@/components/performance/NavigationLink';
-import { ArrowUpRight, ChevronUp, Mail, MapPin, Phone, ShieldCheck, ExternalLink } from "lucide-react";
+import { ArrowUpRight, ChevronUp, Mail, MapPin, Phone, ExternalLink } from "lucide-react";
 import {mergeOrdered,type SocialPlatform,type SocialProfiles} from "@/lib/cms/public-contract";
 import originalConfig from "./footer.config.json";
 import styles from "./SiteFooter.module.css";
@@ -140,7 +140,7 @@ const originalColumns = [
 /* INDUS_FOOTER_LEGAL_LINKS_V1 */
 const quickLinks = [
   {label:"Home",href:"/",ready:true},
-  {label:"Company Registration",href:"/#trust-section-title",ready:true},
+  {label:"About Us",href:"/about-us",ready:true},
   {label:"Explore Adventures",href:"/#explore-adventure-types",ready:true},
   {label:"Adventure Finder",href:"/#indus-adventure-results",ready:true},
   {label:"Meet Our Team",href:"/#meet-our-team",ready:true},
@@ -195,6 +195,7 @@ export default function SiteFooter({overrides={},settings={},profiles={},socialV
           <p className={styles.formNote} role="status">{notice || <>By subscribing, you agree to receive travel updates by email. <Link href="/privacy-policy">Privacy Policy</Link>. Unsubscribe anytime.</>}</p>
         </form>
       </div>
+
       <div className={styles.mainGrid}>
         <div className={styles.brandCol}>
           <Link prefetch={false} className={styles.brand} href="/">{config.logo ? <img src={config.logo} {...responsiveImageProps(config.logo, "62px")} loading="lazy" decoding="async" width="62" height="62" alt={config.companyName+" logo"}/> : null}<strong>{config.companyName==="Indus Trekking & Tour"?<>INDUS TREKKING <span>& TOUR</span></>:config.companyName}</strong></Link>
@@ -210,7 +211,7 @@ export default function SiteFooter({overrides={},settings={},profiles={},socialV
         </div>
         <div className={styles.columns}>{columns.map(ensureGuestReviewLink).map(group=><nav data-mobile-open={!!mobileOpen[group.heading]} className={styles.column} key={group.heading} aria-label={group.heading}><h3>{group.heading}</h3><button type="button" className={styles.mobileToggle} aria-expanded={!!mobileOpen[group.heading]} onClick={()=>setMobileOpen(old=>({...old,[group.heading]:!old[group.heading]}))}>{group.heading}<span aria-hidden="true">{mobileOpen[group.heading]?"−":"+"}</span></button><span className={styles.line} aria-hidden="true"/>{group.links.map(x=><SafeLink key={x.href} {...x}/>)}{group.heading === "Company & Help" ? <><SafeLink label="Privacy Policy" href="/privacy-policy" ready={true}/><SafeLink label="Terms & Conditions" href="/terms-and-conditions" ready={true}/></> : null}</nav>)}</div>
       </div>
-      <div className={styles.trust}><ShieldCheck size={19} aria-hidden="true"/><div><strong>Travel with confidence</strong><span>Learn about our company registration and available documentation.</span></div><Link prefetch={false} href="/#trust-section-title">Company Registration <ArrowUpRight size={15}/></Link></div>
+
       <div className={styles.bottom}><small>© {2026} {config.companyName}. All rights reserved.</small><nav aria-label="Footer quick links">{quickLinks.map(l=><SafeLink key={l.href} {...l}/>)}</nav><button type="button" className={styles.backTop} onClick={()=>window.scrollTo({top:0,behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})} aria-label="Back to top"><ChevronUp size={18}/> Top</button></div>
     </div>
   </footer>;

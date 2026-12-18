@@ -20,6 +20,6 @@ export function siteReply(value:string):GuideMessage {
   }
   if(/visa|permit|insurance|packing|weather|altitude|safety/.test(q))return {role:'assistant',text:'Our Travel Essentials page covers preparation, permits, altitude and practical travel considerations. Requirements vary by nationality and route; please confirm the latest details with our team.'};
   if(/price|cost|book|availability|departure|refund|deposit|payment/.test(q))return {role:'assistant',text:'Prices, availability, deposits and booking arrangements are not confirmed here. Use Plan Your Trip or contact our team to request a written proposal.'};
-  return {role:'assistant',text:'I can search the adventures described on this website. Try â€œK2 Base Campâ€, â€œHunzaâ€, â€œFairy Meadowsâ€, â€œclimbingâ€, â€œexpeditionsâ€ or â€œvisaâ€. For anything else, our team can help through the Contact page.'};
+  return {role:'assistant',text:'I can search the adventures described on this website. Try “K2 Base Camp”, “Hunza”, “Fairy Meadows”, “climbing”, “expeditions” or “visa”. For anything else, our team can help through the Contact page.'};
 }
 

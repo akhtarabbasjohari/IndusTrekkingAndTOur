@@ -22,7 +22,7 @@ async function snapshot():Promise<Row[]>{
 }
 
 export type SitemapEntry={path:string;loc:string;title:string;lastmod?:string};
-export async function getSitemapSnapshot(origin:URL) {
+export async function getSitemapSnapshot(origin:URL, publicNavigation=false) {
  await connection();
  const rows=await snapshot();const records=new Map(rows.map(r=>[r.content_key,r]));
  const fields=(kind:string)=>Object.fromEntries(rows.filter(r=>r.kind===kind).map(r=>[r.content_key,r.payload]));
@@ -30,11 +30,12 @@ export async function getSitemapSnapshot(origin:URL) {
  const paths=new Map<string,Row|undefined>(staticSitemapPaths.map(p=>[p,undefined]));
  const allFields=Object.fromEntries(rows.map(r=>[r.content_key,r.payload]));
  const destinationPolicies=new Map(trips.map(e=>{const policy=destinationSeoPolicy(e,allFields,origin);return [policy.path,policy] as const;}));
- for(const e of trips){const policy=destinationSeoPolicy(e,allFields,origin);if(policy.sitemap)paths.set(policy.path,records.get(e.key));}
+ for(const e of trips){const policy=destinationSeoPolicy(e,allFields,origin);if(policy.sitemap||(publicNavigation&&policy.fields.visible!==false))paths.set(policy.path,records.get(e.key));if(publicNavigation&&e.fields.visible!==false)paths.set(`/${e.trip.kind}/${e.trip.slug}`,records.get(e.key));}
  for(const story of stories)paths.set('/blogs/'+story.slug,records.get('journal/'+story.slug)??rows.find(r=>r.kind==='article'&&r.payload.slug===story.slug));
  const tripTitles=new Map(trips.map(e=>[destinationSeoPolicy(e,allFields,origin).path,e.trip.title]));
+ if(publicNavigation)for(const e of trips)tripTitles.set(`/${e.trip.kind}/${e.trip.slug}`,e.trip.title);
  const storyTitles=new Map(stories.map(s=>['/blogs/'+s.slug,s.title]));
- const entries:SitemapEntry[]=[];for(const [path,source] of paths){const key='seo/page/'+path.slice(1);const relevant=[records.get(key),records.get(path),source].filter((r):r is Row=>!!r);if(!destinationPolicies.has(path)&&!relevant.every(({payload:p})=>p.index!==false&&p.visible!==false&&p.sitemap!==false&&chosenCanonical(p,path,origin)===path))continue;
+ const entries:SitemapEntry[]=[];for(const [path,source] of paths){const key='seo/page/'+path.slice(1);const relevant=[records.get(key),records.get(path),source].filter((r):r is Row=>!!r);if(publicNavigation&&relevant.some(({payload:p})=>p.visible===false))continue;if(!publicNavigation&&!destinationPolicies.has(path)&&!relevant.every(({payload:p})=>p.index!==false&&p.visible!==false&&p.sitemap!==false&&chosenCanonical(p,path,origin)===path))continue;
  const stamp=source?.published_at;const lastmod=stamp&&Number.isFinite(Date.parse(stamp))&&Date.parse(stamp)<=Date.now()?new Date(stamp).toISOString():undefined;
  const title=tripTitles.get(path)??storyTitles.get(path)??(path==='/'?'Home':path.split('/').pop()!.split('-').map(x=>x.charAt(0).toUpperCase()+x.slice(1)).join(' '));
  entries.push({path,loc:new URL(path,origin).href,title,lastmod});}
@@ -44,3 +45,8 @@ export async function getSitemapSnapshot(origin:URL) {
 
 // Preserve the existing sitemap/llms.txt contract.
 export async function getSitemapEntries(origin:URL):Promise<SitemapEntry[]> {return (await getSitemapSnapshot(origin)).entries;}
+
+
+export async function getPublicSitemapEntries(origin:URL):Promise<SitemapEntry[]> {
+ return (await getSitemapSnapshot(origin,true)).entries;
+}

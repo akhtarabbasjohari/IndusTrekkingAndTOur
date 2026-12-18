@@ -1,0 +1,83 @@
+/* About Us only: shared alignment, editorial hierarchy and responsive layout. */
+.page{--ink:#0d2935;--muted:#52666c;--teal:#08776e;--line:#dce7e3;color:var(--ink);background:#fff}
+.wrap{box-sizing:border-box;width:100%;max-width:1240px;margin-inline:auto;padding:32px 32px 64px;display:grid;grid-template-columns:minmax(0,1fr);gap:24px}
+.wrap>*{min-width:0;width:100%;box-sizing:border-box;margin:0!important}
+.crumb{font-size:13px;color:var(--muted)}
+.page h1{font-size:clamp(32px,4vw,48px);font-weight:800;letter-spacing:-.035em;line-height:1.12;margin:8px 0 16px}
+.page h2{font-size:clamp(24px,2.6vw,32px);font-weight:750;letter-spacing:-.025em;line-height:1.25;margin:8px 0 20px}
+.page h3{font-size:17px;font-weight:700;line-height:1.4;margin:0 0 6px}
+.page p{line-height:1.7;white-space:pre-line;overflow-wrap:anywhere}
+.eyebrow{font-size:12px;font-weight:750;letter-spacing:.12em;color:var(--teal);margin:0}
+.lead{font-size:19px;color:var(--teal);font-weight:600}
+.intro>p:not(.eyebrow):not(.lead),.row p{color:var(--muted);font-size:15px}
+.wrap>.intro,.wrap>section{padding:32px;border:1px solid var(--line);border-radius:16px;background:white}
+.wrap>section.tint{background:#f1f7f5}
+.facts{border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-top:24px}
+.facts h2{display:flex;align-items:center;gap:12px;background:#eef5f3;padding:18px 22px;margin:0;font-size:20px}
+.facts h2 svg{color:var(--teal);flex:none}
+.facts dl{margin:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.facts dl>div{display:grid;gap:5px;padding:16px 22px;border-top:1px solid var(--line);min-width:0}
+.facts dl>div:nth-child(odd){border-right:1px solid var(--line)}
+.facts dt{color:var(--muted);font-size:13px}.facts dd{margin:0;font-size:15px;font-weight:650;overflow-wrap:anywhere}
+.row{display:flex;align-items:flex-start;gap:16px;padding:20px 0;border-bottom:1px solid var(--line);min-width:0}
+.row>svg{flex:none;color:var(--teal);box-sizing:content-box;padding:10px;background:#e4f1ed;border-radius:10px}
+.row>div{min-width:0;flex:1}.row p{margin:0}.row:last-child{border-bottom:0}
+.resource{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 12px;border-bottom:1px solid var(--line);color:var(--ink);font-weight:600;text-decoration:none;transition:color .18s,background-color .18s;border-radius:6px}
+.resource:hover{color:var(--teal);background:#eaf4f1}.crumb a:hover{color:var(--teal)}
+.resource:focus-visible,.cta:focus-visible,.crumb a:focus-visible{outline:2px solid var(--teal);outline-offset:4px}
+.cta{display:inline-flex;align-items:center;gap:8px;background:var(--teal);color:white;padding:12px 20px;border-radius:8px;margin-top:20px;text-decoration:none;font-weight:650;transition:background-color .18s}.cta:hover{background:#075d56;color:white}
+/* Scope the shared commitment component to this page; footer stays untouched. */
+.wrap>section[aria-label="The Indus Commitment"]{background:#0d2935;color:#fff;border-color:#0d2935}
+.wrap>section[aria-label="The Indus Commitment"]>div{max-width:none;padding:0}
+.wrap>section[aria-label="The Indus Commitment"] header p{color:#bcd4d4}
+.wrap>section[aria-label="The Indus Commitment"] header p:first-child{color:#80c8b8}
+.wrap>section[aria-label="The Indus Commitment"] article{background:#153b42;border-color:#36565c;padding:20px 14px;color:white}
+.wrap>section[aria-label="The Indus Commitment"] article p{color:#c5dadd}
+.wrap>section[aria-label="The Indus Commitment"] article svg{color:#80c8b8}
+@media(min-width:900px){.wrap{grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch}.wrap>.crumb,.wrap>.intro,.wrap>section[aria-label="The Indus Commitment"]{grid-column:1/-1}.wrap>.intro{display:grid;grid-template-columns:1fr 1fr;column-gap:32px;align-content:start;align-items:start}.intro>p,.intro>h1{grid-column:1}.intro>.facts{grid-column:2;grid-row:1/span 4;margin-top:0}.facts dl{grid-template-columns:1fr}.facts dl>div:nth-child(odd){border-right:0}.wrap>section:last-child:nth-child(even){grid-column:1/-1}}
+@media(max-width:600px){.wrap{padding:20px 16px 36px;gap:16px}.wrap>.intro,.wrap>section{padding:22px 18px;border-radius:12px}.facts dl{grid-template-columns:1fr}.facts dl>div:nth-child(odd){border-right:0}.facts dl>div{padding:12px 16px}.row{gap:12px}.row>svg{padding:7px;width:22px;height:22px}}
+@media(prefers-reduced-motion:reduce){.resource,.cta{transition:none}}
+
+/* About contact button consistency */
+.page a.cta,
+.page a.cta:visited {
+    background-image: var(--indus-primary-button-gradient);
+    background-size: 200% 100%;
+    background-position: right;
+    color: #fff !important;
+    text-decoration: none;
+    transition: background-position var(--indus-primary-button-duration) ease;
+}
+
+.page a.cta:hover,
+.page a.cta:focus-visible,
+.page a.cta:active {
+    background-image: var(--indus-primary-button-gradient);
+    background-size: 200% 100%;
+    background-position: left;
+    color: #fff !important;
+    text-decoration: none;
+}
+
+.page a.cta svg {
+    color: inherit;
+    stroke: currentColor;
+    transition: transform var(--indus-primary-button-duration) ease;
+}
+
+.page a.cta:hover svg,
+.page a.cta:focus-visible svg {
+    transform: translate(2px, -2px);
+}
+
+.page a.cta:focus-visible {
+    outline: 2px solid #087b78;
+    outline-offset: 4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .page a.cta,
+    .page a.cta svg {
+        transition: none;
+    }
+}

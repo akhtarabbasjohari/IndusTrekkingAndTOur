@@ -223,3 +223,105 @@
 
 /* INDUS ACCESSIBLE LABELS V1 */
 .section .eyebrow { color: #85601f !important; }
+
+/* INDUS_ADVENTURE_BENTO_START */
+
+/* Desktop: premium asymmetric adventure grid */
+@media (min-width: 768px) {
+
+  .section .grid:has(> [data-adventure-type="trekking"]):has(> [data-adventure-type="expeditions"]):has(> [data-adventure-type="climbing"]):has(> [data-adventure-type="tours"]):has(> :nth-child(4):last-child) {
+    display: grid;
+    grid-template-columns:
+      minmax(0, 1.2fr)
+      minmax(0, 1fr)
+      minmax(0, 1fr);
+
+    grid-template-areas:
+      "trekking expeditions climbing"
+      "trekking tours tours";
+
+    grid-template-rows:
+      minmax(0, 1.08fr)
+      minmax(0, 0.92fr);
+
+    height: clamp(460px, 40vw, 560px);
+    gap: var(--indus-card-gap);
+    align-items: stretch;
+    width: 100%;
+    margin-inline: 0;
+  }
+
+  .section .grid:has(> :nth-child(4):last-child)
+  > .card {
+    min-width: 0;
+    min-height: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    border-radius: 17px;
+  }
+
+  .section .grid:has(> :nth-child(4):last-child)
+  > [data-adventure-type="trekking"] {
+    grid-area: trekking;
+  }
+
+  .section .grid:has(> :nth-child(4):last-child)
+  > [data-adventure-type="expeditions"] {
+    grid-area: expeditions;
+  }
+
+  .section .grid:has(> :nth-child(4):last-child)
+  > [data-adventure-type="climbing"] {
+    grid-area: climbing;
+  }
+
+  .section .grid:has(> :nth-child(4):last-child)
+  > [data-adventure-type="tours"] {
+    grid-area: tours;
+  }
+
+  .section .card .image {
+    object-fit: cover;
+    object-position: center;
+  }
+
+  .section .card .cardBottom {
+    inset: auto 22px 22px;
+    gap: 7px;
+  }
+
+  .section .card .cardTitle {
+    font-size: clamp(23px, 2.1vw, 32px);
+    line-height: 1.15;
+    overflow-wrap: anywhere;
+  }
+
+  .section .card .description {
+    min-height: 0;
+    line-height: 1.5;
+  }
+
+  .section .card .action {
+    margin-top: 5px;
+  }
+}
+
+/* Tablet: balanced cards with readable content */
+@media (min-width: 768px) and (max-width: 1023px) {
+
+  .section .grid:has(> [data-adventure-type="trekking"]):has(> [data-adventure-type="expeditions"]):has(> [data-adventure-type="climbing"]):has(> [data-adventure-type="tours"]):has(> :nth-child(4):last-child) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-areas:
+      "trekking expeditions"
+      "climbing tours";
+    grid-template-rows: repeat(2, 280px);
+    height: auto;
+  }
+
+  .section .card .cardBottom {
+    inset: auto 16px 16px;
+  }
+}
+
+/* INDUS_ADVENTURE_BENTO_END */

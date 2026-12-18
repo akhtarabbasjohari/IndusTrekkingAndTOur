@@ -31,7 +31,24 @@ export default async function Home() {
       
       <JsonLd data={schema}/>
       <main id="main-content" className="block w-full min-w-0 m-0 p-0 text-left overflow-x-clip indus-home-sections">
-        <Hero catalog={catalogue.map(cardEntry)} content={hero} sectionOrder={order(all['homepage/layout'],sections)} results={sections.AdventureResults} slots={{ TrustSection: <TrustSection content={sections.TrustSection}/>, AdventureTypes: <AdventureTypes content={sections.AdventureTypes}/>, TeamSection: <TeamSection content={sections.TeamSection}/>, GallerySection: <GallerySection content={sections.GallerySection}/>, TravelerExperiences: <TravelerExperiences content={sections.TravelerExperiences}/>, TravelGuides: <TravelGuides content={sections.TravelGuides}/>, GuestReviews: <GuestReviews showActions reviews={reviews.map(([key,r])=>({id:key,name:str(r.title),description:str(r.description),country:str(r.country),image:publishedGuestReviewImage(r.image),rating:Math.max(0,Math.min(5,Math.floor(Number(r.rating)||0)))}))}/> }} />
+        <Hero catalog={catalogue.map(cardEntry)} content={hero} sectionOrder={order(all['homepage/layout'],sections).slice().sort((a,b)=>{
+          const sequence = [
+            "Hero",
+            "TrustSection",
+            "AdventureTypes",
+            "AdventureResults",
+            "TravelerExperiences",
+            "TravelGuides",
+            "TeamSection",
+            "GallerySection",
+            "GuestReviews"
+          ];
+          const rank = (key:string) => {
+            const index = sequence.indexOf(key);
+            return index < 0 ? sequence.length : index;
+          };
+          return rank(a) - rank(b);
+        })} results={sections.AdventureResults} slots={{ TrustSection: <TrustSection content={sections.TrustSection}/>, AdventureTypes: <AdventureTypes content={sections.AdventureTypes}/>, TeamSection: <TeamSection content={sections.TeamSection}/>, GallerySection: <GallerySection content={sections.GallerySection}/>, TravelerExperiences: <TravelerExperiences content={sections.TravelerExperiences}/>, TravelGuides: <TravelGuides content={sections.TravelGuides}/>, GuestReviews: <GuestReviews showActions reviews={reviews.map(([key,r])=>({id:key,name:str(r.title),description:str(r.description),country:str(r.country),image:publishedGuestReviewImage(r.image),rating:Math.max(0,Math.min(5,Math.floor(Number(r.rating)||0)))}))}/> }} />
 </main>
       
     </>

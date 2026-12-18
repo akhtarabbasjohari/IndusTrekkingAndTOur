@@ -30,7 +30,7 @@ export async function getSitemapSnapshot(origin:URL, publicNavigation=false) {
  const paths=new Map<string,Row|undefined>(staticSitemapPaths.map(p=>[p,undefined]));
  const allFields=Object.fromEntries(rows.map(r=>[r.content_key,r.payload]));
  const destinationPolicies=new Map(trips.map(e=>{const policy=destinationSeoPolicy(e,allFields,origin);return [policy.path,policy] as const;}));
- for(const e of trips){const policy=destinationSeoPolicy(e,allFields,origin);if(policy.sitemap||(publicNavigation&&policy.fields.visible!==false))paths.set(policy.path,records.get(e.key));if(publicNavigation&&e.fields.visible!==false)paths.set(`/${e.trip.kind}/${e.trip.slug}`,records.get(e.key));}
+ for(const e of trips){const policy=destinationSeoPolicy(e,allFields,origin);if(policy.sitemap||(publicNavigation&&(policy.fields as PublishedFields).visible!==false))paths.set(policy.path,records.get(e.key));if(publicNavigation&&e.fields.visible!==false)paths.set(`/${e.trip.kind}/${e.trip.slug}`,records.get(e.key));}
  for(const story of stories)paths.set('/blogs/'+story.slug,records.get('journal/'+story.slug)??rows.find(r=>r.kind==='article'&&r.payload.slug===story.slug));
  const tripTitles=new Map(trips.map(e=>[destinationSeoPolicy(e,allFields,origin).path,e.trip.title]));
  if(publicNavigation)for(const e of trips)tripTitles.set(`/${e.trip.kind}/${e.trip.slug}`,e.trip.title);

@@ -8,6 +8,7 @@ import VoiceSearchButton from '@/components/mobile/VoiceSearchButton';
 
 import { CardGrid } from "@/components/cards/AdventureCard";
 import AdventureResultCard from "../adventure-results/AdventureResultCard";
+import ctaStyles from "../team/TeamSection.module.css";
 import { Fragment, useEffect, useId, useMemo, useRef, useState } from "react";
 import Link from '@/components/performance/NavigationLink';
 import { responsiveImageProps } from "@/lib/indus-responsive-images";
@@ -43,6 +44,17 @@ const experienceChoices: Choice[] = [
   { value: "expeditions", label: "Mountaineering Expeditions", detail: "High-altitude summit objectives" },
   { value: "climbing", label: "Rock Climbing", detail: "Technical rock and alpine objectives" },
 ];
+
+// INDUS_FEATURED_TABS_V1
+const homeAdventureTabs = [
+  {value:"all",label:"All Adventures",href:"/#indus-adventure-results"},
+  {value:"trekking",label:"Trekking",href:"/trekking"},
+  {value:"expeditions",label:"Expeditions",href:"/expeditions"},
+  {value:"climbing",label:"Climbing",href:"/climbing"},
+  {value:"tours",label:"Tours",href:"/journeys"},
+] as const;
+
+type HomeAdventureTab = typeof homeAdventureTabs[number]["value"];
 const durationChoices: Choice[] = [
   { value: "all", label: "Any duration" },
   { value: "short", label: "Up to 7 days" },
@@ -117,6 +129,7 @@ export default function Hero({ slots, content, sectionOrder, results, catalog }:
   const [mobileQuery,setMobileQuery]=useState("");
   useEffect(()=>{const mq=window.matchMedia("(max-width:767px)");const reset=()=>{if(!mq.matches)setMobileQuery("")};mq.addEventListener("change",reset);return()=>mq.removeEventListener("change",reset)},[]);
   const [applied, setApplied] = useState<Filters>(defaults);
+  const [homeCategory,setHomeCategory] = useState<HomeAdventureTab>("all");
   const [open, setOpen] = useState<FilterKey | null>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const resultsRef = useRef<HTMLElement>(null);
@@ -134,7 +147,7 @@ export default function Hero({ slots, content, sectionOrder, results, catalog }:
    const difficulty=(o.level??c.level).toLowerCase();const inferred=/technical|expert|advanced|strenuous/.test(difficulty)?['expert']:/challenging|experienced/.test(difficulty)?['trekker']:/moderate|active/.test(difficulty)?['active']:/beginner|easy/.test(difficulty)?['beginner']:[];
    const levels=o.level?inferred:original?.levels??inferred;
    const item:Adventure={title:o.title??original?.title??c.title,description:o.description??original?.description??c.description,type:original?.type??(experienceChoices.find(x=>x.value===experience)?.label??'Adventure'),href:adventureOfferingLink(c.href),length:c.durationText??original?.length??'Confirm duration',level:o.level??original?.level??c.level,region:o.region??original?.region??c.region,experiences:[experience],durations,levels,image:o.image??(!original?c.image:undefined)};
-   return {item,featured:c.featured||!!original,rank:original?curated.indexOf(original):curated.length};});return list.sort((a,b)=>a.rank-b.rank);},[catalog,curated]);
+   return {item,cmsFeatured:c.featured,featured:c.featured||!!original,rank:original?curated.indexOf(original):curated.length};});return list.sort((a,b)=>a.rank-b.rank);},[catalog,curated]);
   const matches = useMemo(() => adventures.filter(({item,featured}) =>
     (featured||!!mobileQuery.trim()||applied.experience!=="all"||applied.duration!=="all"||applied.level!=="all") &&
     (!mobileQuery.trim() || mobileQuery.toLowerCase().trim().split(/\s+/).every(word=>`${item.title} ${item.region} ${item.description} ${item.type}`.toLowerCase().includes(word))) &&
@@ -149,7 +162,70 @@ export default function Hero({ slots, content, sectionOrder, results, catalog }:
     window.requestAnimationFrame(() => resultsRef.current?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" }));
   }
   const hasFilters = !!mobileQuery.trim() || applied.experience !== "all" || applied.duration !== "all" || applied.level !== "all";
-  const defaultHero = "/images/indus-hero-photo.jpg";
+
+  const featuredCards = useMemo(() => {
+    const unique = new Map<string,typeof adventures[number]>();
+
+    const ranked = [...adventures].sort((a,b) =>
+      Number(b.cmsFeatured)-Number(a.cmsFeatured) ||
+      a.rank-b.rank ||
+      a.item.title.localeCompare(b.item.title)
+    );
+
+    for (const entry of ranked) {
+      if (!unique.has(entry.item.href)) {
+        unique.set(entry.item.href,entry);
+      }
+    }
+
+    const available = [...unique.values()];
+
+    if (homeCategory !== "all") {
+      return available
+        .filter(x=>x.item.experiences.includes(homeCategory))
+        .slice(0,4)
+        .map(x=>x.item);
+    }
+
+    const chosen:typeof available = [];
+
+    for (const category of ["trekking","expeditions","climbing","tours"]) {
+      const entry = available.find(x =>
+        x.item.experiences.includes(category) &&
+        !chosen.some(y=>y.item.href===x.item.href)
+      );
+
+      if (entry) chosen.push(entry);
+    }
+
+    for (const entry of available) {
+      if (chosen.length >= 4) break;
+      if (!chosen.some(x=>x.item.href===entry.item.href)) {
+        chosen.push(entry);
+      }
+    }
+
+    return chosen.slice(0,4).map(x=>x.item);
+  },[adventures,homeCategory]);
+
+
+
+  const [showAllAdventures,setShowAllAdventures] = useState(false);
+
+  const visibleCards = hasFilters
+    ? matches
+    : showAllAdventures && homeCategory==="all"
+      ? [...new Map(adventures.map(x=>[x.item.href,x.item])).values()]
+      : featuredCards;
+
+  function selectHomeCategory(value:HomeAdventureTab) {
+    setHomeCategory(value); setShowAllAdventures(false);
+    setFilters(defaults);
+    setApplied(defaults);
+    setMobileQuery("");
+    setOpen(null);
+  }
+const defaultHero = "/images/indus-hero-photo.jpg";
   const heroPhoto = content?.image || defaultHero;
   const nodes:Partial<Record<HomeKey,React.ReactNode>> = {...slots,Hero:(<section className={"indus-hero [position:relative] [isolation:isolate] [min-height:740px] [background:#081f2d] [color:#fff] [overflow:visible]"} aria-labelledby="indus-hero-title">
         <div className={"indus-background [position:absolute] [inset:0] [pointer-events:none] [z-index:-2] [background-color:#284556] [opacity:0.88] [filter:blur(2px)] [transform:none] [clip-path:inset(0)]"} aria-hidden="true">
@@ -170,9 +246,68 @@ export default function Hero({ slots, content, sectionOrder, results, catalog }:
           <div><p className={"indus-resultsEyebrow [display:flex] [gap:7px] [align-items:center] [color:#09968b] [font-size:11px] [letter-spacing:.12em] [font-weight:800]"}><ListFilter size={16}/> {str(results?.eyebrow,"EXPLORE YOUR OPTIONS")}</p><h2 id="indus-results-title">{hasFilters ? <>Adventures matching your <span style={{ color: "#118f84" }}>search</span></> : <>{str(results?.title,"Discover your next")} <span style={{ color: "#118f84" }}>{str(results?.highlight,"adventure")}</span></>}</h2></div>
           {hasFilters && <button type="button" className={"indus-clear [background:#fff] [border:1px_solid_#cedfdb] [border-radius:8px] [padding:11px_14px] [display:inline-flex] [align-items:center] [gap:8px] [color:#194552] [font-weight:700] [cursor:pointer] [&:hover]:[border-color:#17a99a] [&:hover]:[color:#078e81]"} onClick={() => { setFilters(defaults); setApplied(defaults); setMobileQuery(""); }}>Clear filters <ArrowRight size={15}/></button>}
         </div>
+
+        {!hasFilters&&(
+          <div className="indus-featured-navigation">
+            <p className="indus-featured-subtitle">
+              Remarkable journeys. Unforgettable experiences.
+            </p>
+
+            <div className="indus-featured-tabs"
+                 role="group"
+                 aria-label="Adventure categories">
+
+              {homeAdventureTabs.map(tab=>(
+                <button
+                  key={tab.value}
+                  type="button"
+                  aria-pressed={homeCategory===tab.value}
+                  onClick={()=>selectHomeCategory(tab.value)}
+                >
+                  {tab.label}
+                </button>
+              ))}
+
+            </div>
+          </div>
+        )}
+
         <div style={{marginTop:22}}><CardGrid live>
-          {matches.length ? matches.map(item => <AdventureResultCard key={item.href} item={item} selectedLevel={applied.level} />) : <div className={"indus-empty [grid-column:1/-1] [background:#fff] [padding:40px_25px] [text-align:center] [border-radius:14px] [&_svg]:[color:#149f93] [&_h3]:[font-size:23px] [&_h3]:[margin:10px_0] [&_p]:[color:#607682] [&_button]:[background:#149f93] [&_button]:[color:#fff] [&_button]:[border:0] [&_button]:[border-radius:7px] [&_button]:[padding:11px_18px] [&_button]:[cursor:pointer]"}><Compass size={26}/><h3>No exact matches in this sample</h3><p>Try a broader duration or experience level. You can also ask for a custom plan.</p><button type="button" onClick={() => { setFilters(defaults); setApplied(defaults); setMobileQuery(""); }}>Show all ideas</button></div>}
+          {visibleCards.length ? visibleCards.map(item => <AdventureResultCard key={item.href} item={item} selectedLevel={applied.level} />) : <div className={"indus-empty [grid-column:1/-1] [background:#fff] [padding:40px_25px] [text-align:center] [border-radius:14px] [&_svg]:[color:#149f93] [&_h3]:[font-size:23px] [&_h3]:[margin:10px_0] [&_p]:[color:#607682] [&_button]:[background:#149f93] [&_button]:[color:#fff] [&_button]:[border:0] [&_button]:[border-radius:7px] [&_button]:[padding:11px_18px] [&_button]:[cursor:pointer]"}><Compass size={26}/><h3>No exact matches in this sample</h3><p>Try a broader duration or experience level. You can also ask for a custom plan.</p><button type="button" onClick={() => { setFilters(defaults); setApplied(defaults); setMobileQuery(""); }}>Show all ideas</button></div>}
+
         </CardGrid></div>
+
+        {/* INDUS_SINGLE_ADVENTURE_CTA */}
+        {!hasFilters && (
+          <div className="mt-8 flex justify-center">
+            {homeCategory==="all" ? (
+              <button
+                type="button"
+                aria-expanded={showAllAdventures}
+                onClick={()=>setShowAllAdventures(v=>!v)}
+                className={ctaStyles.cta} data-indus-section-cta="true"
+              >
+                {showAllAdventures
+                  ? "Show Featured Adventures"
+                  : "Explore All Adventures"}
+                <ArrowUpRight size={18} aria-hidden="true"/>
+              </button>
+            ) : (
+              <Link
+                prefetch={false}
+                href={homeAdventureTabs.find(t=>t.value===homeCategory)!.href}
+                className={ctaStyles.cta} data-indus-section-cta="true"
+              >
+                Explore All {homeAdventureTabs.find(t=>t.value===homeCategory)?.label}
+                <ArrowUpRight size={18} aria-hidden="true"/>
+              </Link>
+            )}
+          </div>
+        )}
+
+
+
+
 
       </section>)};
   return <>{(sectionOrder??["Hero","TrustSection","AdventureTypes","AdventureResults","TeamSection","GallerySection","TravelerExperiences","TravelGuides"]).map(k=><Fragment key={k}>{nodes[k]}</Fragment>)}</>;

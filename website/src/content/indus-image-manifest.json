@@ -199,6 +199,66 @@
     ],
     "srcSet": "/indus-optimized/images/indus-trekking-logo.png.w160.webp 160w, /indus-optimized/images/indus-trekking-logo.png.w320.webp 320w"
   },
+  "/images/travel-guides/destination-seasonal.webp": {
+    "version": 2,
+    "servedHash": "e330cf8dd82b5812b9abe7a9336749430ac171d9b392c1ab2edf561126dcbdee",
+    "sourceHash": "e330cf8dd82b5812b9abe7a9336749430ac171d9b392c1ab2edf561126dcbdee",
+    "originalBytes": 11848,
+    "servedBytes": 11848,
+    "variants": [
+      {
+        "url": "/indus-optimized/images/travel-guides/destination-seasonal.webp.w162.webp",
+        "width": 162,
+        "bytes": 7386
+      }
+    ],
+    "srcSet": "/indus-optimized/images/travel-guides/destination-seasonal.webp.w162.webp 162w"
+  },
+  "/images/travel-guides/safety-preparation.webp": {
+    "version": 2,
+    "servedHash": "590d57d2770c95a53bf3a8cf3a432bfa59ea9ce4e2273f5592aa06796c824ab8",
+    "sourceHash": "590d57d2770c95a53bf3a8cf3a432bfa59ea9ce4e2273f5592aa06796c824ab8",
+    "originalBytes": 9248,
+    "servedBytes": 9248,
+    "variants": [
+      {
+        "url": "/indus-optimized/images/travel-guides/safety-preparation.webp.w162.webp",
+        "width": 162,
+        "bytes": 5698
+      }
+    ],
+    "srcSet": "/indus-optimized/images/travel-guides/safety-preparation.webp.w162.webp 162w"
+  },
+  "/images/travel-guides/travel-essentials.webp": {
+    "version": 2,
+    "servedHash": "a7520bf4118e2b47365dfe8ff958bdbd54bbfbb25c1da86467e5c5d087c72e47",
+    "sourceHash": "a7520bf4118e2b47365dfe8ff958bdbd54bbfbb25c1da86467e5c5d087c72e47",
+    "originalBytes": 9316,
+    "servedBytes": 9316,
+    "variants": [
+      {
+        "url": "/indus-optimized/images/travel-guides/travel-essentials.webp.w162.webp",
+        "width": 162,
+        "bytes": 5328
+      }
+    ],
+    "srcSet": "/indus-optimized/images/travel-guides/travel-essentials.webp.w162.webp 162w"
+  },
+  "/images/travel-guides/trekking-adventure.webp": {
+    "version": 2,
+    "servedHash": "bb5796db46596defcd80ee1cc2e5f3020e81b088cea8879b27f081e87131ef89",
+    "sourceHash": "bb5796db46596defcd80ee1cc2e5f3020e81b088cea8879b27f081e87131ef89",
+    "originalBytes": 40192,
+    "servedBytes": 40192,
+    "variants": [
+      {
+        "url": "/indus-optimized/images/travel-guides/trekking-adventure.webp.w408.webp",
+        "width": 408,
+        "bytes": 23012
+      }
+    ],
+    "srcSet": "/indus-optimized/images/travel-guides/trekking-adventure.webp.w408.webp 408w"
+  },
   "/images/trust/dts.png": {
     "version": 2,
     "servedHash": "f294c1702a29c78e53a9f41e741141b608addd6fcb8d5df6a6e23e775ad0c4e6",

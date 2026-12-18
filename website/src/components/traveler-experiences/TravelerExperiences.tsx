@@ -1,9 +1,10 @@
-import {cards, str, image, link, type Fields} from "@/lib/indus-home";
+import {cards, str, image, type Fields} from "@/lib/indus-home";
 import { responsiveImageProps } from "@/lib/indus-responsive-images";
 import Link from '@/components/performance/NavigationLink';
 import {editorialResolver} from "@/lib/cms/editorial-links";
-import { ArrowUpRight, Camera, MapPin } from "lucide-react";
+import { ArrowUpRight, Camera } from "lucide-react";
 import styles from "./TravelerExperiences.module.css";
+import ctaStyles from "../team/TeamSection.module.css";
 
 // Editorial destination stories. These are NOT customer testimonials or verified trip photographs.
 const originalStories = [
@@ -70,23 +71,36 @@ export default async function TravelerExperiences({content}: {content?:Fields} =
 
         </header>
         <div className={styles.grid}>
-          {stories.map((story) => (
+          {stories.slice(0,4).map((story) => (
             <article key={story.title} className={styles.card} data-indus-editorial-card="story">
               <div className={styles.media}>
-                {story.image ? <img src={story.image} {...responsiveImageProps(story.image)} alt={story.title + " scenery, illustrative destination image"} loading="lazy" decoding="async" /> : <span className={styles.fallback}><Camera size={36} aria-hidden="true" /></span>}
-                <span className={styles.category}><MapPin size={13} aria-hidden="true" />{story.title}</span>
+                {story.image ? <img src={story.image} {...responsiveImageProps(story.image,"(max-width: 767px) 46vw, (max-width: 1100px) 31vw, 23vw")} alt={story.title + " scenery, illustrative destination image"} loading="lazy" decoding="async" /> : <span className={styles.fallback}><Camera size={36} aria-hidden="true" /></span>}
+
               </div>
               <div className={styles.body}>
                 <p className={styles.kicker}>{story.kind}</p>
                 <h3><Link href={resolveLink(story.title,story.link)} prefetch={false} className={styles.cardLink}>{story.title}</Link></h3>
-                <p className={styles.description}>{story.description}</p>
+                <div className={styles.storyAction} aria-hidden="true">
+  <span>Explore Destination</span>
+  <span className={styles.storyArrow}>
+    <ArrowUpRight size={17}/>
+  </span>
+</div>
               </div>
             </article>
           ))}
         </div>
         <div className={styles.footer}>
 
-          <Link href={link(content?.link,"/guest-reviews#share-review")==="/contact"?"/guest-reviews#share-review":link(content?.link,"/guest-reviews#share-review")} className={styles.cta} data-indus-section-cta="true">{str(content?.button,"Share Your Experience")} <ArrowUpRight size={17} aria-hidden="true" /></Link>
+          <Link
+  href="/destinations"
+  prefetch={false}
+  className={ctaStyles.cta}
+  data-indus-section-cta="true"
+>
+  Explore All Destinations
+  <ArrowUpRight size={18} aria-hidden="true"/>
+</Link>
         </div>
       </div>
     </section>

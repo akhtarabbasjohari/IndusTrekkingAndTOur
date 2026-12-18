@@ -1,0 +1,4 @@
+import {getGuides} from '@/lib/cms/knowledge';
+import styles from './guide.module.css';
+export const metadata={title:'Travel Knowledge Centre | Indus Trekking & Tour',description:'Practical Pakistan travel guides and preparation resources.',alternates:{canonical:'/travel-guides'}};
+export default async function Page(){const guides=await getGuides();return <main className={styles.page}><div className={styles.shell}><h1>Travel Knowledge Centre</h1><p>Prepare for your journey with practical travel information.</p><div className={styles.cards}>{guides.map(g=><a key={g.slug} href={g.href}><img src={g.img} alt="Illustrative travel landscape"/><h2>{g.heading}</h2><p>{g.description}</p>Explore guide ↗</a>)}</div><p><a href="/blogs">Explore existing travel articles</a></p></div></main>}

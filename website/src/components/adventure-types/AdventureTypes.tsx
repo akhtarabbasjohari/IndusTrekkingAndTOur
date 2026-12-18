@@ -46,7 +46,7 @@ export default function AdventureTypes({content}: {content?:Fields} = {}) {
         </div>
         <div className={styles.grid}>
           {categories.map((category) => (
-            <Link href={category.href} key={category.name} className={styles.card} aria-label={"Explore " + category.name} style={{cursor:'pointer'}}>
+            <Link href={category.href} key={category.name} className={styles.card} data-adventure-type={category.name.trim().toLowerCase()} aria-label={"Explore " + category.name} style={{cursor:'pointer'}}>
               <img
                 src={category.image} {...responsiveImageProps(category.image)}
                 alt={"Landscape illustrating " + category.name.toLowerCase() + " adventures"}

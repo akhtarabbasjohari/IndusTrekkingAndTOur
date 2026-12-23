@@ -7,7 +7,7 @@ import {k2SampleDays} from '@/lib/chatbot/k2-example';
 import {climbingPlanning} from '@/content/indus-climbing-planning';
 import {verifiedRouteGuides} from '@/content/indus-verified-route-guides';
 import {routeElevations} from '@/content/indus-route-elevations';
-import {parsePlan,type CmsDay} from './itinerary';
+import {parsePlan,isConditionalOutline,COMPACT_DETAIL_UNSPECIFIED,type CmsDay} from './itinerary';
 import type {CatalogEntry} from './adventure-catalog-model';
 const originalAdventureTitles=new Map(adventures.map(t=>[`/${t.kind}/${t.slug}`,t.title]));
 export const adventurePath=(e:CatalogEntry)=>`/${e.trip.kind}/${e.trip.slug}`;
@@ -33,9 +33,11 @@ export function itineraryContent(e:CatalogEntry){
  // The itinerary remains part of its parent page, not a separate indexable URL.
  const reviewRequired=!!research||!sources.length|| (!!cmsDays&&!route?.facts.length&&!elevation?.points.length);
  const reviewed=e.fields.itinerarySeoApproved===true&&intro.length>0;
- const ready=days.length>=3&&e.fields.itinerarySeoApproved!==false&&(!reviewRequired||reviewed);
- const labels=!cmsDays&&schedule?.labels.length===days.length?schedule.labels:days.map((_,i)=>research&&!cmsDays?`Stage ${i+1}`:e.trip.kind==='climbing'||e.trip.kind==='expeditions'?`Stage ${i+1}`:`Day ${i+1}`);
- return {days,labels,ready,intro,route,elevation,sources:[...new Map(sources.map(s=>[s.url,s])).values()],duration:cmsDays?plan?.duration:schedule?`${schedule.days} days (published example)`:research?'Route-dependent':e.trip.kind==='climbing'||e.trip.kind==='expeditions'?undefined:`${days.length} days (planning example)`,cms:!!cmsDays,stageOnly:!!research&&!cmsDays};
+ const compact=!!cmsDays?.some(d=>[d.mode,d.time,d.overnight].includes(COMPACT_DETAIL_UNSPECIFIED));
+ const conditional=isConditionalOutline(e.fields.itinerary);
+ const ready=!conditional&&days.length>=3&&e.fields.itinerarySeoApproved!==false&&(!reviewRequired||reviewed)&&(!compact||reviewed);
+ const labels=!cmsDays&&schedule?.labels.length===days.length?schedule.labels:days.map((d,i)=>cmsDays&&/^((?:Day|Stage) \d+(?:\u2013\d+)?):/.test(d.title)?d.title.split(':')[0]:research&&!cmsDays?`Stage ${i+1}`:e.trip.kind==='climbing'||e.trip.kind==='expeditions'?`Stage ${i+1}`:`Day ${i+1}`);
+ return {days,labels,ready,intro,route,elevation,sources:[...new Map(sources.map(s=>[s.url,s])).values()],duration:cmsDays?plan?.duration:schedule?`${schedule.days} days (published example)`:research?'Route-dependent':e.trip.kind==='climbing'||e.trip.kind==='expeditions'?undefined:`${days.length} days (planning example)`,cms:!!cmsDays,stageOnly:conditional||!!research&&!cmsDays,conditionalReference:conditional?research?.days:undefined};
 }
 export type AdventureItinerary=NonNullable<ReturnType<typeof itineraryContent>>;
 export function adventureItineraryMetadata(e:CatalogEntry,data=itineraryContent(e)){

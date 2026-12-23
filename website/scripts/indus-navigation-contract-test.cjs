@@ -12,11 +12,11 @@ test('shared header and footer mounted only in public layout',()=>{
  for(const p of ['src/components/inside/InsidePages.tsx','src/components/adventure-detail/CommercialAdventurePage.tsx','src/components/journal/ImmersiveArticle.tsx'])assert(!/<(?:Header|SiteFooter)\s*\/>/.test(read(p)),p);
  for(const p of ['src/app/newsletter/page.tsx','src/app/sitemap/page.tsx','src/app/destinations/compare/page.tsx','src/app/blogs/preview/[slug]/page.tsx'])assert(fs.existsSync(path.join(root,p)),p);
 });
-test('real Next Link status, no interception, and visible loading fallback',()=>{
- const link=read('src/components/performance/NavigationLink.tsx');assert.match(link,/useLinkStatus\(\)/);assert.match(link,/prefetch=\{false\}/);assert(!/router\.push\(|preventDefault\(|history\./.test(link));
- assert.match(read(publicRoot+'/loading.tsx'),/RouteLoading/);
- assert.match(read('src/components/performance/RouteLoading.tsx'),/role="status"/);
- for(const route of ['trekking/[slug]','expeditions/[slug]','climbing/[slug]','journeys/[slug]','destinations/[kind]/[slug]','[...slug]'])assert.match(read(publicRoot+'/'+route+'/page.tsx'),/fallback=\{<RouteLoading\/>\}/);
+test('native Next Link navigation and retained Suspense boundaries',()=>{
+ const link=read('src/components/performance/NavigationLink.tsx');
+ assert.match(link,/import NextLink from ["']next\/link["']/);assert.match(link,/<NextLink \{\.\.\.props\}/);assert.match(link,/prefetch=\{false\}/);assert.match(link,/data-indus-navigation-link="true"/);assert(!/router\.push\(|preventDefault\(|history\./.test(link));
+ const viewport=read('src/components/performance/ViewportResources.tsx');assert.match(viewport,/\[data-indus-navigation-link\]/);assert.match(read('src/app/layout.tsx'),/<ViewportResources\s*\/>/);
+ for(const route of ['trekking/[slug]','expeditions/[slug]','climbing/[slug]','journeys/[slug]','destinations/[kind]/[slug]','[...slug]'])assert.match(read(publicRoot+'/'+route+'/page.tsx'),/<(?:Suspense|IndusRouteSuspense)\s+fallback=\{null\}>/);
 });
 test('prefetch stays bounded, public-only and off on constrained networks',()=>{
  const p=loadPolicy(),base='https://industrekking.com/';
@@ -28,7 +28,7 @@ test('prefetch stays bounded, public-only and off on constrained networks',()=>{
 });
 test('category and destination fetches are parallel; publishing retains existing tags',()=>{
  for(const k of ['trekking','expeditions','climbing','journeys']){
-  const s=read(publicRoot+'/'+k+'/page.tsx');assert.match(s,/Promise\.all\(\[editablePage/);assert.match(s,/categoryHero\("[a-z]+-hero"\),getPublishedCards\("[a-z]+"\)\]\)/);assert.match(s,/catalog=\{catalog\}/);
+  const s=read(publicRoot+'/'+k+'/page.tsx');assert.match(s,/Promise\.all\(\[editablePage/);assert.ok(s.includes('categoryHero("'+k+'-hero")'));assert.ok(s.includes('categoryHero("'+k+'-hero"),getPublishedCards("'+k+'")])'));assert.match(s,/catalog=\{catalog\}/);
  }
  assert.match(read(publicRoot+'/destinations/page.tsx'),/Promise\.all\(\[readPublished\('destinations'\),editablePage/);
  assert.match(read('src/lib/cms/content.ts'),/revalidate:60,tags:/);

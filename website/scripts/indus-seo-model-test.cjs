@@ -37,13 +37,23 @@ test('CMS itinerary override takes precedence',()=>{const days=itineraryContent(
 test('Invalid CMS itinerary does not silently revive an archived example',()=>assert.equal(itineraryContent({...k2,fields:{itinerary:'unparsed'}}),undefined));
 test('Do not promote explicitly rejected itinerary metadata',()=>assert.equal(itineraryContent({...k2,fields:{itinerarySeoApproved:false}})?.ready,false));
 test('One parent metadata title targets itinerary search; canonical anchor is navigation only',()=>{assert.match(adventureItineraryMetadata(k2).title,/K2 Base Camp.*Itinerary/);assert.equal(itineraryAnchor(k2),'/destinations'+adventurePath(k2)+'#itinerary');assert.doesNotMatch(adventureItineraryMetadata(get('changi-tower')).title,/Itinerary/);});
-test('Sitemap path uniqueness and seven guide URLs',()=>{assert.equal(staticSitemapPaths.length,20);assert.ok(staticSitemapPaths.includes('/guest-reviews'));assert.equal(staticSitemapPaths.filter(p=>p.startsWith('/travel-essentials/')).length,7);const paths=[...staticSitemapPaths,...entries.map(adventurePath)];assert.equal(new Set(paths).size,paths.length);assert.equal(paths.length,64);assert.ok(paths.every(p=>!p.includes('#')&&!p.endsWith('/itinerary')));});
+test('Sitemap path uniqueness and seven guide URLs',()=>{assert.equal(staticSitemapPaths.length,25);assert.ok(staticSitemapPaths.includes('/guest-reviews'));assert.equal(staticSitemapPaths.filter(p=>p.startsWith('/travel-essentials/')).length,7);const paths=[...staticSitemapPaths,...entries.map(e=>destinationPath(e.trip.kind,e.trip.slug))];assert.equal(new Set(paths).size,paths.length);assert.equal(paths.length,69);assert.ok(paths.every(p=>!p.includes('#')&&!p.endsWith('/itinerary')));});
 test('Local and unapproved production crawling remain blocked',()=>{assert.equal(crawlingAllowed('http://localhost:3000','http://localhost:3000',true),false);assert.equal(crawlingAllowed(origin.href,origin.href,false),false);assert.equal(crawlingAllowed(origin.href,origin.href,true),true);});
 test('Destination policy migrates old self-canonical and preserves restrictions',()=>{const p=destinationSeoPolicy(k2,{['seo/page'+adventurePath(k2)]:{canonicalAuto:false,canonical:adventurePath(k2)}},origin);assert.equal(p.canonical,'/destinations/trekking/k2-base-camp-trek');assert.ok(p.sitemap);assert.equal(destinationSeoPolicy(k2,{['seo/page'+adventurePath(k2)]:{index:false}},origin).index,false);assert.equal(destinationSeoPolicy(k2,{['seo/page'+p.path]:{sitemap:false}},origin).sitemap,false);assert.equal(destinationSeoPolicy(k2,{['seo/page'+p.path]:{canonicalAuto:false,canonical:'/trekking'}},origin).sitemap,false);assert.equal(destinationLink('/journeys/custom'),'/journeys/custom');assert.equal(destinationLink(adventurePath(k2)),p.path);});
 test('Keyword map covers all 43 currently listed destination fixtures, leaving Snow Lake unchanged',()=>{const active=entries.filter(e=>e.trip.slug!=='snow-lake-hispar-la-trek');assert.equal(active.length,43);assert.equal(Object.keys(adventureKeywords).length,43);assert.ok(active.every(e=>adventureKeywords[e.key]));assert.ok(!adventureKeywords[snow.key]);});
 test('Destination keyword metadata is distinct and avoids unapproved itinerary claims',()=>{const metas=entries.map(adventureItineraryMetadata);assert.equal(new Set(metas.map(m=>m.title)).size,entries.length);assert.equal(new Set(metas.map(m=>m.description)).size,entries.length);assert.ok(metas.every(m=>m.description.length>50));assert.doesNotMatch(adventureItineraryMetadata({...k2,fields:{itinerarySeoApproved:false}}).title,/Itinerary/);});
 test('Changed CMS adventure title is respected instead of applying obsolete legacy keywords',()=>{const edited={...k2,trip:{...k2.trip,title:'Custom Baltoro Trek'},fields:{title:'Custom Baltoro Trek'}};assert.match(adventureItineraryMetadata(edited).title,/Custom Baltoro Trek/);});
-test('Fixed keyword map covers main content and seven travel guides, not private routes',()=>{for(const path of staticSitemapPaths.filter(p=>p!=='/sitemap')){const m=fixedKeywordMetadata('seo/page/'+path.slice(1));assert.ok(m?.title&&m?.description,path);}assert.equal(fixedKeywordMetadata('seo/page/journeys/custom'),undefined);assert.equal(fixedKeywordMetadata('seo/page/privacy-policy'),undefined);});
+const travelGuidePaths=['/travel-guides','/travel-guides/trekking-adventure','/travel-guides/destination-seasonal','/travel-guides/travel-essentials','/travel-guides/safety-preparation'];
+
+test('Fixed keyword map covers original fixed routes; knowledge-centre routes have separate metadata',()=>{
+ assert.deepEqual(staticSitemapPaths.filter(p=>p==='/travel-guides'||p.startsWith('/travel-guides/')).sort(),travelGuidePaths.slice().sort());
+ for(const path of staticSitemapPaths.filter(p=>p!=='/sitemap'&&!travelGuidePaths.includes(p))){
+  const m=fixedKeywordMetadata('seo/page/'+path.slice(1));
+  assert.ok(m?.title&&m?.description,path);
+ }
+ assert.equal(fixedKeywordMetadata('seo/page/journeys/custom'),undefined);
+ assert.equal(fixedKeywordMetadata('seo/page/privacy-policy'),undefined);
+});
 const {homepageSchema,adventureSchema,articleSchema,schemaEligible,serializeSchema,schemaImage}=require('../src/lib/cms/structured-data.ts');
 test('Homepage organization and WebSite share stable identity and public logo',()=>{const graph=homepageSchema(origin,'/images/indus-trekking-logo-header.png')['@graph'];assert.equal(graph[1].publisher['@id'],graph[0]['@id']);assert.equal(graph[0].logo.url,'https://example.com/images/indus-trekking-logo-header.png');assert.equal(schemaImage(origin,'https://external.example/logo.png'),undefined);});
 test('All published fixture adventure graphs use canonical destination paths and matching breadcrumbs',()=>{for(const e of entries){const policy=destinationSeoPolicy(e,{},origin),graph=adventureSchema(origin,e,policy,itineraryContent(e))['@graph'];const trip=graph.find(n=>n['@type']==='TouristTrip');assert.equal(trip.url,new URL(policy.path,origin).href);assert.equal(graph.find(n=>n['@type']==='BreadcrumbList').itemListElement.at(-1).item,trip.url);assert.equal(trip.provider['@id'],graph[0]['@id']);assert.ok(!('offers' in trip));assert.ok(!('aggregateRating' in trip));}});
@@ -63,7 +73,7 @@ test('Regional map links target only existing published canonical adventures; mi
 test('Geographic context reuses actual adventure regions and leaves deferred Snow Lake unmapped',()=>{assert.equal(geographicContext(k2.trip),'Baltoro, Central Karakoram');assert.match(adventureItineraryMetadata(k2).description,/Central Karakoram, Pakistan/);assert.ok(!adventureKeywords[snow.key]);});
 test('Retire exact observed static boilerplate titles only',()=>{assert.ok(retiredStaticTitle('seo/page/','Indus Trekking & Tour | Explore Pakistan'));assert.ok(!retiredStaticTitle('seo/page/','Editorial title'));assert.ok(!retiredStaticTitle('seo/page/about-us','Indus Trekking & Tour | Explore Pakistan'));assert.ok(!retiredStaticTitle(k2.key,'About Us | Indus Trekking & Tour'));});
 const {links,pageInfo}=require('./indus-seo-completion-audit.cjs');
-test('Rendered link audit ignores script markup, external links, private APIs and deferred Snow Lake',()=>{const html=`<a href="/destinations/trekking/k2-base-camp-trek#itinerary">Route</a><a href="/api/example">Private</a><a href="https://other.example/">External</a><script>const hidden='<a href="/bad">fake</a>';</script><a href="/trekking/snow-lake-hispar-la-trek">Deferred</a><a href="/#trust-section-title">Trust</a>`;assert.deepEqual(links(html,'/','http://localhost:3000'),[{path:'/destinations/trekking/k2-base-camp-trek',hash:'#itinerary'},{path:'/',hash:'#trust-section-title'}]);const m=pageInfo({html:'<title>A &amp; B</title><meta name="description" content="Example"><link href="http://localhost:3000/" rel="canonical"><h1>Title</h1><section id="itinerary">Day 1</section>'});assert.equal(m.title,'A & B');assert.equal(m.headings,1);assert.ok(m.ids.has('itinerary'));});
+test('Rendered link audit ignores script markup, external links, private APIs and includes published Snow Lake',()=>{const html=`<a href="/destinations/trekking/k2-base-camp-trek#itinerary">Route</a><a href="/api/example">Private</a><a href="https://other.example/">External</a><script>const hidden='<a href="/bad">fake</a>';</script><a href="/trekking/snow-lake-hispar-la-trek">Snow Lake</a><a href="/#trust-section-title">Trust</a>`;assert.deepEqual(links(html,'/','http://localhost:3000'),[{path:'/destinations/trekking/k2-base-camp-trek',hash:'#itinerary'},{path:'/trekking/snow-lake-hispar-la-trek',hash:''},{path:'/',hash:'#trust-section-title'}]);const m=pageInfo({html:'<title>A &amp; B</title><meta name="description" content="Example"><link href="http://localhost:3000/" rel="canonical"><h1>Title</h1><section id="itinerary">Day 1</section>'});assert.equal(m.title,'A & B');assert.equal(m.headings,1);assert.ok(m.ids.has('itinerary'));});
 const scoped=entries.filter(e=>e!==snow);console.log('CONTENT INVENTORY (fixtures, not live CMS): '+scoped.length+' destinations; '+scoped.filter(e=>getAdventureIntelligence(e.trip.slug)?.overview).length+' existing research overviews; '+scoped.filter(e=>itineraryContent(e)?.ready).length+' itinerary metadata eligible');
 console.log(`ALL ${passed} MODEL TESTS PASSED`);
 
@@ -96,9 +106,44 @@ async function integration(){
   const customTrip=await publishedMetadata(k2.key,adventureItineraryMetadata(k2),{metaTitle:'Approved trip title',metaDescription:'Approved trip description'});
   test('Actual metadata resolver applies keyword defaults and preserves CMS overrides and noindex',()=>{assert.match(homepage.title,/Pakistan Trekking/);assert.equal(custom.title,'Editorial title');assert.equal(custom.description,'Editorial description');assert.equal(custom.robots.index,false);assert.equal(customTrip.title,'Approved trip title');assert.equal(customTrip.description,'Approved trip description');});
   const migrated=await publishedMetadata('seo/page/',{}, {metaTitle:'Indus Trekking & Tour | Explore Pakistan',ogTitle:'Indus Trekking & Tour | Explore Pakistan',metaDescription:'Editorial description',index:false});
-  test('Known legacy homepage title migrates without replacing editorial description or indexing controls',()=>{assert.match(migrated.title,/Pakistan Trekking/);assert.equal(migrated.openGraph.title,migrated.title);assert.equal(migrated.description,'Editorial description');assert.equal(migrated.robots.index,false);});
+  test('Published homepage metadata remains authoritative after migration',()=>{
+ assert.equal(migrated.title,'Indus Trekking & Tour | Explore Pakistan');
+ assert.equal(migrated.openGraph.title,migrated.title);
+ assert.equal(migrated.description,'Editorial description');
+ assert.equal(migrated.robots.index,false);
+ });
+
+ const guideDefaults=require('../src/lib/cms/knowledge-defaults.json');
+
+ const guideFixtures=[
+ {path:'/travel-guides',title:'Travel Knowledge Centre | Indus Trekking & Tour',description:'Practical Pakistan travel guides and preparation resources.'},
+ ...guideDefaults.map(g=>({path:'/travel-guides/'+g.slug.replace(/^knowledge-/,''),title:g.defaults.metaTitle,description:g.defaults.metaDescription}))
+ ];
+
+ const guideMetadata=await Promise.all(guideFixtures.map(g=>publishedMetadata('seo/page'+g.path,{title:g.title,description:g.description,alternates:{canonical:g.path}},{})));
+
+ test('Knowledge-centre metadata preserves titles, descriptions and canonicals',()=>{
+ assert.deepEqual(guideFixtures.map(g=>g.path).sort(),travelGuidePaths.slice().sort());
+ for(let i=0;i<guideFixtures.length;i++){
+ const g=guideFixtures[i],m=guideMetadata[i];
+ assert.equal(m.title,g.title);
+ assert.equal(m.description,g.description);
+ assert.equal(m.alternates.canonical,g.path);
+ assert.equal(m.openGraph.title,g.title);
+ assert.equal(m.openGraph.description,g.description);
+ }
+ });
   let response=await sitemap.GET();assert.equal(response.status,200);let xml=await response.text();
-  test('Actual sitemap handler: 64 unique fixture URLs, no itinerary paths or fragments',()=>{const urls=[...xml.matchAll(/<loc>(.*?)<\/loc>/g)].map(m=>m[1]);assert.equal(urls.length,64);assert.equal(new Set(urls).size,64);assert.ok(urls.includes(origin.origin+destinationPath(k2.trip.kind,k2.trip.slug)));assert.ok(!urls.includes(origin.origin+adventurePath(k2)));assert.ok(urls.every(u=>!u.includes('#')&&!u.endsWith('/itinerary')));assert.ok(!urls.some(u=>u.includes('trango-nameless-tower')));});
+  test('Actual sitemap handler contains exactly 69 canonical fixture URLs',()=>{
+ const urls=[...xml.matchAll(/<loc>(.*?)<\/loc>/g)].map(m=>m[1]);
+ const expected=[...staticSitemapPaths,...entries.map(e=>destinationPath(e.trip.kind,e.trip.slug))].map(p=>new URL(p,origin).href);
+ assert.equal(urls.length,69);
+ assert.equal(new Set(urls).size,69);
+ assert.deepEqual(urls.slice().sort(),expected.sort());
+ assert.ok(!urls.includes(origin.origin+adventurePath(k2)));
+ assert.ok(urls.every(u=>!u.includes('#')&&!u.endsWith('/itinerary')));
+ assert.ok(!urls.some(u=>u.includes('trango-nameless-tower')));
+ });
   const robotsValue=await robots();test('Actual robots handler: production public media allowed, other APIs restricted',()=>{assert.ok(robotsValue.rules.allow.includes('/api/public-media?path='));assert.ok(robotsValue.rules.disallow.includes('/api/'));});
   const legacy=await redirectDestination('trekking','k2-base-camp-trek');const legacyAlias=await redirectDestination('climbing','trango-nameless-tower');const legacyMissing=await redirectDestination('trekking','nonexistent-trip');
   test('Legacy adventure HTTP redirect: current and historical URLs, missing returns 404',()=>{assert.equal(legacy.status,308);assert.equal(legacy.headers.get('location'),'/destinations/trekking/k2-base-camp-trek');assert.equal(legacyAlias.headers.get('location'),'/destinations/climbing/nameless-tower');assert.equal(legacyMissing.status,404);});

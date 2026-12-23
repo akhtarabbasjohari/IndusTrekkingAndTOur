@@ -1,7 +1,7 @@
 import {readPublished} from "@/lib/cms/content";
 import {companyContacts} from "@/lib/cms/public-contract";
 import type { CSSProperties } from 'react';
-import {publishedImage} from '@/lib/indus-published';
+import {publishedImage,globalSeoSettings,localImage} from '@/lib/indus-published';
 import {siteOrigin} from "@/lib/cms/site-origin";
 import ConsentAnalytics from "@/components/analytics/ConsentAnalytics";
 import ViewportResources from "@/components/performance/ViewportResources";
@@ -21,9 +21,17 @@ const defaultMetadata: Metadata = {
 };
 
 export async function generateMetadata(): Promise<Metadata> {
+  const global = await globalSeoSettings();
+  const globalImage = localImage(global.ogImage);
+  const defaults: Metadata = {
+    ...defaultMetadata,
+    title: defaultMetadata.title ?? (typeof global.metaTitle === "string" ? global.metaTitle : undefined),
+    description: defaultMetadata.description ?? (typeof global.metaDescription === "string" ? global.metaDescription : undefined),
+    ...(globalImage ? {openGraph:{images:[globalImage]}} : {})
+  };
   const brand=(await readPublished('footer'))['header/branding'];
   const favicon=brand?.visible===false?undefined:publishedImage(brand?.favicon);
-  return favicon?{...defaultMetadata,icons:{icon:[{url:favicon}],apple:defaultMetadata.icons && typeof defaultMetadata.icons==='object' && !Array.isArray(defaultMetadata.icons) && 'apple' in defaultMetadata.icons ? defaultMetadata.icons.apple : undefined}}:defaultMetadata;
+  return favicon?{...defaults,icons:{icon:[{url:favicon}],apple:defaultMetadata.icons && typeof defaultMetadata.icons==='object' && !Array.isArray(defaultMetadata.icons) && 'apple' in defaultMetadata.icons ? defaultMetadata.icons.apple : undefined}}:defaults;
 }
 function brandStyle(brand:Record<string,unknown>|undefined):CSSProperties {
   const style:Record<string,string>={};

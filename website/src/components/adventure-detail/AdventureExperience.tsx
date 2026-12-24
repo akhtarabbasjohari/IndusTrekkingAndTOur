@@ -6,7 +6,7 @@ import {routeGlance} from './route-glance';
 import UniversalDestinationCard from "@/components/destinations/UniversalDestinationCard";
 import {cardMediaOverride} from "@/lib/cms/card-media";
 import AdventureCard, { CardGrid } from '@/components/cards/AdventureCard';
-import {itineraryQuestions} from '@/lib/cms/content-seo-model';
+import {destinationQuestions} from '@/lib/cms/content-seo-model';
 import JourneyRouteMap from '@/components/maps/JourneyRouteMap';
 import type {CmsPlan} from '@/lib/cms/itinerary';
 import type {AdventureItinerary} from '@/lib/cms/itinerary-seo-model';
@@ -87,7 +87,7 @@ export default function AdventureExperience({trip,related,plan,itinerary,commerc
  const allOpen=expanded.length===stages.length;
  const goTo=(id:string)=>{document.getElementById(id)?.scrollIntoView({behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth',block:'start'})};
  const baseFaq=trip.kind==='climbing'?[{question:'Is this a beginner climbing route?',answer:'Do not assume so. Specific technical route grades, experience requirements and support arrangements must be assessed before a climbing proposal is made.'},...generalFaq.slice(0,3)]:trip.kind==='expeditions'?[{question:'What high-altitude climbing experience is required?',answer:'Experience requirements are peak and route specific. Share your previous high-altitude climbs, technical background and relevant training for a suitability discussion.'},...generalFaq.slice(0,3)]:generalFaq;
- const faq=[...(commercial?[]:itineraryQuestions(trip,itinerary)),...baseFaq.map(f=>({...f,href:undefined,label:undefined,guide:undefined,guideLabel:undefined}))];
+ const faq=[...(commercial?[]:destinationQuestions(trip,itinerary)),...baseFaq.map(f=>({...f,href:undefined,label:undefined,guide:undefined,guideLabel:undefined}))];
  const relatedSection=(<section className={styles.relatedSection} data-indus-clean-section="true"><div className={styles.sectionHeader}><div><p className={styles.smallEyebrow}>GO FURTHER</p>
 <h2 data-indus-clean-heading="true" data-indus-centered-title="true">{commercial?<>Related <em>{categoryLabels[trip.kind]}</em></>:<>More stories. <em>More adventures.</em></>}</h2></div><Link className={styles.inlineLink} href={categoryPaths[trip.kind]}>All {categoryLabels[trip.kind]} <ArrowUpRight size={16}/></Link></div><CardGrid>{related.map(r=>commercial?<AdventureCard key={r.slug} title={r.title} category={categoryLabels[r.kind]} location={r.region} summary={r.subtitle} image={cardMediaOverride(r,'adventure')??r.image} href={categoryPaths[r.kind]+'/'+r.slug} action={`Explore ${r.title}`}/>:<UniversalDestinationCard key={r.slug} trip={r}/>)}</CardGrid></section>);
  const gallerySection=(<section id="gallery" className={styles.gallerySection}><div className={styles.sectionHeader}><div><h2 data-indus-centered-title="true">Adventure <em>Gallery</em></h2></div><p className={styles.sectionSub}>Explore imagery from northern Pakistan. Exact route photographs can be added once verified.</p></div><div className={styles.galleryGrid}>{photoSet.map((photo,i)=><button key={i} type="button" className={`${styles.photoCard} ${i===0?styles.photoLarge:''}`} onClick={()=>setSelectedPhoto(i)} aria-label={`Enlarge image ${i+1}: ${photo.alt}`} style={{cursor:'pointer'}}><img src={photo.src} {...responsiveImageProps(photo.src, "(max-width: 767px) 100vw, 720px")} alt={photo.alt} loading="lazy"/><span className={styles.photoCaption}>{photo.caption}<Maximize2 size={16}/></span></button>)}</div></section>);

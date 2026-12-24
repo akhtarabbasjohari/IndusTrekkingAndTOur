@@ -1,7 +1,7 @@
 'use client';
 import {routeModel} from '@/components/maps/route-model';
 import {routeGlance} from './route-glance';
-import {itineraryQuestions} from '@/lib/cms/content-seo-model';
+import {destinationQuestions} from '@/lib/cms/content-seo-model';
 import JourneyRouteMap from '@/components/maps/JourneyRouteMap';
 import type {CmsPlan} from '@/lib/cms/itinerary';
 import type {AdventureItinerary} from '@/lib/cms/itinerary-seo-model';
@@ -65,7 +65,7 @@ export default function AdventureJourneyExperience({trip,plan,itinerary,research
   {q:'Where will we stay overnight?',a:accommodations(trip)+' Specific overnight locations, room/camp standards and the number of nights must be confirmed in the final itinerary.'},
   {q:'What is included in the price?',a:'A written quotation should specify transfers, accommodation, meals, guiding, equipment and permits as applicable. No price or inclusion is guaranteed by this page.'}
  ];
- const faqs=[...itineraryQuestions(trip,itinerary).map(f=>({q:f.question,a:f.answer,href:f.href,label:f.label,guide:f.guide,guideLabel:f.guideLabel})),...baseFaqs.map(f=>({...f,href:undefined,label:undefined,guide:undefined,guideLabel:undefined}))];
+ const faqs=[...destinationQuestions(trip,itinerary).map(f=>({q:f.question,a:f.answer,href:f.href,label:f.label,guide:f.guide,guideLabel:f.guideLabel})),...baseFaqs.map(f=>({...f,href:undefined,label:undefined,guide:undefined,guideLabel:undefined}))];
  return <main className={styles.page}>
   <section className={styles.hero} style={{backgroundImage:`linear-gradient(90deg,rgba(4,28,43,.88) 0%,rgba(4,28,43,.45) 52%,rgba(4,28,43,.1) 100%),url('${trip.image}')`}}>
    <div className={styles.heroContent}>

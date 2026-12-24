@@ -26,6 +26,7 @@ export function buildWorkspaceChanges(next,old,explicitPublish,publishLayout,pub
  return changes;}
 
 // Match the public journal editorial gate before the editor reports a successful publish.
+import {validateBlogMedia} from "./blog-content-blocks.mjs";
 export function journalSlug(record){return typeof record.slug==='string'&&record.slug.trim()?record.slug.trim():typeof record._key==='string'&&record._key.startsWith('journal/')?record._key.slice(8):'';}
 export function validateArticlePublish(record,existing=[]){
  const slug=journalSlug(record);if(!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug))return 'Enter a valid article URL slug.';
@@ -38,6 +39,7 @@ export function validateArticlePublish(record,existing=[]){
  const day=record.publishedAt;if(typeof day!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(day)||!Number.isFinite(Date.parse(day))||new Date(day).toISOString().slice(0,10)!==day)return 'Enter a real publication date (YYYY-MM-DD).';
  const cover=record.image??record.cover;if(typeof cover!=='string'||!((/^\/(?:images|indus-optimized)\/[a-zA-Z0-9_./-]+\.(?:jpg|jpeg|png|webp|avif)$/i.test(cover)&&!cover.includes('..'))||/^\/api\/media\?path=[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.webp$/.test(cover)))return 'Choose a supported article cover image.';
  let sections=record.sections;if(typeof sections==='string'){try{sections=JSON.parse(sections);}catch{try{sections=sections.split(/\r?\n/).filter(x=>x.trim()).map(x=>JSON.parse(x));}catch{sections=[];}}}
+ const multimediaError=validateBlogMedia(sections);if(multimediaError)return multimediaError;
  if(!Array.isArray(sections)||!sections.some(x=>x&&typeof x.heading==='string'&&Array.isArray(x.paragraphs)&&x.paragraphs.every(v=>typeof v==='string')&&x.paragraphs.some(v=>v.trim().length>100)))return 'Add reviewed article content before publishing. Save incomplete articles as drafts.';
 }
 

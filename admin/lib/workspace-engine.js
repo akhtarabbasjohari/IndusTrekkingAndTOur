@@ -1,4 +1,5 @@
 import {prepareMissingSeo} from "./seo-missing-fields.mjs";
+import {blogParagraphs,videoSource} from "./blog-content-blocks.mjs";
 import {dayKeys,extraKeys,blankDay,validDay,readDays,validateDays,assignPhoto} from "./admin2-itinerary.mjs";
 import {adminItineraryExamples} from "./admin2-itinerary-examples.js";
 import {tripContent,validateTripContent} from "./cms-content-model.js";
@@ -260,7 +261,7 @@ function simpleFieldChange(key,value){const prev=editor[key];if(typeof prev==='n
 function structBlank(v){if(Array.isArray(v))return v.map(x=>structBlank(x));if(v&&typeof v==='object')return Object.fromEntries(Object.entries(v).filter(([k])=>structSafe(k)).map(([k,x])=>[k,structBlank(x)]));if(typeof v==='boolean')return false;if(typeof v==='number')return 0;return ''}
 function structNew(path,values){const key=path.at(-1);if(values.length)return structBlank(values[0]);if(key==='itineraryDays')return {title:'',mode:'',time:'',overnight:'',details:''};if(key==='faq'||key==='items'&&page==='FAQs')return {question:'',answer:''};if(key==='sections')return {heading:'',paragraphs:['']};if(key==='links'||key==='items'&&group==='Header & Footer')return {label:'',href:''};if(key==='items'&&page==='Gallery')return {src:'',title:'',description:''};if(key==='items'&&['Destination Stories','Travel Guides','Adventure Types','Adventure Results'].includes(page))return {title:'',description:'',image:'',link:''};if(key==='points')return {name:'',metres:0};if(key==='facts')return {label:'',value:''};if(key==='sources')return {title:'',url:''};return ''}
 const structPath=p=>esc(JSON.stringify(p));
-const structImageKey=k=>/^(image[0-9]*|img|src|cover|logo|photo|ogImage|secondImage|thirdImage)$/i.test(String(k));
+const structImageKey=k=>/^(image[0-9]*|img|src|cover|logo|photo|ogImage|secondImage|thirdImage|thumbnail)$/i.test(String(k));
 function structTitle(v,i){if(typeof v==='string')return v.slice(0,90)||`Item ${i+1}`;if(Array.isArray(v))return typeof v[0]==='string'&&v[0]||`Item ${i+1}`;if(v&&typeof v==='object')return v.title||v.name||v.heading||v.label||v.question||v.q||`Item ${i+1}`;return `Item ${i+1}`}
 function structNode(path,value,label,depth=0){const attr=structPath(path),key=path.at(-1);if(currentHero()?.slug==='company-profile'&&key==='icon')return `<label>Icon<select data-struct-input="${attr}">${['shield-check','mountain-snow','clipboard-check','headset'].map(x=>`<option value="${x}" ${x===value?'selected':''}>${x}</option>`).join('')}</select></label>`;if(Array.isArray(value)&&typeof key==='number'&&value.length===2&&value.every(v=>typeof v==='string'))return `<div class="wide fields indus-nested">${structNode([...path,0],value[0],page==='FAQs'?'Question':'Title',depth+1)}${structNode([...path,1],value[1],page==='FAQs'?'Answer':'Description',depth+1)}</div>`;if(Array.isArray(value))return `<div class="indus-array wide"><div class="toolbar"><strong class="grow">${esc(label)} <small class="muted">${value.length} ${value.length===1?'item':'items'}</small></strong><button type="button" data-struct-action="add" data-struct-path="${attr}">+ Add item</button></div>${value.map((v,i)=>`<div class="indus-item"><div class="toolbar indus-item-head"><strong class="grow">${i+1}. ${esc(structTitle(v,i))}</strong><button type="button" data-struct-action="up" data-struct-path="${attr}" data-struct-index="${i}" aria-label="Move item up" ${i===0?'disabled':''}>↑</button><button type="button" data-struct-action="down" data-struct-path="${attr}" data-struct-index="${i}" aria-label="Move item down" ${i===value.length-1?'disabled':''}>↓</button><button type="button" class="danger" data-struct-action="remove" data-struct-path="${attr}" data-struct-index="${i}">Delete item</button></div>${structNode([...path,i],v,Array.isArray(v)||v&&typeof v==='object'?'Details':'Content',depth+1)}</div>`).join('')||'<p class="muted">No items yet. Add an item to get started.</p>'}</div>`;
  if(value&&typeof value==='object'){const entries=Object.entries(value).filter(([k])=>structSafe(k)&&!(key==='sourceDetails'&&['publicRouteRecord','enhancedCatalogRecord'].includes(k)));const inner=`<div class="fields indus-nested">${entries.map(([k,v])=>structNode([...path,k],v,structLabel(k),depth+1)).join('')}</div>`;return key==='sourceDetails'?`<div class="wide"><div class="notice">Imported route and schedule examples are planning references, not confirmed trip dates, prices or bookings. Original research snapshots are retained.</div>${inner}</div>`:depth>0?`<div class="wide indus-object"><strong>${esc(label)}</strong>${inner}</div>`:`<div class="wide indus-object"><strong>${esc(label)}</strong>${inner}</div>`;}
@@ -1096,6 +1097,110 @@ bind=function(){
  show();
 };
 
+
+// INDUS BLOG MULTIMEDIA V1: editor-only extension; no new persistence system.
+const blogActive=()=>bucket()==='Blogs & News/All Posts'&&!!editor;
+const blogTemplates={
+ paragraph:()=>({type:'paragraph',text:''}),
+ heading:()=>({type:'heading',text:''}),
+ quote:()=>({type:'quote',text:''}),
+ image:()=>({type:'image',src:'',alt:'',caption:''}),
+ gallery:()=>({type:'gallery',images:[{src:'',alt:'',caption:''}]}),
+ video:()=>({type:'video',url:'',title:'',description:'',thumbnail:'',caption:'',uploadDate:''}),
+ link:()=>({type:'link',href:'',text:''}),
+ list:()=>({type:'list',items:'',ordered:false}),
+ table:()=>({type:'table',rows:''})
+};
+const blogLabels={paragraph:'Paragraph',heading:'Subheading (H3)',quote:'Quote',image:'Image',gallery:'Gallery',video:'Video',link:'Link',list:'List (one item per line)',table:'Table (separate cells with |)'};
+function blogDraftSections(){return Array.isArray(editor.sections)?clone(editor.sections):parseCardLines(editor.sections)}
+function blogButtons(s,i){return '<button type="button" data-blog-action="up" data-s="'+s+'" data-i="'+i+'">Move up</button><button type="button" data-blog-action="down" data-s="'+s+'" data-i="'+i+'">Move down</button><button type="button" class="danger" data-blog-action="remove" data-s="'+s+'" data-i="'+i+'">Remove</button>';}
+function blogBlockFields(b,p){
+ if(!b||!Object.hasOwn(blogTemplates,b.type))return '<p>Unsupported block. Retain the record and review its source before publishing.</p>';
+ return Object.entries(b).filter(([k])=>k!=='type').map(([k,v])=>['rows','items'].includes(k)?'<label class="wide">'+(k==='rows'?'Rows: separate cells with |':'One item per line')+'<textarea data-struct-input="'+structPath([...p,k])+'">'+esc(v)+'</textarea></label>':structNode([...p,k],v,k==='url'?'YouTube or Vimeo HTTPS URL':k==='uploadDate'?'Original video upload date (YYYY-MM-DD, optional)':k==='thumbnail'?'Video thumbnail (optional)':k==='rows'?'Rows (first row is header; separate cells with |)':k==='items'?'One list item per line':structLabel(k))).join('');
+}
+function blogEditor(){
+ if(!Array.isArray(editor.sections)&&editor.sections!=null&&editor.sections!=='')return '<div class="wide"><p>Legacy article sections are stored as text. Convert the draft only to enable the visual editor.</p><button type="button" data-blog-action="convert">Enable visual editor</button></div>';
+ const sections=blogDraftSections();
+ return '<div class="wide indus-array"><div class="toolbar"><strong class="grow">Article chapters and multimedia</strong><button type="button" data-blog-action="section">+ Add chapter</button></div>'+
+ sections.map((s,i)=>{
+ const p=['sections',i],blocks=Array.isArray(s.blocks)?s.blocks:null;
+ return '<div class="indus-item"><div class="toolbar"><strong class="grow">Chapter '+(i+1)+'</strong>'+blogButtons(i,-1)+'</div>'+structNode([...p,'heading'],s.heading,'Chapter heading')+
+ (blocks?blocks.map((b,j)=>'<div class="indus-item" data-blog-block="'+i+':'+j+'"><div class="toolbar"><span draggable="true" data-blog-drag="'+i+':'+j+'" title="Drag to reorder" aria-hidden="true">☰</span><strong class="grow">'+esc(blogLabels[b.type]||b.type)+'</strong>'+blogButtons(i,j)+'</div><div class="fields">'+blogBlockFields(b,[...p,'blocks',j])+'</div></div>').join(''):structNode([...p,'paragraphs'],s.paragraphs||[],'Existing text paragraphs'))+
+ '<div class="toolbar">'+Object.keys(blogTemplates).map(t=>'<button type="button" data-blog-action="add" data-type="'+t+'" data-s="'+i+'">+ '+esc(blogLabels[t])+'</button>').join('')+'</div></div>';
+ }).join('')+'</div>';
+}
+const blogOldField=field;
+field=function(f,r){return blogActive()&&f[0]==='sections'?blogEditor():blogOldField(f,r)};
+const blogOldCommit=structCommit;
+structCommit=function(key,value){
+ if(blogActive()&&key==='sections'&&Array.isArray(value)){
+  value=clone(value);for(const s of value)if(Array.isArray(s?.blocks))s.paragraphs=blogParagraphs(s.blocks);
+ }
+ return blogOldCommit(key,value);
+};
+const blogOldPreview=preview;
+preview=function(r,k){
+ if(!blogActive()||tab!=='Content'||!Array.isArray(r.sections)||!r.sections.some(s=>Array.isArray(s.blocks)))return blogOldPreview(r,k);
+ const pic=p=>safeImage(p?.src)?'<figure><img loading="lazy" src="'+esc(safeImage(p.src))+'" alt="'+esc(p.alt)+'"><figcaption>'+esc(p.caption||'')+'</figcaption></figure>':'<p class="muted">Select image</p>';
+ return '<div class="preview"><small>Unsaved article preview</small><h2>'+esc(r.title)+'</h2><p>'+esc(r.excerpt)+'</p>'+r.sections.map(s=>'<h3>'+esc(s.heading)+'</h3>'+(Array.isArray(s.blocks)?s.blocks.map(b=>{
+  if(b.type==='image')return pic(b);
+  if(b.type==='gallery')return (b.images||[]).map(pic).join('');
+  if(b.type==='video')return '<div class="panel">'+(b.thumbnail?pic({src:b.thumbnail,alt:b.title}):'')+'<strong>▶ '+esc(b.title||'Video')+'</strong><p>'+esc(videoSource(b.url)?'Video ready for in-page playback':'Enter supported public video URL')+'</p></div>';
+  return '<p>'+esc(b.text||b.items||b.rows||'')+'</p>';
+ }).join(''):(s.paragraphs||[]).map(t=>'<p>'+esc(t)+'</p>').join(''))).join('')+'</div>';
+};
+const blogOldBind=bind;
+bind=function(){
+ blogOldBind();if(!blogActive())return;
+ root.querySelectorAll('[data-blog-action]').forEach(e=>e.onclick=()=>{
+  if(busy||photoBusy||!blogActive())return;
+  const a=blogDraftSections(),s=Number(e.dataset.s),i=Number(e.dataset.i),action=e.dataset.blogAction;
+  if(action==='convert'){if(!a.length||a.some(x=>!x||typeof x.heading!=='string'||!Array.isArray(x.paragraphs))){toast('Legacy content could not be converted safely.');return;}}
+  else if(action==='section'){if(a.length>=40)return toast('Maximum 40 chapters.');a.push({heading:'',paragraphs:['']});}
+  else if(action==='add'){
+   if(!a[s]||!Object.hasOwn(blogTemplates,e.dataset.type))return;
+   if(!Array.isArray(a[s].blocks))a[s].blocks=(a[s].paragraphs||[]).filter(x=>String(x).trim()).map(text=>({type:'paragraph',text}));
+   if(a[s].blocks.length>=80)return toast('Maximum 80 blocks per chapter.');
+   a[s].blocks.push(blogTemplates[e.dataset.type]());
+  }else{
+   const list=i===-1?a:a[s]?.blocks,idx=i===-1?s:i;
+   if(!Array.isArray(list)||!Number.isInteger(idx)||idx<0||idx>=list.length)return;
+   if(action==='remove'){if(!confirm('Remove from this draft?'))return;list.splice(idx,1);}
+   else{const j=idx+(action==='up'?-1:1);if(j<0||j>=list.length)return;[list[idx],list[j]]=[list[j],list[idx]];}
+  }
+  structCommit('sections',a);structRerender();
+ });
+ root.querySelectorAll('[data-blog-drag]').forEach(e=>e.ondragstart=event=>{event.dataTransfer.setData('text/plain',e.dataset.blogDrag);event.dataTransfer.effectAllowed='move'});
+ root.querySelectorAll('[data-blog-block]').forEach(e=>{
+  e.ondragover=event=>event.preventDefault();
+  e.ondrop=event=>{
+   event.preventDefault();if(busy||photoBusy||!blogActive())return;
+   const raw=event.dataTransfer.getData('text/plain');if(!/^\d+:\d+$/.test(raw))return;
+   const [s,i]=raw.split(':').map(Number),[target,j]=e.dataset.blogBlock.split(':').map(Number),a=blogDraftSections(),list=a[s]?.blocks;
+   if(s!==target||!Array.isArray(list)||!list[i]||!list[j]||i===j)return;
+   const [block]=list.splice(i,1);list.splice(j,0,block);structCommit('sections',a);structRerender();
+  };
+ });
+};
+
+// INDUS SIMPLE BLOG V1: compact authoring over the existing article contract.
+const simpleBlogActive=()=>blogActive()&&group==='Blogs & News'&&page==='All Posts'&&tab==='Content';
+let simpleBlogAdvanced=false;
+const simpleBlogEdit=edit;
+edit=function(r){simpleBlogAdvanced=false;return simpleBlogEdit(r)};
+function simpleBlogSections(r){return Array.isArray(r.sections)?r.sections:[]}
+function simpleBlogCompatible(r){const a=simpleBlogSections(r);return (!r.sections||Array.isArray(r.sections))&&a.length<=1&&(!a.length||a[0].heading==='About this blog'&&Array.isArray(a[0].blocks)&&a[0].blocks.every(b=>['paragraph','image','video'].includes(b.type))&&a[0].blocks.filter(b=>b.type==='paragraph').length<=1);}
+const simpleBlogFields=adminFields;
+adminFields=function(k,r){if(!simpleBlogActive()||simpleBlogAdvanced||!simpleBlogCompatible(r))return simpleBlogFields(k,r);return [['title','Blog title'],['sections','About this blog','structured'],['image','Cover photo (optional until publishing)','photo']];};
+const simpleBlogField=field;
+field=function(f,r){if(!simpleBlogActive()||simpleBlogAdvanced||!simpleBlogCompatible(r)||f[0]!=='sections')return simpleBlogField(f,r);const blocks=simpleBlogSections(r)[0]?.blocks||[],text=blocks.find(b=>b.type==='paragraph')?.text||'';return `<div class="wide"><label>About this blog<textarea id="simple-blog-text" rows="8" placeholder="Write your story...">${esc(text)}</textarea></label><div class="toolbar"><label class="photo-choose">+ Add photos<input id="simple-blog-photos" type="file" multiple accept="image/jpeg,image/png,image/webp,image/avif"></label><button type="button" id="simple-blog-video">+ Add video</button></div>${blocks.map((b,i)=>b.type==='paragraph'?'':`<div class="indus-item"><div class="toolbar"><strong class="grow">${b.type==='image'?'Photo':'Video'}</strong><button type="button" data-simple-remove="${i}">Remove</button></div>${b.type==='image'?`${safeImage(b.src)?`<img class="thumb" src="${safeImage(b.src)}" alt="">`:''}${structNode(['sections',0,'blocks',i,'alt'],b.alt||'','Photo description (ALT)')}`:`${structNode(['sections',0,'blocks',i,'url'],b.url||'','YouTube or Vimeo link')}${structNode(['sections',0,'blocks',i,'title'],b.title||'','Video title')}`}</div>`).join('')}</div>`;};
+const simpleBlogView=editorView;
+editorView=function(){const html=simpleBlogView();if(!simpleBlogActive())return html;return html.replace('<div class="panel"><div class="fields">',`<div class="panel"><button type="button" id="simple-blog-toggle">${simpleBlogAdvanced||!simpleBlogCompatible(editor)?'Simple editor':'Advanced settings &amp; SEO'}</button>${!simpleBlogCompatible(editor)?'<p>This article has existing chapters or advanced blocks. Full editor retained to protect content.</p>':''}<div class="fields">`);};
+function simpleBlogChange(fn){const a=clone(simpleBlogSections(editor));if(!a.length)a.push({heading:'About this blog',paragraphs:[],blocks:[]});fn(a[0].blocks);structCommit('sections',a);}
+const simpleBlogBind=bind;
+bind=function(){simpleBlogBind();if(!simpleBlogActive())return;const toggle=$('#simple-blog-toggle');if(toggle)toggle.onclick=()=>{if(busy||photoBusy)return;if(!simpleBlogCompatible(editor))return toast('Existing chapters require the full editor.');simpleBlogAdvanced=!simpleBlogAdvanced;structRerender()};const text=$('#simple-blog-text');if(!text)return;text.oninput=()=>{if(busy||photoBusy)return;simpleBlogChange(a=>{const b=a.find(x=>x.type==='paragraph');if(b)b.text=text.value;else a.unshift({type:'paragraph',text:text.value})});refreshStructPreview()};$('#simple-blog-video').onclick=()=>{if(busy||photoBusy)return;simpleBlogChange(a=>{if(a.length<80)a.push(blogTemplates.video())});structRerender()};root.querySelectorAll('[data-simple-remove]').forEach(e=>e.onclick=()=>{if(busy||photoBusy)return;simpleBlogChange(a=>a.splice(Number(e.dataset.simpleRemove),1));structRerender()});$('#simple-blog-photos').onchange=async e=>{if(busy||photoBusy)return;const target=editor;photoBusy=true;try{for(const file of Array.from(e.target.files).slice(0,20)){if((simpleBlogSections(editor)[0]?.blocks||[]).length>=80)break;const src=await preparePhoto(file,['sections','image']);if(editor!==target)return;simpleBlogChange(a=>a.push({...blogTemplates.image(),src}));if(!editor.image)structSet(['image'],src);}toast('Photos attached. Save your draft.');}catch(err){toast(err.message)}finally{photoBusy=false;if(editor===target)structRerender()}};};
+const simpleBlogPersist=persist;
+persist=async function(stage){if(simpleBlogActive()&&!simpleBlogAdvanced&&simpleBlogCompatible(editor)&&!busy&&!photoBusy){const r=editor,body=simpleBlogSections(r)[0]?.blocks?.find(b=>b.type==='paragraph')?.text?.trim()||'';const today=new Date().toISOString().slice(0,10);if(!r.slug)r.slug=journalSlug(r);if(!r.excerpt&&body)r.excerpt=body.replace(/\s+/g,' ').slice(0,155);if(!r.description&&body)r.description=r.excerpt;if(!r.metaTitle&&r.title)r.metaTitle=r.title;if(!r.metaDescription&&body)r.metaDescription=r.excerpt;if(stage==='Published'){if(!r.author||!r.image||!r.alt){simpleBlogAdvanced=true;renderMain();return toast('Complete verified author, cover photo and cover ALT before publishing.');}if(!r.publishedAt)r.publishedAt=today;r.updatedAt=today;r.status='published';}else if(!r.status||r.status==='New')r.status='draft';}return simpleBlogPersist(stage)};
 
 boot();
 

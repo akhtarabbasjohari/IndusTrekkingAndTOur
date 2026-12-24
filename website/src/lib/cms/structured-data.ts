@@ -41,5 +41,10 @@ function validDate(value:string|undefined){return value&&Number.isFinite(Date.pa
 export function articleSchema(origin:URL,story:JournalStory){
  const path='/blogs/'+story.slug,url=absolute(origin,path),image=schemaImage(origin,story.cover),published=validDate(story.publishedAt),modified=validDate(story.updatedAt);
  if(story.status!=='published'||!story.author||!published)return;
- return {'@context':context,'@graph':[organizationNode(origin),{'@type':'BlogPosting','@id':url+'#article',url,mainEntityOfPage:url,headline:story.title,description:story.excerpt,datePublished:published,dateModified:modified&&Date.parse(modified)>=Date.parse(published)?modified:published,author:{'@type':story.author===brand?'Organization':'Person',name:story.author},publisher:{'@id':organizationId(origin)},inLanguage:'en',...(image?{image:[image]}:{})},breadcrumbNode(origin,path,[['Home','/'],['Travel Guides & Stories','/blogs'],[story.title,path]])]};
+ const videos=(story.sections??[]).flatMap(s=>s.blocks??[]).flatMap(b=>{
+  if(b.type!=='video'||!b.description||!b.uploadDate)return [];
+  const thumbnail=schemaImage(origin,b.thumbnail);
+  return thumbnail?[{'@type':'VideoObject','@id':url+'#video-'+b.provider+'-'+b.id,name:b.title,description:b.description,thumbnailUrl:thumbnail,uploadDate:b.uploadDate,embedUrl:b.embed,isPartOf:{'@id':url+'#article'}}]:[];
+ }).filter((v,i,arr)=>arr.findIndex(x=>x['@id']===v['@id'])===i);
+ return {'@context':context,'@graph':[organizationNode(origin),{'@type':'BlogPosting','@id':url+'#article',url,mainEntityOfPage:url,headline:story.title,description:story.excerpt,datePublished:published,dateModified:modified&&Date.parse(modified)>=Date.parse(published)?modified:published,author:{'@type':story.author===brand?'Organization':'Person',name:story.author},publisher:{'@id':organizationId(origin)},inLanguage:'en',...(image?{image:[image]}:{})},breadcrumbNode(origin,path,[['Home','/'],['Travel Guides & Stories','/blogs'],[story.title,path]]),...videos]};
 }

@@ -17,6 +17,93 @@ export function itineraryQuestions(trip:Adventure,itinerary?:AdventureItinerary)
  ];
 }
 
+
+const destinationDecisionQuestions: Record<string,[string,string][]> = {
+  "k2-base-camp-trek": [
+    [
+      "Is the K2 Base Camp Trek the same as climbing K2?",
+      "No. The trek approaches the base of K2 through the Baltoro region; it does not include a summit attempt. Ask for a trekking quotation rather than a mountaineering expedition proposal."
+    ],
+    [
+      "What should I compare between K2 Base Camp trek operators?",
+      "Compare the walking itinerary, acclimatization days, camping arrangements, porter baggage allowance, domestic transfers and provisions for delays. Compare written inclusions rather than headline prices."
+    ]
+  ],
+  "k2-gondogoro-la-trek": [
+    [
+      "How is the Gondogoro La trek different from the standard K2 Base Camp trek?",
+      "The Gondogoro La itinerary aims to cross a high mountain pass towards Hushe instead of returning by the classic Baltoro route. The crossing is conditional and requires separate assessment."
+    ],
+    [
+      "What should a Gondogoro La quotation explain?",
+      "Ask whether the crossing is provisional, how suitability is assessed, what support is included and what alternative arrangements apply if the crossing cannot proceed."
+    ]
+  ],
+  "fairy-meadows-trek": [
+    [
+      "Does visiting Fairy Meadows include Nanga Parbat Base Camp?",
+      "Not necessarily. Fairy Meadows is a destination in its own right. A visit towards the Nanga Parbat Base Camp viewpoint is an additional walking objective. Check your selected itinerary."
+    ],
+    [
+      "Is a Fairy Meadows tour different from a Fairy Meadows trek?",
+      "Compare walking days, jeep transfers and overnight arrangements. A sightseeing visit and a longer trekking itinerary can have different requirements."
+    ]
+  ],
+  "latok-ogre-peaks": [
+    [
+      "Is the Latok group the same mountain as the Ogre?",
+      "No. The Latok group and Baintha Brakk, known as the Ogre, are separate objectives in the Central Karakoram."
+    ],
+    [
+      "How can international climbers plan a Latok expedition?",
+      "Specify the mountain, intended climbing objective, team size, previous experience, preferred season and desired logistical support. A regional enquiry does not imply a confirmed ascent itinerary."
+    ]
+  ],
+  "ladyfinger-peak": [
+    [
+      "Can tourists see Ladyfinger Peak without climbing it?",
+      "Yes. Ladyfinger, also known as Bublimotin, is visible from parts of Hunza including Karimabad when conditions allow. Sightseeing and technical climbing are different services."
+    ],
+    [
+      "Is Ladyfinger Peak the same as Hunza Peak?",
+      "No. They are neighbouring but distinct mountain objectives. Specify the intended peak in your enquiry."
+    ]
+  ],
+  "great-trango-tower": [
+    [
+      "What is the difference between Great Trango and Nameless Tower?",
+      "They are distinct climbing objectives within the Trango group. A proposal should identify the exact mountain, summit and climbing line."
+    ],
+    [
+      "Can international climbing teams request Great Trango logistics?",
+      "Explain whether your team needs approach and base camp logistics or a separately assessed climbing service. Request a written breakdown of the proposed support."
+    ]
+  ],
+  "hunza-valley-tour": [
+    [
+      "What is the difference between Central Hunza and Upper Hunza?",
+      "Karimabad and its historic forts are commonly associated with Central Hunza. Upper Hunza offers a different landscape around Gulmit, Passu and Attabad Lake."
+    ],
+    [
+      "Can a Hunza tour focus on culture rather than trekking?",
+      "Discuss an itinerary with historic buildings, village visits and local culture. Ask about walking requirements, transport and accommodation."
+    ]
+  ],
+  "skardu-valley-tour": [
+    [
+      "Is a Skardu Valley tour the same as a K2 trek?",
+      "No. Skardu is a gateway to the Karakoram, but a valley tour focuses on Baltistan scenery and heritage rather than a multi-day glacier trek."
+    ],
+    [
+      "What should visitors compare when choosing a Skardu tour?",
+      "Check whether Kachura lakes, Kharpocho Fort and Manthal Buddha Rock are included or optional. Compare transport, overnight locations and time allowed for each visit."
+    ]
+  ]
+};
+export function destinationQuestions(trip:Adventure,itinerary?:AdventureItinerary):ContentQuestion[]{
+ return [...itineraryQuestions(trip,itinerary),...(destinationDecisionQuestions[trip.slug]??[]).map(([question,answer])=>({question,answer}))];
+}
+
 // International planning guidance is shared across the existing destination FAQs.
 export function internationalQuestions(trip:Adventure):ContentQuestion[]{
  const technical=trip.kind==='climbing'||trip.kind==='expeditions';

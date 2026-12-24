@@ -2,6 +2,7 @@ import Link from '@/components/performance/NavigationLink';
 import type { JournalStory } from '@/content/indus-journal';
 import { ArrowUpRight, ArrowLeft, ChevronRight, MapPin, BookOpen, CalendarDays, Camera, Compass, ShieldCheck } from 'lucide-react';
 import StoryControls from './StoryControls';
+import ArticleBlocks from './ArticleBlocks';
 import styles from './ImmersiveArticle.module.css';
 
 type StoryPhoto = {src:string; alt:string; caption?:string};
@@ -43,9 +44,9 @@ export default function ImmersiveArticle({story,preview=false,relatedAdventure}:
             {story.sections.map((section,i)=><section id={`chapter-${i+1}`} className={styles.chapter} key={i}>
               <p className={styles.chapterIndex}>CHAPTER {String(i+1).padStart(2,'0')} <span className={styles.chapterLine}/></p>
               <h2>{section.heading}</h2>
-              {section.paragraphs.map((p,j)=><p className={styles.prose} key={j}>{p}</p>)}
-              {i===0&&<figure className={styles.featureFigure}><div style={{backgroundImage:`url("${photos[0]?.src||story.cover}")`}} role="img" aria-label={photos[0]?.alt||`${story.destination} mountain scenery`}/><figcaption>{photos[0]?.caption||`Landscape from ${story.destination}. Photo illustration; confirm location before publication.`}</figcaption></figure>}
-              {i===1&&photos.length>1&&<div className={styles.photoPair}>{photos.slice(1,3).map((p,j)=><figure key={j}><img src={p.src} alt={p.alt} loading="lazy"/><figcaption>{p.caption||p.alt}</figcaption></figure>)}</div>}
+              {section.blocks?<ArticleBlocks blocks={section.blocks}/>:section.paragraphs.map((p,j)=><p className={styles.prose} key={j}>{p}</p>)}
+              {!section.blocks&&i===0&&<figure className={styles.featureFigure}><div style={{backgroundImage:`url("${photos[0]?.src||story.cover}")`}} role="img" aria-label={photos[0]?.alt||`${story.destination} mountain scenery`}/><figcaption>{photos[0]?.caption||`Landscape from ${story.destination}. Photo illustration; confirm location before publication.`}</figcaption></figure>}
+              {!section.blocks&&i===1&&photos.length>1&&<div className={styles.photoPair}>{photos.slice(1,3).map((p,j)=><figure key={j}><img src={p.src} alt={p.alt} loading="lazy"/><figcaption>{p.caption||p.alt}</figcaption></figure>)}</div>}
             </section>)}
             <section className={styles.practical} aria-label="Trip planning tips" data-indus-clean-section="true"><p className={styles.goldLabel}>YOUR NEXT STEP</p>
 <h2 data-indus-clean-heading="true">Plan with purpose.</h2><div className={styles.practicalCards}><Link href="/travel-essentials"><Compass size={22}/><strong>Travel Essentials</strong><span>Preparation, equipment and official resources</span><ArrowUpRight size={16}/></Link><Link href="/faq"><ShieldCheck size={22}/><strong>Before You Book</strong><span>Visas, altitude, bookings and insurance</span><ArrowUpRight size={16}/></Link></div></section>

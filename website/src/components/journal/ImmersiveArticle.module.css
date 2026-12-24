@@ -57,3 +57,26 @@
 
 }
 /* INDUS_THREE_CARD_CENTER_END */
+
+/* Ordered article media only; existing journal layout is unchanged. */
+.mediaFigure{margin:1.5rem 0;min-width:0}
+.mediaFigure img{width:100%;height:auto;aspect-ratio:16/9;object-fit:contain;background:#eef1f2;border-radius:8px;display:block}
+.mediaFigure figcaption{font-size:.85rem;line-height:1.5;margin-top:.5rem}
+.articleGallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:1rem}
+.articleGallery .mediaFigure{margin:.5rem 0}
+.videoFrame{position:relative;aspect-ratio:16/9;width:100%;overflow:hidden;border-radius:8px;background:#102c38;color:#fff}
+.videoFrame iframe,.videoPlay{position:absolute;inset:0;width:100%;height:100%;border:0}
+.videoPlay{cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.6rem;background:#102c38;color:#fff;padding:1rem;font:inherit}
+.videoPlay img{position:absolute;inset:0;height:100%;object-fit:cover;opacity:.45;border-radius:0}
+.videoPlay span,.videoPlay strong,.videoPlay small{position:relative;z-index:1;text-shadow:0 1px 5px #000}
+.videoPlay span{font-size:2.5rem}.videoPlay:focus-visible{outline:3px solid #cda85e;outline-offset:-4px}
+.articleQuote{border-left:3px solid #b18432;padding:1rem;margin:1.25rem 0}
+.articleList{padding-left:1.5rem;line-height:1.7}
+.tableScroll{overflow:auto;margin:1.25rem 0}
+.tableScroll table{border-collapse:collapse;width:100%}.tableScroll th,.tableScroll td{border:1px solid #a5a5a5;text-align:left;padding:.6rem}
+
+.articlePhotoButton{display:block;padding:0;border:0;width:100%;background:transparent;cursor:zoom-in;text-align:left}
+.articlePhotoDialog{max-width:94vw;max-height:94vh;margin:auto;padding:1rem;border:0;border-radius:8px;background:#102c38;color:white}
+.articlePhotoDialog::backdrop{background:rgba(0,0,0,.82)}
+.articlePhotoDialog button{display:block;margin:0 0 .5rem auto;padding:.5rem;color:#fff;background:#163e50;border:1px solid #fff;cursor:pointer}
+.articlePhotoDialog img{max-width:88vw;max-height:75vh;aspect-ratio:auto;width:auto;margin:auto}

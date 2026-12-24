@@ -6,7 +6,17 @@
  * Never enter invented trip reports, credentials, dates, or claims.
  */
 export type JournalCategory = 'Destinations' | 'Trekking' | 'Expeditions' | 'Climbing' | 'Travel Tips' | 'Culture' | 'Seasons';
-export type JournalSection = { heading: string; paragraphs: string[] };
+export type JournalPhoto={src:string;alt:string;caption?:string};
+export type JournalVideo={type:'video';provider:'youtube'|'vimeo';id:string;embed:string;url:string;title:string;description:string;caption:string;thumbnail:string;uploadDate:string};
+export type JournalBlock=
+ | {type:'paragraph'|'heading'|'quote';text:string}
+ | ({type:'image'} & JournalPhoto)
+ | {type:'gallery';images:JournalPhoto[]}
+ | JournalVideo
+ | {type:'link';href:string;text:string}
+ | {type:'list';items:string[];ordered:boolean}
+ | {type:'table';rows:string[][]};
+export type JournalSection = { heading: string; paragraphs: string[]; blocks?:JournalBlock[] };
 export type JournalStory = {
   slug: string;
   title: string;

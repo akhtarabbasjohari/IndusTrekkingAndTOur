@@ -3,6 +3,7 @@ import {journalStories,journalCategories,isPublished,type JournalStory,type Jour
 import {readPublished} from './content';
 import {publishedImage,text} from '../indus-published';
 import {rows} from './adapters';
+import {normalizeBlogSections} from './blog-content-blocks.mjs';
 export function mergeJournal(source:JournalStory[],records:Record<string,Record<string,unknown>>):JournalStory[]{
  const result=new Map(source.map(s=>[s.slug,s]));
  const claimed=new Set<string>();
@@ -15,7 +16,9 @@ export function mergeJournal(source:JournalStory[],records:Record<string,Record<
   if(claimed.has(slug))continue;claimed.add(slug);
   if(p.visible===false){result.delete(slug);continue;}
   const old=result.get(slug),title=text(p.title),category=text(p.category),excerpt=text(p.excerpt),destination=text(p.destination),cover=publishedImage(p.image??p.cover);
-  const sections=rows(p.sections)?.flatMap(v=>{if(!v||typeof v!=='object'||Array.isArray(v))return [];const x=v as Record<string,unknown>;return typeof x.heading==='string'&&Array.isArray(x.paragraphs)&&x.paragraphs.every(y=>typeof y==='string')?[{heading:x.heading,paragraphs:x.paragraphs as string[]}]:[];});
+  const rawSections=rows(p.sections);
+ const hasBlocks=rawSections?.some(v=>v&&typeof v==='object'&&Object.hasOwn(v,'blocks'));
+ const sections=hasBlocks?normalizeBlogSections(rawSections,publishedImage) as JournalStory['sections']|undefined:rows(p.sections)?.flatMap(v=>{if(!v||typeof v!=='object'||Array.isArray(v))return [];const x=v as Record<string,unknown>;return typeof x.heading==='string'&&Array.isArray(x.paragraphs)&&x.paragraphs.every(y=>typeof y==='string')?[{heading:x.heading,paragraphs:x.paragraphs as string[]}]:[];});
   // No editorial approval inferred from the CMS publish action alone.
   if(!title||!category||!journalCategories.includes(category as JournalCategory)||category==='All Stories'||!excerpt||!destination||!cover||!sections?.length){if(old&&isPublished(old))result.delete(slug);continue;}
   const candidate:JournalStory={slug,title,category:category as JournalCategory,excerpt,destination,cover,sections,status:p.status==='published'?'published':'draft',author:text(p.author),publishedAt:text(p.publishedAt),updatedAt:text(p.updatedAt)};

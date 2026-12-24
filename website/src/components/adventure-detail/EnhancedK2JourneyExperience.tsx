@@ -1,7 +1,7 @@
 'use client';
 import {routeModel} from '@/components/maps/route-model';
 import {routeGlance} from './route-glance';
-import {itineraryQuestions} from '@/lib/cms/content-seo-model';
+import {destinationQuestions} from '@/lib/cms/content-seo-model';
 import JourneyRouteMap from '@/components/maps/JourneyRouteMap';
 import type {CmsPlan} from '@/lib/cms/itinerary';
 import type {AdventureItinerary} from '@/lib/cms/itinerary-seo-model';
@@ -41,7 +41,7 @@ export default function K2JourneyExperience({trip,plan,itinerary,researchSlug,de
  const allOpen=openDays.length===days.length;
  const changeDay=(n:number)=>setOpenDays(prev=>prev.includes(n)?prev.filter(x=>x!==n):[...prev,n]);
  const selectTab=(id:string)=>{setActiveTab(id);document.getElementById(id)?.scrollIntoView({behavior:'smooth',block:'start'})};
- const faqs=[...itineraryQuestions(trip,itinerary).map(f=>({q:f.question,a:f.answer,href:f.href,label:f.label,guide:f.guide,guideLabel:f.guideLabel})),...baseFaqs.filter(f=>!itinerary?.cms||!['Is this a confirmed package?','Is the Gondogoro La crossing included?'].includes(f.q)).map(f=>({...f,href:undefined,label:undefined,guide:undefined,guideLabel:undefined}))];
+ const faqs=[...destinationQuestions(trip,itinerary).map(f=>({q:f.question,a:f.answer,href:f.href,label:f.label,guide:f.guide,guideLabel:f.guideLabel})),...baseFaqs.filter(f=>!itinerary?.cms||!['Is this a confirmed package?','Is the Gondogoro La crossing included?'].includes(f.q)).map(f=>({...f,href:undefined,label:undefined,guide:undefined,guideLabel:undefined}))];
  const printItinerary=()=>window.print();
  return <main className={styles.page}>
   <section className={styles.hero} style={{backgroundImage:`linear-gradient(90deg,rgba(4,28,43,.88) 0%,rgba(4,28,43,.45) 52%,rgba(4,28,43,.1) 100%),url('${trip.image}')`}}>

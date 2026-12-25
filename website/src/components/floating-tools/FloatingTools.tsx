@@ -1,5 +1,7 @@
 'use client';
 
+
+import IndusLintLink from "next/link";
 import { whatsappLink, whatsappPageMessage } from "@/lib/whatsapp-link";
 import {destinationLink} from '@/lib/cms/destination-path';
 import { useEffect, useRef, useState } from 'react';
@@ -127,12 +129,12 @@ export default function FloatingTools({whatsappNumber}:{whatsappNumber?:string}=
  const whatsapp=String(whatsappNumber??config.whatsappNumber??'');
  const whatsUrl=whatsappLink(whatsapp)||'/contact';
  useEffect(()=>{
-   const u = new URL(window.location.href);
+   const frame=requestAnimationFrame(()=>{const u = new URL(window.location.href);
    const active = u.hostname.endsWith('.translate.goog')
      ? u.searchParams.get('_x_tr_tl') || 'en'
      : 'en';
    setLang(langs.some(([c])=>c===active)?active:'en');
- },[]);
+ });return()=>cancelAnimationFrame(frame);},[]);
  useEffect(()=>{if(open==='assistant'&&!document.hidden){const el=scrollRef.current;el?.scrollTo({top:el.scrollHeight,behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});}},[messages,open]);
  useEffect(()=>{const close=(e:KeyboardEvent)=>{if(e.key==='Escape')setOpen(null)};window.addEventListener('keydown',close);return ()=>window.removeEventListener('keydown',close)},[]);
  const [searching,setSearching]=useState(false);
@@ -196,7 +198,7 @@ export default function FloatingTools({whatsappNumber}:{whatsappNumber?:string}=
       <div className={styles.messages} ref={scrollRef} aria-live="polite" aria-busy={searching}>{messages.map((m,i)=><div className={`${styles.message} ${m.role==='user'?styles.fromUser:styles.fromAssistant}`} key={i}><div className={styles.answerText}>{m.text.split(/\r?\n/).map((line,j)=><div key={j}>{line.split(/(\*\*[^*]+\*\*)/g).map((part,k)=>part.startsWith('**')&&part.endsWith('**')?<strong key={k}>{part.slice(2,-2)}</strong>:part)}</div>)}</div>{m.matches&&<div className={styles.matchList}>{m.matches.map(a=><a key={a.kind+':'+a.slug} href={destinationLink(a.href)}><span>{a.title}<small>{a.region}</small></span><ArrowUpRight size={15}/></a>)}</div>}{m.actions?.length?<div className={styles.matchList}>{m.actions.filter(a=>['/journeys/custom','/contact','/travel-essentials','/faq','/about-us','/trekking','/expeditions','/climbing','/journeys','/destinations','/blogs'].includes(a.href)).map(a=><a key={a.href} href={destinationLink(a.href)}><span>{a.title}</span><ArrowUpRight size={15}/></a>)}</div>:null}</div>)}{searching&&<p role="status">Finding an answer…</p>}</div>
       <form className={styles.chatForm} onSubmit={e=>{e.preventDefault();send()}}><input value={draft} onChange={e=>setDraft(e.target.value)} maxLength={600} aria-label="Ask about trips" placeholder="Ask about K2, Hunza, trekking..."/><button type="submit" aria-label="Send question" disabled={!draft.trim()||searching}><Send size={18}/></button></form>
       <button type="button" disabled={searching} className={styles.panelFooterLink} style={{background:"transparent",border:0,cursor:searching?"default":"pointer"}} onClick={()=>{setMessages([{role:'assistant',text:chatSettings.welcome}]);setDraft('')}}>New conversation</button>
-      <a className={styles.panelFooterLink} href="/contact">Need a person? Contact our team <ExternalLink size={14}/></a>
+      <IndusLintLink className={styles.panelFooterLink} href="/contact">Need a person? Contact our team <ExternalLink size={14}/></IndusLintLink>
     </>:<>
       <div className={styles.langIntro}>Select your preferred website language.</div>
       <p className={styles.langLabel}>Select a language</p>

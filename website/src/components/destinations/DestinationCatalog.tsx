@@ -45,7 +45,7 @@ export default function DestinationCatalog(
  const [readyFilterKey,setReadyFilterKey]=useState<string|null>(null);
  const filterKey='indus-catalog-filters:'+ (fixedKind??'all');
  const filtersReady=readyFilterKey===filterKey;
- useEffect(()=>{
+ useEffect(()=>{const frame=requestAnimationFrame(()=>{
   try{const v=JSON.parse(sessionStorage.getItem(filterKey)??'null');if(v&&typeof v==='object'){
    if(['all','trekking','expeditions','climbing','journeys'].includes(v.category))setCategory(v.category);
    if(typeof v.query==='string')setQuery(v.query);
@@ -55,13 +55,10 @@ export default function DestinationCatalog(
    if(['','custom','short','medium','long','extended'].includes(v.duration))setDuration(v.duration);
    if(['recommended','shortest','longest'].includes(v.sort))setSort(v.sort);
   }}catch{}finally{setReadyFilterKey(filterKey)}
- },[filterKey]);
+ });return()=>cancelAnimationFrame(frame);},[filterKey]);
  useEffect(()=>{if(filtersReady)try{sessionStorage.setItem(filterKey,JSON.stringify({category,query,region,level,season,duration,sort}))}catch{}},[filtersReady,filterKey,category,query,region,level,season,duration,sort]);
 
- useEffect(()=>{
-  if(!fixedKind)setSelected(loadComparison(all));
-  setComparisonReady(true);
- },[fixedKind,all]);
+ useEffect(()=>{const frame=requestAnimationFrame(()=>{if(!fixedKind)setSelected(loadComparison(all));setComparisonReady(true);});return()=>cancelAnimationFrame(frame);},[fixedKind,all]);
 
  useEffect(()=>{
   if(comparisonReady&&!fixedKind){
@@ -147,7 +144,7 @@ export default function DestinationCatalog(
   return filtered;
  },[pool,category,query,region,level,season,duration,sort]);
 
- useEffect(()=>{setVisibleCount(12)},[category,query,region,level,season,duration,sort,fixedKind]);
+ useEffect(()=>{const frame=requestAnimationFrame(()=>setVisibleCount(12));return()=>cancelAnimationFrame(frame);},[category,query,region,level,season,duration,sort,fixedKind]);
 
  function reset(){
   setCategory('all');setQuery('');setRegion('');

@@ -1,4 +1,5 @@
-export type CmsDay={title:string;mode:string;time:string;overnight:string;details:string;gallery?:string[];from?:string;to?:string;altitude?:string;distance?:string;meals?:string;activities?:string};
+import {galleryAltFor} from './cms-content-model.js';
+export type CmsDay={title:string;mode:string;time:string;overnight:string;details:string;gallery?:string[];galleryAlt?:Record<string,string>;from?:string;to?:string;altitude?:string;distance?:string;meals?:string;activities?:string};
 export type CmsPlan={duration?:string;days?:CmsDay[];price?:string;currency?:string;included?:string[];excluded?:string[];departures?:string[];groupSize?:string;fitness?:string};
 export function parsePlan(p:Record<string,unknown>|undefined):CmsPlan|undefined{
  if(!p||p.visible===false)return;
@@ -16,6 +17,7 @@ export function parsePlan(p:Record<string,unknown>|undefined):CmsPlan|undefined{
 function dayExtras(d:Record<string,unknown>):Partial<CmsDay>{
  const out:Partial<CmsDay>={};for(const k of ['from','to','altitude','distance','meals','activities'] as const){if(typeof d[k]==='string'&&d[k].trim())out[k]=d[k].trim().slice(0,4000);}
  if(Array.isArray(d.gallery)){const photos=d.gallery.filter((v):v is string=>typeof v==='string').map(v=>/^\/api\/media\?path=[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.webp$/.test(v)?v.replace('/api/media?','/api/public-media?'):/^\/(?:images|indus-optimized)\/[a-zA-Z0-9_./-]+\.(?:jpg|jpeg|png|webp|avif)$/i.test(v)&&!v.includes('..')?v:'').filter(Boolean);if(photos.length)out.gallery=[...new Set(photos)].slice(0,20);}
+ if(out.gallery){const alt=Object.fromEntries(out.gallery.flatMap(src=>{const value=galleryAltFor(d.galleryAlt,src);return value?[[src.replace('/api/public-media?','/api/media?'),value]]:[]}));if(Object.keys(alt).length)out.galleryAlt=alt;}
  return out;
 }
 

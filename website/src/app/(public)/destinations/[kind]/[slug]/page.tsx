@@ -58,7 +58,7 @@ async function DestinationDetailsContent({params}:Props){
  const plan=destinationPlan(entry.fields);const searchContent=destinationSearchContent(entry);const itinerary=searchContent.itinerary;const relatedEntries=(await getPublishedCatalogue()).filter(x=>x.trip.kind===trip.kind&&x.trip.slug!==slug).sort((a,b)=>Number(trip.slug==='biafo-hispar-trek'&&b.trip.slug==='snow-lake-hispar-la-trek'&&b.fields.index!==false)-Number(trip.slug==='biafo-hispar-trek'&&a.trip.slug==='snow-lake-hispar-la-trek'&&a.fields.index!==false)||Number(b.trip.region===trip.region)-Number(a.trip.region===trip.region)||Number(b.trip.level===trip.level)-Number(a.trip.level===trip.level)).slice(0,4);const related=relatedEntries.map(x=>x.trip);
 
  const researchSlug=legacyResearchSlug(entry);
- const destinationFacts=<PublishedTripFacts plan={plan} destination images={entry.legacy?trip.cmsGallery:undefined}/>;
+ const destinationFacts=<PublishedTripFacts plan={plan} destination images={entry.legacy?trip.cmsGallery:undefined} galleryAlt={trip.cmsGalleryAlt}/>;
  const packageHref='/'+trip.kind+'/'+trip.slug;
  return <>
   

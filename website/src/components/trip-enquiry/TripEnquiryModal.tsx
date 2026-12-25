@@ -48,7 +48,7 @@ export default function TripEnquiryModal({whatsappNumber}:{whatsappNumber?:strin
   const [mobile, setMobile] = useState(false);
   const [step, setStep] = useState(0);
   const [activeChoice,setActiveChoice]=useState<string|null>(null);
-  useEffect(()=>setActiveChoice(null),[step,open,mobile]);
+  useEffect(()=>{const frame=requestAnimationFrame(()=>setActiveChoice(null));return()=>cancelAnimationFrame(frame);},[step,open,mobile]);
   const mobileForm = useRef<HTMLFormElement>(null);
   const stepHeading = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
@@ -72,7 +72,7 @@ export default function TripEnquiryModal({whatsappNumber}:{whatsappNumber?:strin
   const set = <K extends keyof TripForm>(key: K, value: TripForm[K]) => setForm(prev => ({ ...prev, [key]: value }));
 
   useEffect(() => {
-    setMounted(true);
+    const frame=requestAnimationFrame(()=>setMounted(true));
     const handleLink = (event: MouseEvent) => {
       if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
       const target = event.target;
@@ -105,7 +105,7 @@ export default function TripEnquiryModal({whatsappNumber}:{whatsappNumber?:strin
       setOpen(true);
     };
     document.addEventListener("click", handleLink, true);
-    return () => document.removeEventListener("click", handleLink, true);
+    return () => {cancelAnimationFrame(frame);document.removeEventListener("click", handleLink, true);};
   }, []);
 
   useEffect(() => {
@@ -238,7 +238,7 @@ export default function TripEnquiryModal({whatsappNumber}:{whatsappNumber?:strin
             <MobileTripChoice desktop id="desktop-tentSingle" label="Private tent" value={form.tentSingle} options={["Not sure","Yes","No"]} onChange={v=>set("tentSingle",v)} active={activeChoice} setActive={setActiveChoice}/>
           </div>
           <h3>03 <span>Describe your ideal trip</span></h3>
-          <label className={styles.field}><span>What exactly would you like us to arrange? (Optional)</span><textarea maxLength={2000} rows={5} value={form.needs} onChange={e=>set("needs",e.target.value)} placeholder="Tell us about the places you want to visit, activities, transportation, hotel or tent preferences, special requirements, food preferences and anything else important to you."/><small>Optional. Please don't include passport numbers, health records or payment information.</small></label>
+          <label className={styles.field}><span>What exactly would you like us to arrange? (Optional)</span><textarea maxLength={2000} rows={5} value={form.needs} onChange={e=>set("needs",e.target.value)} placeholder="Tell us about the places you want to visit, activities, transportation, hotel or tent preferences, special requirements, food preferences and anything else important to you."/><small>Optional. Please don&apos;t include passport numbers, health records or payment information.</small></label>
           <h3>04 <span>Your contact details</span></h3>
           <div className={styles.grid}>
             <Input name="First name *"><input required autoComplete="given-name" value={form.firstName} onChange={e=>set("firstName",e.target.value)}/></Input>

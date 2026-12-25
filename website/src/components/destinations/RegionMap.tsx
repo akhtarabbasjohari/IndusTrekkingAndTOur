@@ -33,15 +33,16 @@ export default function RegionMap({destinations,active,onSelect}:{destinations:D
  const pinch=useRef<{distance:number;mid:XY;view:View}|null>(null);
  const wheelSum=useRef(0),wheelTime=useRef(0);
  const lastTap=useRef<{time:number;p:XY}|null>(null),tapStart=useRef<{id:number;p:XY}|null>(null);
- const viewRef=useRef(view);viewRef.current=view;
+ const viewRef=useRef(view);
+ useEffect(()=>{viewRef.current=view;},[view]);
  function localPoint(x:number,y:number):XY{const r=viewport.current?.getBoundingClientRect();return [x-(r?.left??0),y-(r?.top??0)];}
  function anchored(v:View,z:number,from:XY,to:XY=from):View{const next=clamp(z,MIN_Z,MAX_Z),r=viewport.current?.getBoundingClientRect(),w=r?.width??size.w,h=r?.height??size.h;return {zoom:next,center:[clamp(v.center[0]+(from[0]-w/2)/world(v.zoom)-(to[0]-w/2)/world(next),0,1),clamp(v.center[1]+(from[1]-h/2)/world(v.zoom)-(to[1]-h/2)/world(next),0,1)]};}
  useEffect(()=>{const el=viewport.current;if(!el)return;const wheel=(e:WheelEvent)=>{if((e.target as Element).closest('button,a,select'))return;const r=el.getBoundingClientRect();if(!insideShape(e.clientX-r.left,e.clientY-r.top,r.width,r.height))return;e.preventDefault();const now=performance.now();if(now-wheelTime.current>180)wheelSum.current=0;wheelTime.current=now;wheelSum.current+=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?el.clientHeight:1);if(Math.abs(wheelSum.current)<40)return;const by=wheelSum.current<0?1:-1;wheelSum.current=0;const p=localPoint(e.clientX,e.clientY);setView(v=>anchored(v,v.zoom+by,p));};el.addEventListener('wheel',wheel,{passive:false});return()=>el.removeEventListener('wheel',wheel);},[]);
- useEffect(()=>{const el=wrapper.current;if(!el)return;if(!('IntersectionObserver'in window)){setReady(true);return;}const o=new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting)){setReady(true);o.disconnect();}},{rootMargin:'200px'});o.observe(el);return()=>o.disconnect();},[]);
+ useEffect(()=>{const el=wrapper.current;if(!el)return;if(!('IntersectionObserver'in window)){const frame=requestAnimationFrame(()=>setReady(true));return()=>cancelAnimationFrame(frame);}const o=new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting)){setReady(true);o.disconnect();}},{rootMargin:'200px'});o.observe(el);return()=>o.disconnect();},[]);
  useEffect(()=>{const el=viewport.current;if(!el)return;const update=()=>{const r=el.getBoundingClientRect();if(r.width>0&&r.height>0)setSize(s=>Math.abs(s.w-r.width)+Math.abs(s.h-r.height)<1?s:{w:r.width,h:r.height});};update();if(!('ResizeObserver'in window))return;const ro=new ResizeObserver(update);ro.observe(el);return()=>ro.disconnect();},[ready]);
 
  const allFit=()=>setView(fit(points,size.w,size.h));
- useEffect(()=>{setView(fit(points,size.w,size.h));},[points,size.w,size.h]);
+ useEffect(()=>{const frame=requestAnimationFrame(()=>setView(fit(points,size.w,size.h)));return()=>cancelAnimationFrame(frame);},[points,size.w,size.h]);
  const scale=world(view.zoom),left=view.center[0]*scale-size.w/2,top=view.center[1]*scale-size.h/2;
  function pixel(p:XY):XY{const q=project(p);return [q[0]*scale-left,q[1]*scale-top];}
  const tiles:{x:number;y:number;px:number;py:number}[]=[];const max=2**view.zoom;

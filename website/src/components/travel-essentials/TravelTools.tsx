@@ -50,7 +50,7 @@ export default function TravelTools({preparationOnly=false}:{preparationOnly?:bo
   <div className={styles.toolItems}>{options.map(item=><label className={styles.toolItem} key={item}><input type="checkbox" checked={active.includes(item)} onChange={e=>change(item,e.target.checked)}/><span className={styles.checkSquare}><CheckCircle2 size={17}/></span><span>{item}</span></label>)}</div>
   <div className={styles.toolActions}><button type="button" onClick={copy} className={styles.toolPrimary}><ClipboardCopy size={17}/> Copy checklist</button><button type="button" onClick={()=>window.print()} className={styles.toolSecondary}><Printer size={17}/> Print</button><button type="button" onClick={()=>{preparationOnly?setTasksChecked([]):setChecked([]);setStatus('Checklist reset.')}} className={styles.toolSecondary}><RotateCcw size={16}/> Reset</button></div>
   {status&&<p role="status" className={styles.status}>{status}</p>}
-  <p className={styles.privacyNote}><LockKeyhole size={16}/>{' '}This checklist stays in this browser tab's memory only; it is not uploaded or saved to an account. Your selections reset when you reload the page.</p>
+  <p className={styles.privacyNote}><LockKeyhole size={16}/>{' '}This checklist stays in this browser tab&apos;s memory only; it is not uploaded or saved to an account. Your selections reset when you reload the page.</p>
   {!preparationOnly&&<p className={styles.toolDisclaimer}>This is a general packing starting point, not a verified route-specific gear list. Confirm with your actual operator before departure.</p>}
  </div>
 }

@@ -7,7 +7,7 @@ type Item={id:string;text:string};
 export default function StoryControls({slug,title,toc,photos}:{slug:string;title:string;toc:Item[];photos:Photo[]}){
  const [progress,setProgress]=useState(0);const [active,setActive]=useState(0);const [saved,setSaved]=useState(false);const [remember,setRemember]=useState(false);const [resume,setResume]=useState(0);const [notice,setNotice]=useState('');const [menu,setMenu]=useState(false);const [photo,setPhoto]=useState(-1);
  const rememberRef=useRef(false);const key=`indus-journal:${slug}`;
- useEffect(()=>{try{setSaved(localStorage.getItem(`${key}:saved`)==='yes');const active=localStorage.getItem(`${key}:remember`)==='yes';setRemember(active);rememberRef.current=active;const y=Number(localStorage.getItem(`${key}:position`)||'0');if(active&&Number.isFinite(y)&&y>0)setResume(y);}catch{}},[key]);
+ useEffect(()=>{const frame=requestAnimationFrame(()=>{try{setSaved(localStorage.getItem(`${key}:saved`)==='yes');const active=localStorage.getItem(`${key}:remember`)==='yes';setRemember(active);rememberRef.current=active;const y=Number(localStorage.getItem(`${key}:position`)||'0');if(active&&Number.isFinite(y)&&y>0)setResume(y);}catch{}});return()=>cancelAnimationFrame(frame);},[key]);
  useEffect(()=>{
   let frame=0, timer:ReturnType<typeof setTimeout>|undefined, lastY=window.scrollY, lastProgress=-1, lastActive=-1, dirty=false;
   const flush=()=>{if(timer!==undefined){clearTimeout(timer);timer=undefined;}if(!dirty)return;dirty=false;if(rememberRef.current)try{localStorage.setItem(`${key}:position`,String(Math.round(lastY)));}catch{}};

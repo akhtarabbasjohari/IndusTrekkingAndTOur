@@ -1,3 +1,4 @@
+import CategoryJsonLd from '@/components/seo/CategoryJsonLd';
 import {getPublishedCards} from "@/lib/cms/adventure-catalog";
 import { editablePage } from "@/lib/cms/editable-page";
 import { categoryHero } from "@/lib/cms/category-hero";
@@ -42,7 +43,7 @@ const seasons=[
  {title:copy("autumn"),months:copy("septemberNovember"),description:copy("goldenValleyColorsAndLandscapePhotography")},
  {title:copy("winter"),months:copy("decemberFebruary"),description:copy("limitedAccessibleRoutesAndSelectedWinter")},
 ];
- return <><main id="main-content" className={styles.page}>
+ return <><CategoryJsonLd path="/journeys" metadata={await generateMetadata()}/><main id="main-content" className={styles.page}>
  <section className={styles.hero} style={{backgroundImage:"linear-gradient(95deg,rgba(4,24,36,.96),rgba(4,24,36,.75) 58%,rgba(4,24,36,.26)),url('"+hero.image+"')"}}>
   <div className={styles.wrap}><nav aria-label="Breadcrumb" className={styles.breadcrumb}><Link href="/">Home</Link><ChevronRight size={14}/><span>Tours</span></nav>
    <p className={styles.goldHero}>{hero.eyebrow}</p><h1>{hero.heading}<br/><span>{hero.highlight}</span></h1>

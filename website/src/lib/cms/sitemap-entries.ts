@@ -12,7 +12,7 @@ import {publishedHeroImage} from '@/lib/indus-published';
 import {staticSitemapPaths} from '@/lib/cms/sitemap-registry';
 import type {PublishedFields} from '@/lib/cms/content';
 type Row={content_key:string;kind:string;payload:PublishedFields;published_at:string};
-async function snapshot():Promise<Row[]>{
+async function fetchSnapshot():Promise<Row[]>{
  const url=process.env.INDUS_SUPABASE_URL,key=process.env.INDUS_SUPABASE_PUBLISHABLE_KEY;
  if(!url||!key)throw new Error('CMS not configured');
  const endpoint=new URL('/rest/v1/indus_published',url);
@@ -21,7 +21,24 @@ async function snapshot():Promise<Row[]>{
  const result:Row[]=[];for(let offset=0;offset<100000;){endpoint.searchParams.set('offset',String(offset));const r=await fetch(endpoint,{headers:auth,cache:'no-store',signal:AbortSignal.timeout(8000),redirect:'error'});if(!r.ok)throw new Error('CMS unavailable');const rows=await r.json();if(!Array.isArray(rows))throw new Error('Invalid CMS snapshot');for(const row of rows){if(!row||typeof row.content_key!=='string'||!row.payload||typeof row.payload!=='object'||Array.isArray(row.payload))throw new Error('Invalid CMS row');result.push(row);}if(rows.length<500)return result;offset+=rows.length;}throw new Error('Sitemap snapshot exceeds safety limit');
 }
 
-export type SitemapEntry={path:string;loc:string;title:string;lastmod?:string};
+// Share concurrent requests only; never persist stale CMS data.
+let pendingSnapshot:Promise<Row[]>|undefined;
+
+function snapshot():Promise<Row[]>{
+ if(pendingSnapshot)return pendingSnapshot;
+
+ const task=fetchSnapshot();
+ pendingSnapshot=task;
+
+ void task.then(
+   ()=>{if(pendingSnapshot===task)pendingSnapshot=undefined;},
+   ()=>{if(pendingSnapshot===task)pendingSnapshot=undefined;}
+ );
+
+ return task;
+}
+
+export type SitemapEntry={path:string;loc:string;title:string;description?:string;lastmod?:string};
 export async function getSitemapSnapshot(origin:URL, publicNavigation=false) {
  await connection();
  const rows=await snapshot();const records=new Map(rows.map(r=>[r.content_key,r]));
@@ -38,7 +55,17 @@ export async function getSitemapSnapshot(origin:URL, publicNavigation=false) {
  const entries:SitemapEntry[]=[];for(const [path,source] of paths){const key='seo/page/'+path.slice(1);const relevant=[records.get(key),records.get(path),source].filter((r):r is Row=>!!r);if(publicNavigation&&relevant.some(({payload:p})=>p.visible===false))continue;if(!publicNavigation&&!destinationPolicies.has(path)&&!relevant.every(({payload:p})=>p.index!==false&&p.visible!==false&&p.sitemap!==false&&chosenCanonical(p,path,origin)===path))continue;
  const stamp=source?.published_at;const lastmod=stamp&&Number.isFinite(Date.parse(stamp))&&Date.parse(stamp)<=Date.now()?new Date(stamp).toISOString():undefined;
  const title=tripTitles.get(path)??storyTitles.get(path)??(path==='/'?'Home':path.split('/').pop()!.split('-').map(x=>x.charAt(0).toUpperCase()+x.slice(1)).join(' '));
- entries.push({path,loc:new URL(path,origin).href,title,lastmod});}
+ const description = relevant.flatMap(({payload}) => {
+      const p = payload as Record<string, unknown>;
+      return [p.metaDescription, p.seoDescription,
+              p.description, p.excerpt, p.overview];
+    }).find((v): v is string =>
+      typeof v === 'string' && v.trim().length > 20
+    );
+    entries.push({
+      path,loc:new URL(path,origin).href,
+      title,description,lastmod
+    });}
 
  return {entries,adventures:trips,crawlingAllowed:records.get('seo/page/')?.payload.allowSiteCrawling===true};
 }

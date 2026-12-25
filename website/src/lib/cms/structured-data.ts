@@ -24,7 +24,7 @@ export function schemaEligible(metadata:Metadata,path:string,origin:URL){
  const canonical=metadata.alternates?.canonical;
  return canonicalPath(typeof canonical==='string'?canonical:canonical instanceof URL?canonical.href:undefined,origin)===path;
 }
-export function organizationNode(origin:URL,logo?:string){return {'@type':'Organization','@id':organizationId(origin),name:brand,url:absolute(origin,'/'),...(logo?{logo:{'@type':'ImageObject',url:logo}}:{})};}
+export function organizationNode(origin:URL,logo?:string){return {'@type':['Organization','TravelAgency'],'@id':organizationId(origin),name:brand,url:absolute(origin,'/'),description:'Pakistan-based adventure travel company offering trekking, mountaineering expeditions, rock climbing and cultural tours.',areaServed:{'@type':'Country',name:'Pakistan'},...(logo?{logo:{'@type':'ImageObject',url:logo}}:{})};}
 export function homepageSchema(origin:URL,logo?:string){return {'@context':context,'@graph':[organizationNode(origin,schemaImage(origin,logo)),{'@type':'WebSite','@id':websiteId(origin),name:brand,url:absolute(origin,'/'),inLanguage:'en',publisher:{'@id':organizationId(origin)}}]};}
 export function breadcrumbNode(origin:URL,path:string,crumbs:readonly (readonly [string,string])[]){return {'@type':'BreadcrumbList','@id':absolute(origin,path)+'#breadcrumbs',itemListElement:crumbs.map(([name,href],i)=>({'@type':'ListItem',position:i+1,name,item:absolute(origin,href)}))};}
 export function breadcrumbSchema(origin:URL,path:string,crumbs:readonly (readonly [string,string])[]){return {'@context':context,...breadcrumbNode(origin,path,crumbs)};}
@@ -35,7 +35,7 @@ export function adventureSchema(origin:URL,entry:CatalogEntry,seo:ReturnType<typ
  // Research examples are page content, not advertised commercial trip schedules.
  const sectionId=url+'#itinerary';
  const section=itinerary?.ready?{'@type':'WebPageElement','@id':sectionId,url:sectionId,name:trip.title+' itinerary',isPartOf:{'@id':url+'#webpage'},mainEntity:{'@type':'ItemList',name:itinerary.cms?'Published itinerary stages':'Illustrative itinerary stages',itemListElement:itinerary.days.map((day,i)=>({'@type':'ListItem',position:i+1,name:day.title}))}}:undefined;
- return {'@context':context,'@graph':[organizationNode(origin),{'@type':'WebPage','@id':url+'#webpage',url,name:trip.title,description:trip.subtitle,inLanguage:'en',isPartOf:{'@id':websiteId(origin)},breadcrumb:{'@id':url+'#breadcrumbs'},mainEntity:{'@id':url+'#trip'},...(section?{hasPart:{'@id':sectionId}}:{})},{'@type':'TouristTrip','@id':url+'#trip',name:trip.title,description:trip.subtitle,url,mainEntityOfPage:{'@id':url+'#webpage'},provider:{'@id':organizationId(origin)},...(image?{image}: {})},breadcrumbNode(origin,path,[['Home','/'],[label,'/'+trip.kind],[trip.title,path]]),...(section?[section]:[])]};
+ return {'@context':context,'@graph':[organizationNode(origin),{'@type':'WebPage','@id':url+'#webpage',url,name:trip.title,description:trip.subtitle,inLanguage:'en',isPartOf:{'@id':websiteId(origin)},breadcrumb:{'@id':url+'#breadcrumbs'},mainEntity:{'@id':url+'#trip'},...(section?{hasPart:{'@id':sectionId}}:{})},{'@type':'TouristTrip','@id':url+'#trip',touristType:label,name:trip.title,description:trip.subtitle,url,mainEntityOfPage:{'@id':url+'#webpage'},provider:{'@id':organizationId(origin)},...(image?{image}: {})},breadcrumbNode(origin,path,[['Home','/'],[label,'/'+trip.kind],[trip.title,path]]),...(section?[section]:[])]};
 }
 function validDate(value:string|undefined){return value&&Number.isFinite(Date.parse(value))?value:undefined;}
 export function articleSchema(origin:URL,story:JournalStory){
@@ -47,4 +47,73 @@ export function articleSchema(origin:URL,story:JournalStory){
   return thumbnail?[{'@type':'VideoObject','@id':url+'#video-'+b.provider+'-'+b.id,name:b.title,description:b.description,thumbnailUrl:thumbnail,uploadDate:b.uploadDate,embedUrl:b.embed,isPartOf:{'@id':url+'#article'}}]:[];
  }).filter((v,i,arr)=>arr.findIndex(x=>x['@id']===v['@id'])===i);
  return {'@context':context,'@graph':[organizationNode(origin),{'@type':'BlogPosting','@id':url+'#article',url,mainEntityOfPage:url,headline:story.title,description:story.excerpt,datePublished:published,dateModified:modified&&Date.parse(modified)>=Date.parse(published)?modified:published,author:{'@type':story.author===brand?'Organization':'Person',name:story.author},publisher:{'@id':organizationId(origin)},inLanguage:'en',...(image?{image:[image]}:{})},breadcrumbNode(origin,path,[['Home','/'],['Travel Guides & Stories','/blogs'],[story.title,path]]),...videos]};
+}
+
+
+export function categorySchema(
+ origin:URL,
+ metadata:Metadata,
+ path:string,
+ entries:readonly {path:string;loc:string;title:string}[]
+){
+ if(!schemaEligible(metadata,path,origin))return;
+
+ const labels:Record<string,string>={
+   '/trekking':'Pakistan Trekking Tours',
+   '/expeditions':'Pakistan Mountaineering Expeditions',
+   '/climbing':'Pakistan Rock and Alpine Climbing',
+   '/journeys':'Pakistan Adventure and Cultural Tours',
+   '/destinations':'Pakistan Adventure Destinations'
+ };
+
+ const name=labels[path];
+ if(!name)return;
+
+ const url=absolute(origin,path);
+ const prefix=path==='/destinations'
+   ? '/destinations/'
+   : '/destinations'+path+'/';
+
+ const seen=new Set<string>();
+
+ const items=entries.filter(e=>{
+   if(!e.path.startsWith(prefix))return false;
+   if(canonicalPath(e.loc,origin)!==e.path)return false;
+   if(seen.has(e.loc))return false;
+   seen.add(e.loc);
+   return true;
+ });
+
+ const listId=url+'#adventures';
+
+ return {
+   '@context':context,
+   '@graph':[
+     organizationNode(origin),
+     {
+       '@type':'CollectionPage',
+       '@id':url+'#webpage',
+       url,name,inLanguage:'en',
+       ...(metadata.description
+         ? {description:metadata.description}:{}),
+       isPartOf:{'@id':websiteId(origin)},
+       publisher:{'@id':organizationId(origin)},
+       breadcrumb:{'@id':url+'#breadcrumbs'},
+       mainEntity:{'@id':listId}
+     },
+     {
+       '@type':'ItemList',
+       '@id':listId,
+       name,
+       numberOfItems:items.length,
+       itemListElement:items.map((e,i)=>({
+         '@type':'ListItem',
+         position:i+1,
+         name:e.title,
+         url:e.loc
+       }))
+     },
+     breadcrumbNode(origin,path,[['Home','/'],[name,path]])
+   ]
+ };
 }

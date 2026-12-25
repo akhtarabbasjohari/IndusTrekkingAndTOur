@@ -1,3 +1,4 @@
+import CategoryJsonLd from '@/components/seo/CategoryJsonLd';
 import {getPublishedCards} from "@/lib/cms/adventure-catalog";
 import { editablePage } from "@/lib/cms/editable-page";
 import { categoryHero } from "@/lib/cms/category-hero";
@@ -47,8 +48,8 @@ const faqs=[
  [copy("whatHappensIfWeatherPreventsThe"),copy("weatherRouteConditionsAndTeamSafety")],
  [copy("whatRescueAndInsuranceArrangementsApply"),copy("appropriateClimbingSpecificInsuranceAndA")],
 ];
- return <>
- 
+ return <><CategoryJsonLd path="/climbing" metadata={await generateMetadata()}/>
+
  <main id="main-content" className={styles.page}>
   <section className={styles.hero} style={{backgroundImage:"linear-gradient(90deg,rgba(4,25,38,.96),rgba(4,25,38,.78) 54%,rgba(4,25,38,.24)),url('"+hero.image+"')"}}><div className={styles.wrap}>
    <nav className={styles.breadcrumb} aria-label="Breadcrumb"><Link href="/">Home</Link><ChevronRight size={15}/><span>Climbing</span></nav>

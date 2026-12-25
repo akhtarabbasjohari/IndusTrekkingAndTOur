@@ -1,3 +1,4 @@
+import CategoryJsonLd from '@/components/seo/CategoryJsonLd';
 import {getPublishedCards} from "@/lib/cms/adventure-catalog";
 import { editablePage } from "@/lib/cms/editable-page";
 import { categoryHero } from "@/lib/cms/category-hero";
@@ -41,9 +42,9 @@ const seasons = [
   { title: copy("summer"), period: copy("juneAugust"), description: copy("aCommonPlanningPeriodForMany"), image: copy("image73") },
   { title: copy("autumn"), period: copy("septemberNovember"), description: copy("someValleyAndLowerAltitudeRoutes"), image: copy("image77") },
 ];
- 
-  return <>
-    
+
+  return <><CategoryJsonLd path="/trekking" metadata={await generateMetadata()}/>
+
     <main id="main-content" className={styles.page}>
       <section className={styles.hero} style={{backgroundImage:"linear-gradient(90deg,rgba(5,26,39,.96) 0%,rgba(5,26,39,.82) 48%,rgba(5,26,39,.22) 100%),url('"+hero.image+"')"}}>
         <div className={styles.wrap}>
@@ -103,6 +104,6 @@ const seasons = [
       <section className={styles.finalSection} data-indus-clean-section="true"><div className={styles.wrap}><div className={styles.finalBox}><Compass size={30}/><p className={styles.eyebrowGold}>{copy("yourNextAdventureStartsHere")}</p>
 <h2 data-indus-clean-heading="true" data-indus-centered-title="true">{copy("readyToExplore")} <span>{copy("theMountains")}</span></h2><p>{copy("tellUsTheRouteYouDream")}</p><div className={styles.heroActions} data-indus-section-actions="true"><Link href={copy("journeysCustom")} className={styles.primary}>{copy("planYourTrek")} <ArrowUpRight size={18}/></Link><Link href={copy("contact")} className={styles.outline} data-indus-section-cta="true">{copy("contactOurTeam")} <ArrowUpRight size={18}/></Link></div></div></div></section>
     </main>
-    
+
   </>;
 }

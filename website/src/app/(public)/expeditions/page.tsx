@@ -1,3 +1,4 @@
+import CategoryJsonLd from '@/components/seo/CategoryJsonLd';
 import {getPublishedCards} from "@/lib/cms/adventure-catalog";
 import { editablePage } from "@/lib/cms/editable-page";
 import { categoryHero } from "@/lib/cms/category-hero";
@@ -45,9 +46,9 @@ const questions = [
   [copy("whatHappensIfBadWeatherStops"), copy("weatherAndTeamSafetyCanPrevent")],
   [copy("howAreEmergenciesAndAltitudeIllness"), copy("requestADocumentedCommunicationDescentAnd")],
 ];
- 
-  return <>
-    
+
+  return <><CategoryJsonLd path="/expeditions" metadata={await generateMetadata()}/>
+
     <main id="main-content" className={styles.page}>
       <section className={styles.hero} style={{backgroundImage:"linear-gradient(90deg,rgba(5,25,38,.97),rgba(5,25,38,.78) 52%,rgba(5,25,38,.30)),url('"+hero.image+"')"}}>
         <div className={styles.wrap}>
@@ -120,6 +121,6 @@ const questions = [
         <div className={styles.ctaButtons} data-indus-section-actions="true"><Link href={copy("journeysCustom2")} className={styles.primary} data-indus-section-cta="true">{copy("planYourExpedition")} <ArrowUpRight size={18}/></Link><Link href={copy("contact")} className={styles.ghost} data-indus-section-cta="true">{copy("contactOurTeam")} <ArrowUpRight size={18}/></Link></div>
       </div></div></section>
     </main>
-    
+
   </>;
 }

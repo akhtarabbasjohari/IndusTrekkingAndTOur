@@ -28,10 +28,10 @@ export default function ComparisonPage({adventures}:{adventures:Adventure[]}){
  const [selected,setSelected]=useState<string[]>([]);
  const [ready,setReady]=useState(false);
 
- useEffect(()=>{
+ useEffect(()=>{const frame=requestAnimationFrame(()=>{
   setSelected(loadComparison(adventures));
   setReady(true);
- },[adventures]);
+ });return()=>cancelAnimationFrame(frame);},[adventures]);
 
  const trips=selected.flatMap(slug=>{
   const trip=adventures.find(t=>comparisonId(t)===slug);

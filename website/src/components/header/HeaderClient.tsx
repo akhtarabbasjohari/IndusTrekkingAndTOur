@@ -155,9 +155,9 @@ export default function Header({overrides={},logo="/images/indus-trekking-logo-h
   useEffect(() => {
     if (closeTimer.current) clearTimeout(closeTimer.current);
     if (openTimer.current) clearTimeout(openTimer.current);
-    setOpenMenu(null);setMobileOpen(false);setMobileSubmenu(null);
     // Layout stays mounted, so recalculate after every committed route.
     const frame=requestAnimationFrame(()=>{
+      setOpenMenu(null);setMobileOpen(false);setMobileSubmenu(null);
       setScrolled(window.scrollY>16);
       const max=document.documentElement.scrollHeight-window.innerHeight;
       if(progressRef.current)progressRef.current.style.transform=`scaleX(${max>0?Math.max(0,Math.min(1,window.scrollY/max)):0})`;

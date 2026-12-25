@@ -116,7 +116,7 @@ export function searchWords(value:string){return [...new Set(value.normalize('NF
 function near(a:string,b:string){
  if(a===b)return 1;
  if(a.length<4||b.length<4||Math.abs(a.length-b.length)>1)return 0;
- if(a.length===b.length&&a.length>=4){let diff:number[]=[];for(let i=0;i<a.length;i++)if(a[i]!==b[i])diff.push(i);if(diff.length===2&&diff[1]===diff[0]+1&&a[diff[0]]===b[diff[1]]&&a[diff[1]]===b[diff[0]])return 0.8;}
+ if(a.length===b.length&&a.length>=4){const diff:number[]=[];for(let i=0;i<a.length;i++)if(a[i]!==b[i])diff.push(i);if(diff.length===2&&diff[1]===diff[0]+1&&a[diff[0]]===b[diff[1]]&&a[diff[1]]===b[diff[0]])return 0.8;}
  let i=0,j=0,errors=0;while(i<a.length&&j<b.length){if(a[i]===b[j]){i++;j++;continue;}if(++errors>1)return 0;if(a.length>=b.length)i++;if(b.length>=a.length)j++;}return errors+(a.length-i)+(b.length-j)<=1?0.75:0;
 }
 export function relevance(query:string,title:string,region:string,body:string){

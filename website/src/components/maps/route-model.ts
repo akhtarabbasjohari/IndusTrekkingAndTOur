@@ -10,14 +10,15 @@ export type RouteModel={visits:Visit[];legs:Leg[];basis:string;regional:boolean;
 type Ref={stops:string[];days:RouteDay[];regional:boolean};
 const refs:Record<string,Ref>=reference.routes;
 const points:Record<string,Coordinate>=reference.coordinates;
-const aliases:Record<string,string>={'paiyu':'Paiju','paju':'Paiju','goro':'Goro II','gore ii':'Goro II','tattu village':'Tattu','tato':'Tattu','beyal area':'Beyal Camp','raikot':'Raikot Bridge','askole access region':'Askole','deosai':'Deosai National Park','tagafari':'Tagaphari','hoper':'Hopar','hispar':'Hispar Village'};
+const aliases:Record<string,string>={'paiyu':'Paiju','paju':'Paiju','goro':'Goro II','gore ii':'Goro II','goro 2':'Goro II','gore 2':'Goro II','tattu village':'Tattu','tato':'Tattu','beyal area':'Beyal Camp','raikot':'Raikot Bridge','askole access region':'Askole','deosai':'Deosai National Park','tagafari':'Tagaphari','hoper':'Hopar','hispar':'Hispar Village'};
 const normalize=(s:string)=>s.trim().replace(/\s+/g,' ').toLowerCase();
+const canonicalLabel=(s:string)=>Object.prototype.hasOwnProperty.call(aliases,normalize(s))?aliases[normalize(s)]:s;
 const strip=(s:string)=>s.replace(/\s*\((optional|seasonal|conditional)\)\s*$/i,'').trim();
 export function coordinateFor(label:string):Coordinate|undefined{const clean=strip(label);return (Object.prototype.hasOwnProperty.call(points,clean)?points[clean]:undefined)??(Object.prototype.hasOwnProperty.call(points,aliases[normalize(clean)])?points[aliases[normalize(clean)]]:undefined)??Object.entries(points).find(([k])=>normalize(k)===normalize(clean))?.[1];}
 const stageKey=(d:RouteDay)=>[d.title,d.mode,d.time??'',d.overnight??'',d.details??''].map(normalize).join('\u001f');
 export const signature=(days:readonly RouteDay[])=>days.map(stageKey).join('\u001e');
 const sameDays=(a:readonly RouteDay[],b:readonly RouteDay[])=>signature(a)===signature(b);
-const names=[...new Set([...Object.keys(points),...Object.values(refs).flatMap(r=>r.stops.map(strip))])].filter(n=>n.length>2&&!/\bor\b|\/|access region|objective-specific|selected |approach region/i.test(n)).sort((a,b)=>b.length-a.length);
+const names=[...new Set([...Object.keys(points),...Object.keys(aliases),...Object.values(refs).flatMap(r=>r.stops.map(strip))])].filter(n=>n.length>2&&!/\bor\b|\/|access region|objective-specific|selected |approach region/i.test(n)).sort((a,b)=>b.length-a.length);
 const escapeReg=(s:string)=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
 const tokenPattern=new RegExp('(?<![a-zA-Z])(?:'+names.map(escapeReg).join('|')+')(?![a-zA-Z])','gi');
 function fromTitles(days:readonly RouteDay[]):string[]{
@@ -28,11 +29,11 @@ function fromTitles(days:readonly RouteDay[]):string[]{
    for(const label of [d.from,d.to])if(label?.trim()&&result[result.length-1]!==label.trim())result.push(label.trim());
    continue;
   }
-  const t=d.title; if(/\bor\b|\//i.test(t)){result.push(t+' (route option unresolved)');continue;}
-  const matches=[...t.matchAll(tokenPattern)].map(m=>({label:names.find(n=>normalize(n)===normalize(m[0]))??m[0],index:m.index??0}));
+  const t=d.title; const routeText=t.replace(/\b(?:camp|hotel|guesthouse|lodge|cottage)\s+(?:or|\/)\s+(?:camp|hotel|guesthouse|lodge|cottage)\b/gi,''); if(/\bor\b|\//i.test(routeText)){result.push(t+' (route option unresolved)');continue;}
+  const matches=[...t.matchAll(tokenPattern)].map(m=>({label:canonicalLabel(names.find(n=>normalize(n)===normalize(m[0]))??m[0]),index:m.index??0}));
   const via=t.search(/\bvia\b/i), to=t.search(/\bto\b/i);
   if(via>=0&&to>=0&&to<via){const before=matches.filter(m=>m.index<to),dest=matches.filter(m=>m.index>to&&m.index<via),through=matches.filter(m=>m.index>via);matches.splice(0,matches.length,...before,...through,...dest);}
-  if(!matches.length){if(/\bto\b|\btransfer\b|\bdrive\b|\btrek\b|\bflight\b/i.test(t)&&!/\brest\b|preparation|briefing/i.test(t))result.push(t+' (location unresolved)');continue;}
+  if(!matches.length){if(/\bto\b|\btransfer\b|\bdrive\b|\btrek\b|\bflight\b/i.test(t)&&!/\brest\b|preparation|briefing|subject to conditions/i.test(t))result.push(t+' (location unresolved)');continue;}
   for(const m of matches){if(result[result.length-1]!==m.label)result.push(m.label);}
   // A one-place excursion has no reliable return point in the title; do not invent one.
  }
@@ -63,7 +64,18 @@ function approved(raw:unknown,days:readonly RouteDay[],visits:Visit[]):Map<numbe
 }
 export function routeModel(slug:string,days:readonly RouteDay[]|undefined,fallback:readonly string[],specialReference=false,published=false):RouteModel{
  const ref=Object.prototype.hasOwnProperty.call(refs,slug)?refs[slug]:undefined;const current=days??ref?.days??[];const explicit=!!days?.some(d=>d.from?.trim()||d.to?.trim());const match=!published&&!!ref&&!explicit&&(!days||sameDays(days,ref.days)||specialReference);
- const structured=journeyStops(days??[]);const rawStops=published||explicit?structured.map(s=>s.name):match?ref.stops:days?fromTitles(days):fallback.filter(s=>!!coordinateFor(s));
+ // Prefer explicit endpoints on each day; compact legacy days still carry named places in their titles.
+ // Never borrow stops from the archived example for a published itinerary.
+ const structured:{name:string;mode:string}[]=[];
+ for(const day of days??[]){
+  const endpoints=journeyStops([day]);
+  const candidates=endpoints.length?endpoints:fromTitles([day]).map(name=>({name,mode:day.mode}));
+  for(const stop of candidates){
+   const name=canonicalLabel(stop.name);
+   if(normalize(structured.at(-1)?.name??'')!==normalize(name))structured.push({...stop,name});
+  }
+ }
+ const rawStops=published||explicit?structured.map(s=>s.name):match?ref.stops:days?fromTitles(days):fallback.filter(s=>!!coordinateFor(s));
  const visits=rawStops.filter((s,i)=>i===0||s!==rawStops[i-1]).slice(0,250).map(label=>({label,coordinate:coordinateFor(label),conditional:/optional|seasonal|conditional|\bor\b|unresolved/i.test(label)}));
  const tracks=published||explicit?new Map<number,{track:XY[];source:string;mode:Leg['mode']}>():approved((trackData as Record<string,unknown>)[slug],current,visits);
  const legs:Leg[]=visits.slice(1).map((v,i)=>({from:i,to:i+1,mode:published||explicit?modeFromText(structured[i+1]?.mode??''):inferMode(visits[i].label,v.label,slug,current),...tracks.get(i)}));

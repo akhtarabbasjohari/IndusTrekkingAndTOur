@@ -1,5 +1,7 @@
 import 'server-only';
 import type {Metadata} from 'next';
+import {getDestinationSeo} from '@/lib/cms/destination-seo';
+import {commercialIndexPolicy} from '@/lib/cms/commercial-index-policy';
 import {notFound,permanentRedirect} from 'next/navigation';
 import {getPublishedAdventure,getPublishedCatalogue,getHistoricalAdventurePath} from '@/lib/cms/adventure-catalog';
 import {commercialTrip,commercialPlan,commercialSeoCopy,commercialText} from '@/lib/cms/commercial-content';
@@ -8,14 +10,15 @@ import AdventureExperience from './AdventureExperience';
 import PublishedTripFacts from './PublishedTripFacts';
 import CommercialBooking from './CommercialBooking';
 import styles from './AdventureExperience.module.css';
-// INDUS_COMMERCIAL_SEPARATION_V1: independently navigable offerings; destination URLs remain the indexable research pages.
+// INDUS_COMMERCIAL_SEPARATION_V1: independently navigable offerings; destination URLs remain separate research pages.
 export async function commercialStaticParams(kind:AdventureKind){const rows=(await getPublishedCatalogue()).filter(e=>e.trip.kind===kind).map(e=>({slug:e.trip.slug}));return rows.length?rows:[{slug:'__indus_unpublished_placeholder__'}];}
 export async function commercialMetadata(kind:AdventureKind,slug:string):Promise<Metadata>{
  const entry=await getPublishedAdventure(kind,slug);if(!entry)return {title:'Adventure unavailable',robots:{index:false,follow:false}};
  const t=entry.trip;const {title,description}=commercialSeoCopy(entry);
- const canonical='/'+kind+'/'+t.slug;
- // Conservative launch policy until distinct commercial SEO records and copy are approved.
- return {title,description,robots:{index:false,follow:true},alternates:{canonical},openGraph:{title,description,url:canonical,images:[t.image]}};
+ const policy= commercialIndexPolicy(entry,await getDestinationSeo(entry));
+ const canonical=policy.canonical;
+ // Index only published commercial pages with distinct, useful booking content.
+ return {title,description,robots:{index:policy.index,follow:policy.follow},alternates:{canonical},openGraph:{title,description,url:canonical,images:[t.image]}};
 }
 export async function CommercialAdventureContent({kind,params}:{kind:AdventureKind;params:Promise<{slug:string}>}){
  const {slug}=await params;const entry=await getPublishedAdventure(kind,slug);

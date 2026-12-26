@@ -37,7 +37,7 @@ async function publicSnowLake(){
  const anchorFailures=results.filter(r=>r.status===200&&/^\/destinations\/(trekking|climbing|expeditions|journeys)\/[^/]+$/.test(r.path)&&!r.itineraryAnchor);
  const redirectFailures=results.filter(r=>r.path.endsWith('/itinerary')&&sitemapPaths.has('/destinations'+r.path.slice(0,-10))&&(r.status!==308||new URL(r.location||'/',base).pathname!=='/destinations'+r.path.slice(0,-10)||!r.location.endsWith('#itinerary')));
  console.log('Unwanted sitemap fragments/itinerary URLs:',childUrls.length,'Missing itinerary anchors:',anchorFailures.length,'Bad itinerary redirects:',redirectFailures.length);
- const legacyFailures=results.filter(r=>/^\/(trekking|climbing|expeditions|journeys)\/[^/]+$/.test(r.path)&&sitemapPaths.has('/destinations'+r.path)&&(r.status!==200||r.itineraryAnchor||!/noindex/i.test(r.robots)||new URL(r.canonical||'/',base).pathname!==r.path));
+ const legacyFailures=results.filter(r=>/^\/(trekking|climbing|expeditions|journeys)\/[^/]+$/.test(r.path)&&sitemapPaths.has('/destinations'+r.path)&&(r.status!==200||r.itineraryAnchor||(/noindex/i.test(r.robots)===sitemapPaths.has(r.path))||new URL(r.canonical||'/',base).pathname!==r.path));
  console.log('Bad commercial adventure pages:',legacyFailures.length);for(const r of legacyFailures)console.log('CHECK:',r.path);
  const legacyUrls=urls.filter(u=>/^\/(trekking|climbing|expeditions|journeys)\/[^/]+$/.test(new URL(u).pathname));console.log('Commercial URLs unexpectedly in sitemap:',legacyUrls.length);
  if(listedFailures.length||childUrls.length||anchorFailures.length||redirectFailures.length||legacyUrls.length||legacyFailures.length)process.exitCode=1;

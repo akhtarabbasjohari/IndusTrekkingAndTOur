@@ -1,6 +1,8 @@
 // Add content features here in VS Code; no SQL changes for this content namespace.
 // Defaults must contain only intentionally public content, never credentials or private data.
+import { essentialGuideFeatures } from "./essential-guide-features.js";
 export const featureRegistry = [
+  ...essentialGuideFeatures,
 
   {
     "slug": "trekking-hero",

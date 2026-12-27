@@ -1,0 +1,394 @@
+[
+  {
+    "slug": "pakistan-visa-entry-guide",
+    "featureSlug": "essential-pakistan-visa-entry-guide",
+    "defaults": {
+      "heading": "Pakistan Visa & Entry Requirements Guide",
+      "description": "Planning a trek, climb or cultural holiday in Pakistan? Use this guide to prepare your entry documents, choose the appropriate visa category and check additional permissions for northern Pakistan before booking.",
+      "section1Heading": "Check your passport and visa eligibility",
+      "section1Body": "Start with the Pakistan Online Visa System and the Pakistani mission responsible for your country of residence. Eligibility, visa category, fees, required supporting documents and processing times can differ by passport and travel purpose. Check passport validity requirements, any transit visas and entry points before buying flights.",
+      "section2Heading": "Choose the correct category for your mountain trip",
+      "section2Body": "A tourist visit is not automatically permission to enter a restricted area, undertake a regulated trek or climb a peak. Describe your intended activity accurately. For mountaineering and trekking, official Pakistani missions may require supporting documentation from the operator and the applicable permission. Ask the responsible authority which process applies to your particular itinerary.",
+      "section3Heading": "Prepare the documents before applying",
+      "section3Body": "Gather your passport, the photo and evidence required by the official portal, itinerary, accommodation or invitation information where applicable, and any relevant route permission. Read the current application checklist for your nationality. Use the official application channel, and avoid sending passport images, payment information or identification documents through unverified messages.",
+      "section4Heading": "Check approval and arrival requirements",
+      "section4Body": "Read the issued visa carefully: verify your name, passport number, permitted entries, validity and length of stay. Retain a secure offline copy of the confirmation and your itinerary. Foreign travelers in Gilgit-Baltistan should confirm local registration requirements with their organizer and the relevant authorities. Entry and mountain access are separate matters.",
+      "section5Heading": "Before paying for your trip",
+      "section5Body": "Allow contingency time for visa and permit processing. Ask for clear written cancellation conditions if authorization is delayed or refused. Confirm your arrival airport, transfer, final itinerary and insurance after checking current travel advice for the actual route.",
+      "faq1Question": "Can I use a tourist visa for K2 Base Camp or an expedition?",
+      "faq1Answer": "Do not assume a general visa is sufficient. Confirm the applicable category and any required Baltoro or other route permissions with the official authorities.",
+      "faq2Question": "How long does a Pakistan visa take?",
+      "faq2Answer": "Processing varies. Consult the official visa portal or the responsible Pakistani mission rather than relying on a fixed estimate.",
+      "faq3Question": "Does a visa guarantee entry?",
+      "faq3Answer": "No. Admission and permitted activities remain subject to the conditions and decisions of the competent authorities."
+    },
+    "sections": 5,
+    "faqs": 3,
+    "references": [
+      {
+        "label": "Pakistan Online Visa System",
+        "url": "https://visa.nadra.gov.pk/"
+      },
+      {
+        "label": "Pakistan consular visa guidance",
+        "url": "https://mofa.gov.pk/los-angeles-visa-services"
+      },
+      {
+        "label": "Gilgit-Baltistan tourism regulations",
+        "url": "https://dtsgb.gog.pk/regulations"
+      },
+      {
+        "label": "UK Pakistan travel advice",
+        "url": "https://www.gov.uk/foreign-travel-advice/pakistan"
+      }
+    ],
+    "related": [
+      {
+        "label": "Trekking and climbing permits",
+        "path": "/travel-essentials/permits-trekking-regulations"
+      },
+      {
+        "label": "Arrival and onward transport",
+        "path": "/travel-essentials/getting-here-around"
+      },
+      {
+        "label": "Explore Pakistan trekking",
+        "path": "/trekking"
+      }
+    ]
+  },
+  {
+    "slug": "best-time-to-visit-pakistan",
+    "featureSlug": "essential-best-time-to-visit-pakistan",
+    "defaults": {
+      "heading": "Best Time to Visit Pakistan for Trekking & Tours",
+      "description": "Choose your travel window by region, route elevation and activity. Northern Pakistan offers valley tours, spring blossom, autumn colors and high mountain treks, but access varies with weather, snow and local conditions.",
+      "section1Heading": "Spring: March to May",
+      "section1Body": "Spring can be a good planning period for Hunza valley sightseeing, blossom photography and cultural visits. Blossom dates depend on the valley, elevation and annual weather. Higher trails may retain snow, and mountain road conditions can change. Select a flexible itinerary rather than relying on a fixed flowering date.",
+      "section2Heading": "Summer: June to August",
+      "section2Body": "Summer is a common planning window for high-altitude glacier treks in the Karakoram, including K2 Base Camp and Snow Lake. Conditions vary from year to year. Obtain recent access and route information, check the safety of river and glacier crossings with your guide, and allow time for altitude preparation and transport disruptions.",
+      "section3Heading": "Autumn: September to November",
+      "section3Body": "Valley sightseeing, photography and selected lower-elevation walks can be attractive in autumn. Nights become colder and daylight shorter, particularly at higher elevations. Ask about the current foliage conditions in Hunza and Skardu, accommodation availability and whether the intended mountain route remains accessible.",
+      "section4Heading": "Winter: December to February",
+      "section4Body": "Plan winter tours only after confirming the road approach, heating, accommodation and weather. Snow and ice can limit access to high passes and remote valleys. Do not assume an ordinary summer trekking itinerary can operate safely in winter. Specialist winter objectives require appropriate experience, equipment and local advice.",
+      "section5Heading": "Match the season to your exact itinerary",
+      "section5Body": "A warm day in Islamabad does not indicate conditions on the Baltoro Glacier or at a mountain camp. Compare road access, sleeping elevations, local weather reports and backup plans. Keep contingency days before international flights and confirm departure availability directly rather than treating these broad seasonal patterns as guaranteed dates.",
+      "faq1Question": "What is the best season for K2 Base Camp trekking?",
+      "faq1Answer": "Summer is a common planning window, subject to actual access, glacier conditions and the route schedule. Ask for the proposed dates and a current assessment.",
+      "faq2Question": "When should I visit Hunza for blossoms or autumn colors?",
+      "faq2Answer": "Spring and autumn are useful planning periods, but timing differs with elevation and the year’s weather. Discuss the specific valleys with your organizer.",
+      "faq3Question": "Can I visit northern Pakistan in winter?",
+      "faq3Answer": "Some lower-elevation journeys may be possible; verify seasonal roads, accommodation and official advice before booking."
+    },
+    "sections": 5,
+    "faqs": 3,
+    "references": [
+      {
+        "label": "Gilgit-Baltistan tourism portal",
+        "url": "https://visitgilgitbaltistan.gov.pk/"
+      },
+      {
+        "label": "Pakistan Meteorological Department",
+        "url": "https://www.pmd.gov.pk/"
+      },
+      {
+        "label": "FCDO regional travel risks",
+        "url": "https://www.gov.uk/foreign-travel-advice/pakistan/regional-risks"
+      }
+    ],
+    "related": [
+      {
+        "label": "Northern Pakistan destinations",
+        "path": "/destinations"
+      },
+      {
+        "label": "Packing and equipment",
+        "path": "/travel-essentials/packing-equipment-guide"
+      },
+      {
+        "label": "Explore trekking",
+        "path": "/trekking"
+      }
+    ]
+  },
+  {
+    "slug": "permits-trekking-regulations",
+    "featureSlug": "essential-permits-trekking-regulations",
+    "defaults": {
+      "heading": "Pakistan Trekking & Mountaineering Permits",
+      "description": "Plan route-specific permissions for trekking, technical climbing and expeditions in Gilgit-Baltistan. Learn how to check access, prepare documents and clarify fees before committing to an adventure.",
+      "section1Heading": "Identify your route and objective",
+      "section1Body": "Provide the exact mountain, trail, access corridor, itinerary and planned dates. A valley day walk and a remote glacier trek may have different authorization requirements. The regional tourism regulations distinguish activities and protected or controlled areas; do not use an old permit checklist as proof that your route is currently authorized.",
+      "section2Heading": "Check the competent authority",
+      "section2Body": "Consult Gilgit-Baltistan’s Directorate of Tourist Services and the current guidance of the authority responsible for your objective. Confirm whether registration, trekking permission, climbing permission, protected-area access or other approvals are required. Ask about any restrictions affecting nationality or route.",
+      "section3Heading": "Work with a properly authorized organizer",
+      "section3Body": "Ask the organizer to explain who submits the application, provides itinerary or invitation documents, arranges licensed guides when required and communicates changes. Check license and permit information through official channels. A submitted application or verbal confirmation is not the same as an issued authorization.",
+      "section4Heading": "Confirm fees and documents in writing",
+      "section4Body": "Request an itemized quotation distinguishing the operator’s services from any official fees, deposits, environmental charges and other applicable costs. Confirm what supporting documents are required, processing time, payment responsibility and cancellation terms. Avoid fixed fee assumptions: fees and administrative requirements may change.",
+      "section5Heading": "Before leaving for the mountains",
+      "section5Body": "Check that approvals cover the correct participants, route, activity and dates. Carry secure copies as required, complete any applicable local registration and ask how the team handles a route change. Review insurance terms; missing authorizations or travel against applicable advice may affect coverage.",
+      "faq1Question": "Do all treks in Pakistan require the same permit?",
+      "faq1Answer": "No. Requirements depend on the route, activity and area. Check the specific itinerary with the relevant authorities.",
+      "faq2Question": "Does a visa replace a trekking permit?",
+      "faq2Answer": "No. Entry permission and any additional route or activity approvals are separate.",
+      "faq3Question": "Can I pay permit fees after arrival?",
+      "faq3Answer": "Ask the issuing authority and organizer about the required timing; never assume you can enter a controlled area before approval."
+    },
+    "sections": 5,
+    "faqs": 3,
+    "references": [
+      {
+        "label": "GB Directorate of Tourist Services regulations",
+        "url": "https://dtsgb.gog.pk/regulations"
+      },
+      {
+        "label": "Gilgit-Baltistan tourism portal",
+        "url": "https://visitgilgitbaltistan.gov.pk/"
+      },
+      {
+        "label": "Pakistan Online Visa System",
+        "url": "https://visa.nadra.gov.pk/"
+      },
+      {
+        "label": "FCDO regional risks and permits",
+        "url": "https://www.gov.uk/foreign-travel-advice/pakistan/regional-risks"
+      }
+    ],
+    "related": [
+      {
+        "label": "Visa and entry requirements",
+        "path": "/travel-essentials/pakistan-visa-entry-guide"
+      },
+      {
+        "label": "Mountaineering expeditions",
+        "path": "/expeditions"
+      },
+      {
+        "label": "Rock climbing objectives",
+        "path": "/climbing"
+      }
+    ]
+  },
+  {
+    "slug": "fitness-altitude-preparation",
+    "featureSlug": "essential-fitness-altitude-preparation",
+    "defaults": {
+      "heading": "Trekking Fitness & High-Altitude Preparation in Pakistan",
+      "description": "Prepare for several days of mountain walking, uneven terrain and altitude. Physical conditioning and acclimatization are different: a strong walker can still become ill at high elevation.",
+      "section1Heading": "Understand the demands of the route",
+      "section1Body": "Ask for expected daily walking hours, ascent and descent, sleeping elevations, terrain, daypack weight and the hardest stages. Compare your previous experience with the proposed itinerary. Remote camping treks involve consecutive days of effort and fewer opportunities to recover in comfortable accommodation.",
+      "section2Heading": "Build walking fitness progressively",
+      "section2Body": "Start with manageable walks and gradually increase distance, elevation gain and consecutive walking days. Include balance, mobility and strength work for hills and uneven ground. Practice in the boots and pack intended for the trip. Allow recovery and seek professional advice if you have health concerns or symptoms. Fitness does not protect against altitude illness.",
+      "section3Heading": "Plan gradual acclimatization",
+      "section3Body": "CDC Yellow Book guidance recommends avoiding an immediate overnight arrival at around 2,750 m from low elevation. Above 3,000 m, increase overnight elevation by at most 500 m per day and allow an additional acclimatization night for each 1,000 m gained. Some travelers need a slower schedule. Confirm the proposed sleeping elevations and descent options with your guide and a qualified clinician.",
+      "section4Heading": "Recognize symptoms and respond early",
+      "section4Body": "Headache, nausea, dizziness or unusual fatigue after ascent may signal acute mountain sickness. Do not continue to a higher sleeping elevation while symptoms persist. Worsening symptoms require descent and assessment. Confusion, difficulty walking steadily or breathlessness at rest are emergency warning signs: obtain urgent assistance and descend safely with help.",
+      "section5Heading": "Arrange medical and emergency preparation",
+      "section5Body": "Consult a travel medicine clinician before departure to discuss existing conditions, medications, vaccinations and altitude exposure. Do not change medicines on the basis of this guide. Confirm evacuation arrangements, communication, travel insurance and realistic access to medical care.",
+      "faq1Question": "Can good fitness prevent altitude sickness?",
+      "faq1Answer": "No. Fitness improves walking capacity but does not remove susceptibility to altitude illness.",
+      "faq2Question": "Is a fast ascent safe if I feel well?",
+      "faq2Answer": "Not necessarily. Use a conservative ascent schedule and do not allow a fixed itinerary to override symptoms or appropriate medical advice.",
+      "faq3Question": "What should I do if symptoms develop?",
+      "faq3Answer": "Stop ascending, tell your guide and seek assessment. If symptoms worsen or severe signs appear, seek urgent assistance and descend safely."
+    },
+    "sections": 5,
+    "faqs": 3,
+    "references": [
+      {
+        "label": "CDC Yellow Book: high-altitude travel",
+        "url": "https://www.cdc.gov/yellow-book/hcp/environmental-hazards-risks/high-altitude-travel-and-altitude-illness.html"
+      },
+      {
+        "label": "CDC travel health information",
+        "url": "https://wwwnc.cdc.gov/travel/"
+      },
+      {
+        "label": "GB tourism safety regulations",
+        "url": "https://dtsgb.gog.pk/regulations"
+      }
+    ],
+    "related": [
+      {
+        "label": "Travel safety and insurance",
+        "path": "/travel-essentials/travel-safety-faqs"
+      },
+      {
+        "label": "Packing and equipment",
+        "path": "/travel-essentials/packing-equipment-guide"
+      },
+      {
+        "label": "K2 Base Camp Trek",
+        "path": "/destinations/trekking/k2-base-camp-trek"
+      }
+    ]
+  },
+  {
+    "slug": "packing-equipment-guide",
+    "featureSlug": "essential-packing-equipment-guide",
+    "defaults": {
+      "heading": "Pakistan Trekking Packing & Equipment Checklist",
+      "description": "Pack for your real itinerary, expected overnight temperatures, terrain, transport and time away from reliable resupply. A guided valley tour needs different equipment from a multi-day Karakoram trek or a technical climb.",
+      "section1Heading": "Clothing and footwear",
+      "section1Body": "Use a layered system: moisture-managing base layers, warm insulation and a protective rain and wind shell. Carry suitable socks, hat, gloves and sun protection. Choose footwear for the actual terrain and break it in before departure. Ask your guide about the weather window and expected campsite conditions.",
+      "section2Heading": "Personal daypack and essentials",
+      "section2Body": "Keep water, snacks, warm and waterproof layers, personal medications, sun protection, a light and essential documents within reach. Carry an appropriate navigation backup, first-aid supplies, emergency shelter and extra food and water for delays. Arrange appropriate water treatment and clarify what emergency equipment the group carries.",
+      "section3Heading": "Camping and overnight equipment",
+      "section3Body": "For supported treks, ask whether tents, sleeping mats, bedding and sleeping bags are included. Match your sleeping system to the anticipated coldest camp conditions. Request the porter or baggage weight allowance in advance and confirm what needs to be packed in waterproof bags.",
+      "section4Heading": "Technical climbing and glacier equipment",
+      "section4Body": "Equipment for a rock climb, alpine route or high-altitude expedition must be chosen and checked with the qualified leader for the actual objective. Do not substitute this general checklist for specialist instruction or a technical kit list. Confirm rental availability, compatibility, inspections and what is included.",
+      "section5Heading": "Travel documents, power and hygiene",
+      "section5Body": "Bring secure copies of necessary documents, insurance details and emergency contacts. Keep hygiene supplies and a waste bag accessible, and plan for limited electricity and connectivity. Check airline baggage limits and restrictions on batteries, fuel and specialist equipment before flying. Test your pack and gear at home.",
+      "faq1Question": "Can I rent equipment in Pakistan?",
+      "faq1Answer": "Availability and condition vary. Request written confirmation of specific equipment, sizes, costs and inspection arrangements before relying on rentals.",
+      "faq2Question": "Should I pack my own sleeping bag?",
+      "faq2Answer": "Ask what is provided and what overnight temperatures the route may encounter. Choose a suitable sleep system rather than relying on a generic packing list.",
+      "faq3Question": "Is this a complete technical expedition kit?",
+      "faq3Answer": "No. A qualified leader must prepare and review the technical equipment list for the objective."
+    },
+    "sections": 5,
+    "faqs": 3,
+    "references": [
+      {
+        "label": "REI hiking and camping essentials",
+        "url": "https://www.rei.com/learn/expert-advice/ten-essentials.html"
+      },
+      {
+        "label": "REI day hiking checklist",
+        "url": "https://www.rei.com/learn/expert-advice/day-hiking-checklist.html"
+      },
+      {
+        "label": "GB tourism safety and environmental regulations",
+        "url": "https://dtsgb.gog.pk/regulations"
+      }
+    ],
+    "related": [
+      {
+        "label": "Fitness and altitude preparation",
+        "path": "/travel-essentials/fitness-altitude-preparation"
+      },
+      {
+        "label": "Best time to visit Pakistan",
+        "path": "/travel-essentials/best-time-to-visit-pakistan"
+      },
+      {
+        "label": "Pakistan trekking routes",
+        "path": "/trekking"
+      }
+    ]
+  },
+  {
+    "slug": "getting-here-around",
+    "featureSlug": "essential-getting-here-around",
+    "defaults": {
+      "heading": "Getting to Pakistan, Skardu, Gilgit & Northern Valleys",
+      "description": "Plan international arrival, domestic connections, ground transport and contingency days for northern Pakistan. Mountain access depends on your route, current flight operations, road conditions and security advice.",
+      "section1Heading": "International arrival and itinerary start",
+      "section1Body": "Islamabad is a common gateway for northern Pakistan trips, but not every itinerary starts there. Check the confirmed airport, visa and transit requirements, airline baggage allowance and pickup arrangement. Avoid buying separate connections with insufficient time for immigration or baggage collection.",
+      "section2Heading": "Domestic flights to Skardu and Gilgit",
+      "section2Body": "A domestic connection may reduce road travel, but mountain flight schedules can change or be cancelled. Confirm the actual itinerary with your airline and ask the organizer how delayed arrivals, missed connections, extra nights and replacement transport would be handled. Allow contingency time before international departures.",
+      "section3Heading": "Road transfers and mountain passes",
+      "section3Body": "Road access varies with snowfall, landslides, flooding and local restrictions. Babusar Pass may close in snowy conditions. Some sections of the Karakoram Highway are subject to government travel warnings; check current advice for your nationality and the exact planned route. Do not treat a road transfer as an automatically safe alternative to a cancelled flight.",
+      "section4Heading": "Local travel and remote trailheads",
+      "section4Body": "Confirm vehicle type, driver arrangements, pickup points, luggage capacity, planned overnight stops and any changes of transport near the trailhead. A journey to a valley or base town does not mean the onward trekking approach is open. Ask the team to recheck local access and weather before departure.",
+      "section5Heading": "Payment, connectivity and contingency planning",
+      "section5Body": "Pakistan uses the Pakistani rupee. Plan cash and approved payment options for remote locations; confirm the quotation currency. Keep bookings, maps, emergency contacts and ID information accessible offline. Agree who handles disruption costs and ensure your travel insurance addresses your actual route and activities.",
+      "faq1Question": "Is a Skardu or Gilgit flight guaranteed?",
+      "faq1Answer": "No. Verify the current flight schedule and allow for disruptions.",
+      "faq2Question": "What if a mountain flight is cancelled?",
+      "faq2Answer": "Discuss approved alternative dates or routes, accommodation, costs and insurance with your organizer. Check current safety advice before accepting a road journey.",
+      "faq3Question": "How much time should I allow before flying home?",
+      "faq3Answer": "Build contingency days into the itinerary based on the planned route, season and transport risk; avoid a tight same-day connection from a remote mountain trip."
+    },
+    "sections": 5,
+    "faqs": 3,
+    "references": [
+      {
+        "label": "FCDO: regional transport and mountain road risks",
+        "url": "https://www.gov.uk/foreign-travel-advice/pakistan/regional-risks"
+      },
+      {
+        "label": "Pakistan Meteorological Department",
+        "url": "https://www.pmd.gov.pk/"
+      },
+      {
+        "label": "Pakistan Online Visa System",
+        "url": "https://visa.nadra.gov.pk/"
+      }
+    ],
+    "related": [
+      {
+        "label": "Pakistan visa and entry",
+        "path": "/travel-essentials/pakistan-visa-entry-guide"
+      },
+      {
+        "label": "Best travel seasons",
+        "path": "/travel-essentials/best-time-to-visit-pakistan"
+      },
+      {
+        "label": "Explore Hunza and Skardu journeys",
+        "path": "/journeys"
+      }
+    ]
+  },
+  {
+    "slug": "travel-safety-faqs",
+    "featureSlug": "essential-travel-safety-faqs",
+    "defaults": {
+      "heading": "Pakistan Adventure Travel Safety & FAQs",
+      "description": "Make informed decisions about trekking, climbing and touring in Pakistan. Safety planning must account for official travel advisories, altitude, remoteness, weather, insurance and the real arrangements for your route.",
+      "section1Heading": "Check regional travel advice before booking",
+      "section1Body": "Consult your own government’s current travel advisory and the responsible local authorities for your entire route, including access roads, border areas and overnight locations. Travel restrictions and security conditions can change. A general statement about northern Pakistan cannot establish that every itinerary is suitable. Review the implications for your insurance.",
+      "section2Heading": "Ask about guides, group arrangements and decisions",
+      "section2Body": "Request details of the guide’s relevant qualifications, experience, communication equipment and first-aid preparation. Confirm group arrangements, who decides when to alter or turn back from a route, how participants report concerns and what happens if someone cannot continue. Verify arrangements rather than assuming that a marketing description guarantees specific equipment.",
+      "section3Heading": "Plan for weather, altitude and illness",
+      "section3Body": "Review the route’s sleeping elevations, acclimatization days and descent options. Do not continue upward with altitude illness symptoms; obtain assessment and descend if symptoms worsen. Check current local weather and hazards with the guide. Allow the route to change if conditions are unsuitable.",
+      "section4Heading": "Check travel insurance for the exact activity",
+      "section4Body": "Ask your insurer in writing whether the policy covers your destination, altitude, trekking or mountaineering activity, medical expenses, search and rescue, emergency evacuation and repatriation. Review exclusions, authorization rules, cancellation terms and possible upfront payment requirements. Coverage differs by policy and country of residence.",
+      "section5Heading": "Prepare emergency communications and evacuation",
+      "section5Body": "Ask how emergency assistance would be contacted, the realistic ground or air evacuation options, and who coordinates them. Mobile coverage may be absent and evacuation can be delayed or unavailable due to terrain, weather or authorization. Save contact information offline and share an itinerary and check-in plan with a trusted person.",
+      "faq1Question": "Is it safe to travel everywhere in northern Pakistan?",
+      "faq1Answer": "No blanket guarantee is possible. Assess the specific route against up-to-date official advice, access conditions and your own circumstances.",
+      "faq2Question": "Is helicopter rescue guaranteed?",
+      "faq2Answer": "No. Weather, location, aircraft availability and permissions may prevent it. Confirm feasible evacuation alternatives and insurance.",
+      "faq3Question": "Do I need specialist trekking insurance?",
+      "faq3Answer": "Verify policy coverage for the exact activity, altitude, region and emergency costs; ordinary holiday insurance may exclude these.",
+      "faq4Question": "What if I have a health condition?",
+      "faq4Answer": "Discuss the specific itinerary with a travel medicine clinician before departure and agree appropriate preparation and emergency arrangements."
+    },
+    "sections": 5,
+    "faqs": 4,
+    "references": [
+      {
+        "label": "UK Foreign Travel Advice: Pakistan",
+        "url": "https://www.gov.uk/foreign-travel-advice/pakistan"
+      },
+      {
+        "label": "GB tourism safety regulations",
+        "url": "https://dtsgb.gog.pk/regulations"
+      },
+      {
+        "label": "CDC altitude illness guidance",
+        "url": "https://www.cdc.gov/yellow-book/hcp/environmental-hazards-risks/high-altitude-travel-and-altitude-illness.html"
+      },
+      {
+        "label": "Pakistan Meteorological Department",
+        "url": "https://www.pmd.gov.pk/"
+      }
+    ],
+    "related": [
+      {
+        "label": "Altitude and fitness",
+        "path": "/travel-essentials/fitness-altitude-preparation"
+      },
+      {
+        "label": "Trekking permits",
+        "path": "/travel-essentials/permits-trekking-regulations"
+      },
+      {
+        "label": "Transport and arrival",
+        "path": "/travel-essentials/getting-here-around"
+      }
+    ]
+  }
+]

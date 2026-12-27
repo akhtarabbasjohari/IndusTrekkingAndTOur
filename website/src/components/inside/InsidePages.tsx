@@ -1,4 +1,5 @@
 import {travelGuideReferences} from "@/content/indus-travel-guide-references";
+import essentialGuides from "@/content/indus-essential-guides.json";
 import {editablePage} from "@/lib/cms/editable-page";
 import {companyContacts} from "@/lib/cms/public-contract";
 import {readPublished} from "@/lib/cms/content";
@@ -16,7 +17,44 @@ function Shell({children,title,accent,eyebrow,summary,crumbs}:{children:React.Re
 }
 function Cards({entries,tag}:{entries:PageEntry[],tag?:string}){return <div className={styles.cards}>{entries.map(entry=><Link prefetch={false} key={entry.href} href={entry.href} className={styles.card} style={{cursor:'pointer'}}><DeferredDiv className={styles.photo} data-indus-deferred-bg="true" style={{"--indus-deferred-bg":`url("${photoFor(entry.kind)}")`} as React.CSSProperties}><span className={styles.pill}>{tag||categoryNames[entry.kind]||"Travel Guide"}</span></DeferredDiv><div className={styles.cardCopy}><h3>{entry.label}</h3><p>{entry.summary}</p><div className={styles.cardBottom}><span>Explore details</span><span aria-hidden="true">↗</span></div></div></Link>)}</div>}
 const get=(href:string)=>pages.find(p=>p.href===href);
-function EntryContent({item}:{item:PageEntry}) {const group=categoryNames[item.kind]||"Travel information";
+// These seven guides share the existing public layout and published feature editor.
+type EssentialGuideData = (typeof essentialGuides)[number];
+async function EssentialGuide({item, guide}:{item:PageEntry; guide:EssentialGuideData}) {
+ const {copy}=await editablePage(guide.featureSlug,guide.defaults as Record<string,string>,"");
+ const sections=Array.from({length:guide.sections},(_,i)=>i+1);
+ const faqs=Array.from({length:guide.faqs},(_,i)=>i+1);
+ return <Shell title={copy("heading")} eyebrow="TRAVEL ESSENTIALS" summary={copy("description")} crumbs={[{label:"Travel Essentials",href:"/travel-essentials"},{label:item.label,href:item.href}]}>
+   <nav className={styles.panel} aria-label="On this page">
+     <h2>In this guide</h2>
+     <ul>{sections.map(i=><li key={i}><a href={"#guide-section-"+i}>{copy("section"+i+"Heading")}</a></li>)}<li><a href="#guide-faqs">Frequently asked questions</a></li><li><a href="#guide-references">Official sources and further reading</a></li></ul>
+   </nav>
+   {sections.map(i=><section id={"guide-section-"+i} className={styles.panel} key={i}>
+      <h2>{copy("section"+i+"Heading")}</h2>
+      <p>{copy("section"+i+"Body")}</p>
+   </section>)}
+   <section className={styles.panel} id="guide-faqs">
+     <h2>Frequently asked questions</h2>
+     {faqs.map(i=><div key={i}><h3>{copy("faq"+i+"Question")}</h3><p>{copy("faq"+i+"Answer")}</p></div>)}
+   </section>
+   <section className={styles.panel} id="guide-references">
+     <h2>Official sources and further reading</h2>
+     <ul>{guide.references.map(r=><li key={r.url}><a href={r.url}>{r.label}</a></li>)}</ul>
+     <p>Requirements, travel advisories and conditions change. Verify current information with the appropriate authorities and qualified providers before travel.</p>
+   </section>
+   <section className={styles.panel}>
+     <h2>Related travel resources</h2>
+     <ul>{guide.related.map(r=><li key={r.path}><Link prefetch={false} href={r.path}>{r.label}</Link></li>)}</ul>
+   </section>
+   <div className={styles.actions} data-indus-section-actions="true">
+     <Link prefetch={false} className={styles.button} href="/journeys/custom">Plan Your Trip</Link>
+     <Link prefetch={false} className={styles.plain} href="/travel-essentials">Explore All Travel Essentials</Link>
+   </div>
+ </Shell>;
+}
+function EntryContent({item}:{item:PageEntry}) {
+ const essentialGuide=item.kind==="travel-essentials"?essentialGuides.find(g=>item.href==="/travel-essentials/"+g.slug):undefined;
+ if(essentialGuide)return <EssentialGuide item={item} guide={essentialGuide}/>;
+ const group=categoryNames[item.kind]||"Travel information";
  const crumbs=[{label:group,href:"/"+item.kind},{label:item.label,href:item.href}];
  const guide=guideContents[item.href];
  const references=item.kind==="travel-essentials"?travelGuideReferences[item.href.split("/").pop()??""]:undefined;

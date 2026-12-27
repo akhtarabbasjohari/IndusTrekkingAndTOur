@@ -2,6 +2,10 @@ import 'server-only';
 import type {Metadata} from 'next';
 import {getDestinationSeo} from '@/lib/cms/destination-seo';
 import {commercialIndexPolicy} from '@/lib/cms/commercial-index-policy';
+import {commercialAdventureSchema} from '@/lib/cms/commercial-adventure-schema';
+import {siteOrigin} from '@/lib/cms/site-origin';
+import {schemaImage} from '@/lib/cms/structured-data';
+import JsonLd from '@/components/seo/JsonLd';
 import {notFound,permanentRedirect} from 'next/navigation';
 import {getPublishedAdventure,getPublishedCatalogue,getHistoricalAdventurePath} from '@/lib/cms/adventure-catalog';
 import {commercialTrip,commercialPlan,commercialSeoCopy,commercialText} from '@/lib/cms/commercial-content';
@@ -24,7 +28,9 @@ export async function CommercialAdventureContent({kind,params}:{kind:AdventureKi
  const {slug}=await params;const entry=await getPublishedAdventure(kind,slug);
  if(!entry){const target=await getHistoricalAdventurePath(kind,slug);if(target)permanentRedirect(target);notFound();}
  const trip=commercialTrip(entry);
+ const origin=siteOrigin();
+ const schema=origin?commercialAdventureSchema(origin,trip,commercialIndexPolicy(entry,await getDestinationSeo(entry)),schemaImage(origin,trip.image)):undefined;
  const plan=commercialPlan(entry.fields);
  const related=(await getPublishedCatalogue()).filter(x=>x.trip.kind===kind&&x.trip.slug!==slug).slice(0,4).map(e=>{const item=commercialTrip(e);return {...item,subtitle:commercialText(e.fields.commercialSubtitle,300)??(e.trip.subtitle.trim()?e.trip.subtitle:item.subtitle)};});
- return <><div className={styles.commercialPage}><AdventureExperience trip={trip} related={related} plan={plan} commercial bookingInformation={<CommercialBooking plan={plan} href={`/journeys/custom?trip=${encodeURIComponent(trip.title)}&kind=${encodeURIComponent(trip.kind)}`}/>} tripInformation={<PublishedTripFacts plan={plan} splitBooking itineraryLink={{href:'/destinations/'+trip.kind+'/'+trip.slug+'#itinerary',label:'View '+trip.title+' Itinerary'}}/>}/></div></>;
+ return <><JsonLd data={schema}/><div className={styles.commercialPage}><AdventureExperience trip={trip} related={related} plan={plan} commercial bookingInformation={<CommercialBooking plan={plan} href={`/journeys/custom?trip=${encodeURIComponent(trip.title)}&kind=${encodeURIComponent(trip.kind)}`}/>} tripInformation={<PublishedTripFacts plan={plan} splitBooking itineraryLink={{href:'/destinations/'+trip.kind+'/'+trip.slug+'#itinerary',label:'View '+trip.title+' Itinerary'}}/>}/></div></>;
 }

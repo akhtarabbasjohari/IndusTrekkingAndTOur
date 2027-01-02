@@ -1,3 +1,4 @@
+import PublicPageJsonLd from '@/components/seo/PublicPageJsonLd';
 import {readPublished} from "@/lib/cms/content";
 import {asRows,asObject,socialUrl} from "@/lib/cms/public-contract";
 import { editablePage } from "@/lib/cms/editable-page";
@@ -91,7 +92,7 @@ const resources=getRows('travel/resources')?.flatMap(item=>{const p=asObject(ite
 const faqs=getRows('travel/faqs')?.flatMap(item=>{const p=asObject(item),q=Array.isArray(item)?item[0]:p?.q,a=Array.isArray(item)?item[1]:p?.a;return typeof q==='string'&&q.trim()&&typeof a==='string'&&a.trim()?[[q,a]]:[];})??defaultFaqs;
 return <>
  
- <main id="main-content" className={styles.page}>
+ <main id="main-content" className={styles.page}><PublicPageJsonLd path="/travel-essentials" metadata={await generateMetadata()} type="CollectionPage"/>
   <section className={styles.hero} style={{backgroundImage:"linear-gradient(90deg,rgba(4,26,39,.95),rgba(4,26,39,.79) 54%,rgba(4,26,39,.3)),url('"+pageImage+"')"}}>
    <div className={styles.wrap}>
     <nav className={styles.crumb} aria-label="Breadcrumb"><Link href="/">{copy("home")}</Link><ChevronRight size={16}/><span>{copy("travelEssentials")}</span></nav>

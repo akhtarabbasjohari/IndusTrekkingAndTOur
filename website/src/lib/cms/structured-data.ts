@@ -24,7 +24,7 @@ export function schemaEligible(metadata:Metadata,path:string,origin:URL){
  const canonical=metadata.alternates?.canonical;
  return canonicalPath(typeof canonical==='string'?canonical:canonical instanceof URL?canonical.href:undefined,origin)===path;
 }
-export function organizationNode(origin:URL,logo?:string){return {'@type':['Organization','TravelAgency'],'@id':organizationId(origin),name:brand,url:absolute(origin,'/'),description:'Pakistan-based adventure travel company offering trekking, mountaineering expeditions, rock climbing and cultural tours.',areaServed:{'@type':'Country',name:'Pakistan'},...(logo?{logo:{'@type':'ImageObject',url:logo}}:{})};}
+export function organizationNode(origin:URL,logo=absolute(origin,'/images/indus-trekking-logo-header.png')){return {'@type':['Organization','TravelAgency'],'@id':organizationId(origin),name:brand,url:absolute(origin,'/'),description:'Pakistan-based adventure travel company offering trekking, mountaineering expeditions, rock climbing and cultural tours.',areaServed:{'@type':'Country',name:'Pakistan'},...(logo?{logo:{'@type':'ImageObject',url:logo}}:{})};}
 export function homepageSchema(origin:URL,logo?:string){return {'@context':context,'@graph':[organizationNode(origin,schemaImage(origin,logo)),{'@type':'WebSite','@id':websiteId(origin),name:brand,url:absolute(origin,'/'),inLanguage:'en',publisher:{'@id':organizationId(origin)}}]};}
 export function breadcrumbNode(origin:URL,path:string,crumbs:readonly (readonly [string,string])[]){return {'@type':'BreadcrumbList','@id':absolute(origin,path)+'#breadcrumbs',itemListElement:crumbs.map(([name,href],i)=>({'@type':'ListItem',position:i+1,name,item:absolute(origin,href)}))};}
 export function breadcrumbSchema(origin:URL,path:string,crumbs:readonly (readonly [string,string])[]){return {'@context':context,...breadcrumbNode(origin,path,crumbs)};}
@@ -116,4 +116,11 @@ export function categorySchema(
      breadcrumbNode(origin,path,[['Home','/'],[name,path]])
    ]
  };
+}
+
+/** Describe real public pages without fabricating reviews, prices or FAQ rich results. */
+export function publicPageSchema(origin:URL,metadata:Metadata,path:string,type:'WebPage'|'AboutPage'|'ContactPage'|'CollectionPage'='WebPage'){
+ if(!schemaEligible(metadata,path,origin)||typeof metadata.title!=='string'||!metadata.title.trim())return;
+ const url=absolute(origin,path);
+ return {'@context':context,'@graph':[organizationNode(origin),{'@type':type,'@id':url+'#webpage',url,name:metadata.title,inLanguage:'en',isPartOf:{'@id':websiteId(origin)},publisher:{'@id':organizationId(origin)},...(metadata.description?{description:metadata.description}:{})}]};
 }

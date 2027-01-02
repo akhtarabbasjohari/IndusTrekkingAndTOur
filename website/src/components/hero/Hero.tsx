@@ -122,7 +122,7 @@ function FilterDropdown({ label, id, value, choices, icon: Icon, open, onToggle,
   );
 }
 
-type HeroContent = Partial<Record<"title"|"highlight"|"description"|"eyebrow"|"button"|"link"|"secondaryButton"|"secondaryLink"|"image", string>>;
+type HeroContent = Partial<Record<"title"|"highlight"|"description"|"eyebrow"|"button"|"link"|"secondaryButton"|"secondaryLink"|"image"|"alt", string>>;
 export default function Hero({ slots, content, sectionOrder, results, catalog }: { catalog:CardEntry[]; content?: HeroContent; slots: Partial<Record<HomeKey, React.ReactNode>>; sectionOrder?:HomeKey[]; results?:Fields }) {
   // Hero sizing is owned by the shared responsive CSS, before hydration.
   const [filters, setFilters] = useState<Filters>(defaults);
@@ -229,7 +229,7 @@ const defaultHero = "/images/indus-hero-photo.jpg";
   const heroPhoto = content?.image || defaultHero;
   const nodes:Partial<Record<HomeKey,React.ReactNode>> = {...slots,Hero:(<section className={"indus-hero [position:relative] [isolation:isolate] [min-height:740px] [background:#081f2d] [color:#fff] [overflow:visible]"} aria-labelledby="indus-hero-title">
         <div className={"indus-background [position:absolute] [inset:0] [pointer-events:none] [z-index:-2] [background-color:#284556] [opacity:0.88] [filter:blur(2px)] [transform:none] [clip-path:inset(0)]"} aria-hidden="true">
-          <img src={heroPhoto} {...(heroPhoto===defaultHero?responsiveImageProps(heroPhoto,"100vw"): {})} alt="" loading="eager" fetchPriority="high" decoding="async" style={{display:"block",width:"100%",height:"100%",objectFit:"cover",objectPosition:"center"}} onError={event=>{const img=event.currentTarget;img.removeAttribute("srcset");img.removeAttribute("sizes");if(!img.src.endsWith(defaultHero)&&!img.src.endsWith("/images/indus-hero-fallback.svg"))img.src=defaultHero;else if(!img.src.endsWith("/images/indus-hero-fallback.svg"))img.src="/images/indus-hero-fallback.svg";}}/>
+          <img src={heroPhoto} {...(heroPhoto===defaultHero?responsiveImageProps(heroPhoto,"100vw"): {})} alt={content?.alt ?? ""} loading="eager" fetchPriority="high" decoding="async" style={{display:"block",width:"100%",height:"100%",objectFit:"cover",objectPosition:"center"}} onError={event=>{const img=event.currentTarget;img.alt="";img.removeAttribute("srcset");img.removeAttribute("sizes");if(!img.src.endsWith(defaultHero)&&!img.src.endsWith("/images/indus-hero-fallback.svg"))img.src=defaultHero;else if(!img.src.endsWith("/images/indus-hero-fallback.svg"))img.src="/images/indus-hero-fallback.svg";}}/>
         </div>
         <div className={"indus-overlay [position:absolute] [inset:0] [pointer-events:none] [z-index:-1] [background:linear-gradient(90deg,rgba(4,18,29,.89)_0%,rgba(4,18,29,.68)_45%,rgba(4,18,29,.14)_100%),linear-gradient(0deg,rgba(3,18,29,.52),transparent_58%)]"} aria-hidden="true" />
         <div className={"indus-heroInner [width:calc(100%_-_2_*_var(--indus-content-gutter))] [max-width:var(--indus-content-width)] [margin:auto] [padding:70px_0_85px] [@media(max-width:1100px)]:[padding:55px_0_85px] [@media(max-width:700px)]:[padding:45px_0_75px]"}>

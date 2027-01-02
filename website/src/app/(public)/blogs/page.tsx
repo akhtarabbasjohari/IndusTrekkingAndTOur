@@ -1,3 +1,4 @@
+import PublicPageJsonLd from '@/components/seo/PublicPageJsonLd';
 import { editablePage } from "@/lib/cms/editable-page";
 import {getJournal} from "@/lib/cms/journal";
 import {publishedMetadata} from "@/lib/indus-published";
@@ -30,7 +31,7 @@ const guides=[
   {icon:ShieldCheck,title:copy("beforeYouBook"),description:copy("understandWrittenQuotationsInclusionsCancellationTerms"),href:'/faq'}
 ];
 
-return <><main id="main-content" className={styles.page}>
+return <><main id="main-content" className={styles.page}><PublicPageJsonLd path="/blogs" metadata={await generateMetadata()} type="CollectionPage"/>
   <section className={styles.hero} style={{backgroundImage:"linear-gradient(95deg,rgba(3,23,36,.94),rgba(3,23,36,.68) 58%,rgba(3,23,36,.25)),url('"+pageImage+"')"}}><div className={styles.wrap}>
     <nav className={styles.breadcrumb} aria-label="Breadcrumb"><Link href="/">{copy("home")}</Link><ChevronRight size={15}/><span>{copy("theIndusJournal")}</span></nav>
     <p className={styles.heroKicker}>{copy("theIndusJournalStoriesTravelGuides")}</p>

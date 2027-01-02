@@ -1,3 +1,4 @@
+import PublicPageJsonLd from '@/components/seo/PublicPageJsonLd';
 import {siteOrigin} from '@/lib/cms/site-origin';
 import {breadcrumbSchema,schemaEligible} from '@/lib/cms/structured-data';
 import JsonLd from '@/components/seo/JsonLd';
@@ -32,7 +33,7 @@ async function PageContent({params,searchParams}:Props) {
   const guide=path.startsWith('/travel-essentials/')?pages.find(p=>p.href===path&&p.kind==='travel-essentials'):undefined;
   const origin=siteOrigin();
   const schema=guide&&origin&&schemaEligible(await generateMetadata({params,searchParams}),path,origin)?breadcrumbSchema(origin,path,[['Home','/'],['Travel Essentials','/travel-essentials'],[guide.label,path]]):undefined;
-  return <><InsidePage path={path} /><JsonLd data={schema}/></>;
+  return <><InsidePage path={path} /><JsonLd data={schema}/>{path==='/contact'&&<PublicPageJsonLd path={path} metadata={await generateMetadata({params,searchParams})} type="ContactPage"/>}</>;
 }
 
 // Keep runtime route parameters inside a Suspense boundary for Next.js 16.

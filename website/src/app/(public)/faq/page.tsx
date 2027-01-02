@@ -1,3 +1,4 @@
+import PublicPageJsonLd from '@/components/seo/PublicPageJsonLd';
 import { editablePage } from "@/lib/cms/editable-page";
 import {publishedMetadata} from "@/lib/indus-published";
 import {readPublished} from "@/lib/cms/content";
@@ -22,7 +23,7 @@ export default async function FAQPage() {
  const records={...originalRecords,...extraRecords};const overrides=Object.fromEntries(Object.entries(records).filter(([k])=>k!=="travel/faqs").map(([k,p])=>[k.startsWith("faq/")?k.slice(4):k,{visible:p.visible!==false,title:text(p.title),questions:faqs(p.items)}]));
   return <>
     
-    <main id="main-content" className={styles.page}>
+    <main id="main-content" className={styles.page}><PublicPageJsonLd path="/faq" metadata={await generateMetadata()} type="WebPage"/>
       <section className={styles.hero}>
         <div className={styles.shell}>
           <nav aria-label="Breadcrumb" className={styles.breadcrumb}><Link href="/">{copy("home")}</Link><span aria-hidden="true">/</span><span>{copy("faq")}</span></nav>

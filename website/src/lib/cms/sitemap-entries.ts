@@ -11,7 +11,7 @@ import {buildCatalogue} from '@/lib/cms/adventure-catalog-model';
 import {adventures} from '@/content/indus-adventures';
 import {publishedHeroImage} from '@/lib/indus-published';
 import {staticSitemapPaths} from '@/lib/cms/sitemap-registry';
-import type {PublishedFields} from '@/lib/cms/content';
+import {fetchCmsRead,type PublishedFields} from '@/lib/cms/content';
 type Row={content_key:string;kind:string;payload:PublishedFields;published_at:string};
 async function fetchSnapshot():Promise<Row[]>{
  const url=process.env.INDUS_SUPABASE_URL,key=process.env.INDUS_SUPABASE_PUBLISHABLE_KEY;
@@ -19,7 +19,7 @@ async function fetchSnapshot():Promise<Row[]>{
  const endpoint=new URL('/rest/v1/indus_published',url);
  endpoint.searchParams.set('select','content_key,kind,payload,published_at');endpoint.searchParams.set('or','(kind.eq.seo,kind.eq.adventure,kind.eq.article)');endpoint.searchParams.set('order','content_key.asc');endpoint.searchParams.set('limit','500');
  const auth:Record<string,string>={apikey:key};if(key.split('.').length===3)auth.Authorization='Bearer '+key;
- const result:Row[]=[];for(let offset=0;offset<100000;){endpoint.searchParams.set('offset',String(offset));const r=await fetch(endpoint,{headers:auth,cache:'no-store',signal:AbortSignal.timeout(8000),redirect:'error'});if(!r.ok)throw new Error('CMS unavailable');const rows=await r.json();if(!Array.isArray(rows))throw new Error('Invalid CMS snapshot');for(const row of rows){if(!row||typeof row.content_key!=='string'||!row.payload||typeof row.payload!=='object'||Array.isArray(row.payload))throw new Error('Invalid CMS row');result.push(row);}if(rows.length<500)return result;offset+=rows.length;}throw new Error('Sitemap snapshot exceeds safety limit');
+ const result:Row[]=[];for(let offset=0;offset<100000;){endpoint.searchParams.set('offset',String(offset));const r=await fetchCmsRead(endpoint,{headers:auth,cache:'no-store',redirect:'error'},8000);if(!r.ok)throw new Error('CMS unavailable');const rows=await r.json();if(!Array.isArray(rows))throw new Error('Invalid CMS snapshot');for(const row of rows){if(!row||typeof row.content_key!=='string'||!row.payload||typeof row.payload!=='object'||Array.isArray(row.payload))throw new Error('Invalid CMS row');result.push(row);}if(rows.length<500)return result;offset+=rows.length;}throw new Error('Sitemap snapshot exceeds safety limit');
 }
 
 // Share concurrent requests only; never persist stale CMS data.

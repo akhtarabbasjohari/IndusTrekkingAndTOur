@@ -60,6 +60,7 @@ test('All published fixture adventure graphs use canonical destination paths and
 test('K2 itinerary graph references existing section and never advertises example as confirmed trip',()=>{const graph=adventureSchema(origin,k2,destinationSeoPolicy(k2,{},origin),itineraryContent(k2))['@graph'];const section=graph.find(n=>n['@type']==='WebPageElement');assert.equal(section['@id'],new URL(itineraryAnchor(k2),origin).href);assert.equal(section.mainEntity.itemListElement.length,21);assert.match(section.mainEntity.name,/Illustrative/);assert.ok(!('itinerary' in graph.find(n=>n['@type']==='TouristTrip')));});
 test('Do not promote unapproved itinerary stages or noncanonical/noindex destination schema',()=>{for(const slug of ['changi-tower','latok-ogre-peaks']){const e=get(slug);assert.ok(!adventureSchema(origin,e,destinationSeoPolicy(e,{},origin),itineraryContent(e))['@graph'].some(n=>n['@type']==='WebPageElement'));}const policy=destinationSeoPolicy(k2,{},origin);assert.equal(adventureSchema(origin,k2,{...policy,index:false}),undefined);assert.equal(adventureSchema(origin,k2,{...policy,canonical:'/trekking'}),undefined);assert.equal(schemaEligible({robots:{index:false},alternates:{canonical:'/'}},'/',origin),false);});
 test('Published blog graph keeps real byline, dates, absolute image and publisher; drafts excluded',()=>{const story={slug:'test-guide',status:'published',author:'Example Author',publishedAt:'2026-01-01',updatedAt:'invalid',title:'Example guide',excerpt:'Fixture',cover:'/images/indus-trekking-logo.png'};const graph=articleSchema(origin,story)['@graph'];const a=graph.find(n=>n['@type']==='BlogPosting');assert.equal(a.author.name,story.author);assert.equal(a.dateModified,story.publishedAt);assert.equal(a.image[0],'https://example.com/images/indus-trekking-logo.png');assert.equal(a.publisher['@id'],graph[0]['@id']);assert.equal(articleSchema(origin,{...story,status:'draft'}),undefined);});
+test('Public page schema is restricted to canonical indexable pages and includes verified organization logo',()=>{const {publicPageSchema}=require('../src/lib/cms/structured-data.ts');const m={title:'Contact Indus',description:'Contact the team',alternates:{canonical:'/contact'}};const g=publicPageSchema(origin,m,'/contact','ContactPage')['@graph'];assert.equal(g[0].logo.url,'https://example.com/images/indus-trekking-logo-header.png');assert.equal(g[1]['@type'],'ContactPage');assert.equal(publicPageSchema(origin,{...m,robots:{index:false}},'/contact'),undefined);assert.equal(publicPageSchema(origin,m,'/faq'),undefined);});
 test('JSON-LD serialization safely escapes script closing text',()=>{const value={name:'</script><script>test</script>'};const encoded=serializeSchema(value);assert.ok(!encoded.includes('<'));assert.deepEqual(JSON.parse(encoded),value);});
 const {itineraryQuestions,journalAdventureLink}=require('../src/lib/cms/content-seo-model.ts');
 const {getAdventureIntelligence}=require('../src/content/indus-adventure-intelligence.ts');
@@ -96,7 +97,7 @@ async function integration(){
    if(url.searchParams.get('kind')==='eq.adventure')result=result.filter(r=>r.kind==='adventure');
    return Response.json(result);
   };
-  const sitemap=require('../src/app/sitemap.xml/route.ts');const robots=require('../src/app/robots.ts').default;
+  const sitemap=require('../src/app/sitemap.xml/route.ts');const robots=require('../src/app/robots.txt/route.ts').GET;
   const getDestinationSeo=require('../src/lib/cms/destination-seo.ts').getDestinationSeo;
   const redirectDestination=require('../src/lib/cms/destination-redirect.ts').redirectDestination;
   const redirectItinerary=require('../src/lib/cms/itinerary-redirect.ts').redirectItinerary;
@@ -144,7 +145,7 @@ async function integration(){
  assert.ok(urls.every(u=>!u.includes('#')&&!u.endsWith('/itinerary')));
  assert.ok(!urls.some(u=>u.includes('trango-nameless-tower')));
  });
-  const robotsValue=await robots();test('Actual robots handler: production public media allowed, other APIs restricted',()=>{assert.ok(robotsValue.rules.allow.includes('/api/public-media?path='));assert.ok(robotsValue.rules.disallow.includes('/api/'));});
+  const robotsValue=await robots();const robotsBody=await robotsValue.text();test('Actual robots handler: production public media allowed, other APIs restricted',()=>{assert.equal(robotsValue.status,200);assert.match(robotsBody,/Allow: \/api\/public-media\?path=/);assert.match(robotsBody,/Disallow: \/api\//);});
   const legacy=await redirectDestination('trekking','k2-base-camp-trek');const legacyAlias=await redirectDestination('climbing','trango-nameless-tower');const legacyMissing=await redirectDestination('trekking','nonexistent-trip');
   test('Legacy adventure HTTP redirect: current and historical URLs, missing returns 404',()=>{assert.equal(legacy.status,308);assert.equal(legacy.headers.get('location'),'/destinations/trekking/k2-base-camp-trek');assert.equal(legacyAlias.headers.get('location'),'/destinations/climbing/nameless-tower');assert.equal(legacyMissing.status,404);});
   const k2Redirect=await redirectItinerary('trekking','k2-base-camp-trek');const aliasRedirect=await redirectItinerary('climbing','trango-nameless-tower');const missing=await redirectItinerary('trekking','nonexistent-trip');
@@ -152,7 +153,24 @@ async function integration(){
   activeRows=[...activeRows,{content_key:'seo/page'+adventurePath(k2),kind:'seo',payload:{index:false}}];
   response=await sitemap.GET();xml=await response.text();const blocked=await getDestinationSeo(k2);
   test('Parent noindex excludes the entire adventure URL',()=>{assert.ok(!xml.includes('<loc>'+origin.origin+destinationPath(k2.trip.kind,k2.trip.slug)+'</loc>'));assert.equal(blocked.index,false);});
-  unavailable=true;response=await sitemap.GET();const unavailableRedirect=await redirectItinerary('trekking','k2-base-camp-trek');const unavailableLegacy=await redirectDestination('trekking','k2-base-camp-trek');
+  const approvalRow=activeRows.find(r=>r.content_key==='seo/page/');
+  approvalRow.payload.allowSiteCrawling=false;
+  let robotResponse=await robots();assert.equal(robotResponse.status,200);assert.match(await robotResponse.text(),/Disallow: \/\n/);
+  approvalRow.payload.allowSiteCrawling=true;
+  process.env.INDUS_INDEXING_ORIGIN='https://unapproved.example';
+  robotResponse=await robots();assert.equal(robotResponse.status,200);assert.match(await robotResponse.text(),/Disallow: \/\n/);
+  process.env.INDUS_INDEXING_ORIGIN='https://example.com';
+  test('Explicit revocation and unapproved origin remain blocked',()=>{});
+  const stableFetch=global.fetch;let attempts=0;
+  global.fetch=async(...args)=>++attempts===1?new Response('',{status:503}):stableFetch(...args);
+  robotResponse=await robots();assert.equal(robotResponse.status,200);assert.equal(attempts,2);
+  global.fetch=stableFetch;
+  test('Transient published CMS failure retries once',()=>{});
+  unavailable=true;
+  robotResponse=await robots();assert.equal(robotResponse.status,503);assert.doesNotMatch(await robotResponse.text(),/Disallow:/);
+  await assert.rejects(()=>getDestinationSeo(k2),/temporarily unavailable/);
+  test('CMS outage cannot emit a successful robots disallow or fabricated adventure noindex',()=>{});
+  response=await sitemap.GET();const unavailableRedirect=await redirectItinerary('trekking','k2-base-camp-trek');const unavailableLegacy=await redirectDestination('trekking','k2-base-camp-trek');
   test('CMS failures do not return a successful partial sitemap or invalid redirect',()=>{assert.equal(response.status,503);assert.equal(unavailableRedirect.status,503);assert.equal(unavailableLegacy.status,503);});
  }finally{Module._load=load;global.fetch=originalFetch;for(const k of Object.keys(process.env))if(!(k in originalEnv))delete process.env[k];Object.assign(process.env,originalEnv);}
  console.log(`ALL ${passed} MODEL AND HANDLER TESTS PASSED`);
